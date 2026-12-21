@@ -1,0 +1,22 @@
+{
+  "analytics-taxonomy": "f70594ff2d5dab1a3967f06ee9c344c8b00e80805830a9edce9bd7b45e8778dc",
+  "app-store-privacy": "125838bdfaa0ec5dd6c2b07e5db5e170bb0db07fbde6d22dfe38b1fcbf21b217",
+  "blender-lowpoly": "85bd7b89773f8ca9b34398c43598c840173fdf97e98bb289ce369ad609654995",
+  "codex-delegate": "d693a0c78edf6f30f4f5002ac6fb29b24808d84f97cb6731bf6c3045f6a6e3d8",
+  "concept-design": "8bec8cfc00d9f4eff1f8ce3c9bcbf83a421a90ab63171a9436147753a4fc3a41",
+  "figma-layout": "27beddc09b8033e6e546bbeff8f2fdecfc4eb05e38eee4b83507d38a75ffce71",
+  "figma-screen-prep": "c10f8d1f952ca4f3d1022715b6f0efc531262c9424bb1c20bc064a3072ac3307",
+  "google-play": "8e1b8d792f1cbde37adb3d338c2ebc8a5b4677db6da5d9fc48e69878001ba184",
+  "menu-backdrop-shader": "60cf30f4e5ba9e82c8d1913c4044190bf68ccd3b0438de2ad3064733dc5cb34e",
+  "music": "d42ed7db6a5399ab65ead16c410eb89dd1aed0a01d01ebf116905a73e6a24a1c",
+  "sound-design": "0b8661dfb8635136fe6e9e0505a19d23d946c05b340b62434d7da3281cbf7e4d",
+  "store-ready": "3d9973f5b2d6c5bfdf29bf36e0f7323408e278b36a4c1c92c8f3135594839ed6",
+  "trello": "a1d889540a1c48f0fc63a4eca0bfc4ed1bf95ad528344ebe8bf1f42f99c411e3",
+  "ui-card-flow": "35bcc5fd2da5b124f13fcd9826d56d3dd5ce981eab57641ae100809c2700f93b",
+  "ui-playtest": "3a0fdf1c5e8eb9c1985445374a3908ccbcf032904e9819cd6b4ca0d7201abab4",
+  "wiki-ingest": "a74c4aa6fb02593dd61edbf239868d0e88d4e28cf394e616b5333ebecaa18746",
+  "wiki-lint": "75136ecfced241733e044b1867b6aa1474dd7bb124937b0c36fbb8bb7d7ff602",
+  "wiki-query": "4ef4575116d9cfe51e048f01940671b752e8bd881324a80bf892f2ac5e8e6de9",
+  "wiki-sync": "e551671f8be9e3156d42f1f6f5df74cb7e714ac4c7c017f783aa120b44a33819",
+  "write-docs": "45a3364ff9fde1c5116e1028657d9343e16f2f0faa228e290887ac02995532e1"
+}

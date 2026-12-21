@@ -1,0 +1,694 @@
+{
+  "settings": {
+    "code_dir": "",
+    "namespace": "Game.Analytics",
+    "wiki_page": "wiki/reference/analytics-events.md",
+    "env_file": "../.env/google-sheets.env",
+    "sheet_id_key": "TAXONOMY_SHEET_ID",
+    "sheet_gid_key": "TAXONOMY_SHEET_GID",
+    "track_kinds": {},
+    "context_blocks": {}
+  },
+  "schema": 3,
+  "categories": [
+    "game_session",
+    "tech",
+    "meta"
+  ],
+  "contexts": {},
+  "events": [
+    {
+      "category": "game_session",
+      "name": "gameLaunched",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Запуск гри: профіль завантажено або створено. Раз на запуск процесу.",
+      "properties": [
+        {
+          "name": "isFirstLaunch",
+          "type": "bool",
+          "sample": "false",
+          "description": "true на першому запуску після інсталу."
+        },
+        {
+          "name": "sessionNumber",
+          "type": "int",
+          "sample": "3",
+          "description": "Номер запуску на цьому пристрої, з 1."
+        },
+        {
+          "name": "timeSinceInstallS",
+          "type": "int",
+          "sample": "172800",
+          "description": "Секунди від першого запуску; 0 на першому."
+        },
+        {
+          "name": "timeSinceLastLaunchS",
+          "type": "int",
+          "sample": "86400",
+          "description": "Секунди від попереднього запуску; 0 на першому."
+        }
+      ]
+    },
+    {
+      "category": "game_session",
+      "name": "bootCompleted",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Меню вперше показане після запуску: шторка завантаження зникла.",
+      "properties": [
+        {
+          "name": "bootDurationMs",
+          "type": "int",
+          "sample": "4200",
+          "description": "Від старту процесу до видимого меню."
+        },
+        {
+          "name": "menuLoadMs",
+          "type": "int",
+          "sample": "1500",
+          "description": "Тривалість завантаження сцени меню."
+        },
+        {
+          "name": "offlineWaitMs",
+          "type": "int",
+          "sample": "0",
+          "description": "Час на поп-апі NO INTERNET під час буту; 0, якщо інтернет був."
+        },
+        {
+          "name": "remoteConfigSource",
+          "type": "string",
+          "sample": "None",
+          "description": "Джерело значень remote config; None, поки він вимкнений."
+        }
+      ]
+    },
+    {
+      "category": "game_session",
+      "name": "gamePaused",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Гру згорнуто або закрито. Несе підсумок сесії; за сесію може прийти кілька разів, брати останній.",
+      "properties": [
+        {
+          "name": "sessionDurationS",
+          "type": "int",
+          "sample": "420",
+          "description": "Секунди від запуску гри."
+        },
+        {
+          "name": "screen",
+          "type": "string",
+          "sample": "Results",
+          "description": "Екран у момент згортання."
+        }
+      ]
+    },
+    {
+      "category": "game_session",
+      "name": "gameResumed",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Гру повернуто у фокус після згортання.",
+      "properties": [
+        {
+          "name": "pauseDurationS",
+          "type": "int",
+          "sample": "35",
+          "description": "Скільки секунд гра була згорнута."
+        },
+        {
+          "name": "screen",
+          "type": "string",
+          "sample": "Lobby",
+          "description": "Екран, на який гравець повернувся."
+        }
+      ]
+    },
+    {
+      "category": "tech",
+      "name": "sceneLoadingStarted",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Почалося завантаження сцени: шторка піднялась.",
+      "properties": [
+        {
+          "name": "scene",
+          "type": "string",
+          "sample": "Gameplay",
+          "description": "Сцена, що вантажиться."
+        },
+        {
+          "name": "trigger",
+          "type": "string",
+          "sample": "Play",
+          "description": "Що запустило завантаження: бут, PLAY, NEXT, вихід з матчу, меню з результатів."
+        }
+      ]
+    },
+    {
+      "category": "tech",
+      "name": "sceneLoadingFinished",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Сцену завантажено: шторка зникла.",
+      "properties": [
+        {
+          "name": "scene",
+          "type": "string",
+          "sample": "Gameplay",
+          "description": "Завантажена сцена."
+        },
+        {
+          "name": "trigger",
+          "type": "string",
+          "sample": "Play",
+          "description": "Що запустило завантаження."
+        },
+        {
+          "name": "loadDurationMs",
+          "type": "int",
+          "sample": "1900",
+          "description": "Від підняття шторки до її зникнення, без очікування інтернету."
+        },
+        {
+          "name": "offlineWaitMs",
+          "type": "int",
+          "sample": "0",
+          "description": "Час на поп-апі NO INTERNET перед цим завантаженням."
+        }
+      ]
+    },
+    {
+      "category": "tech",
+      "name": "sceneLoadingFailed",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Addressables не завантажили сцену; гравець лишається на порожньому екрані.",
+      "properties": [
+        {
+          "name": "scene",
+          "type": "string",
+          "sample": "Menu",
+          "description": "Сцена, що не завантажилась."
+        },
+        {
+          "name": "trigger",
+          "type": "string",
+          "sample": "Boot",
+          "description": "Що запустило завантаження."
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "sample": "InvalidKeyException",
+          "description": "Тип винятку або статус операції, до 100 символів."
+        }
+      ]
+    },
+    {
+      "category": "tech",
+      "name": "connectivityLost",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Показано поп-ап NO INTERNET перед завантаженням сцени.",
+      "properties": [
+        {
+          "name": "trigger",
+          "type": "string",
+          "sample": "Play",
+          "description": "Яке завантаження чекає на інтернет."
+        },
+        {
+          "name": "reachability",
+          "type": "string",
+          "sample": "ProbeFailed",
+          "description": "NotReachable — ОС не бачить мережі; ProbeFailed — перевірочний запит не пройшов."
+        }
+      ]
+    },
+    {
+      "category": "tech",
+      "name": "connectivityRestored",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Інтернет повернувся: поп-ап NO INTERNET закрито, завантаження продовжено.",
+      "properties": [
+        {
+          "name": "trigger",
+          "type": "string",
+          "sample": "Play",
+          "description": "Те саме значення, що в парному connectivityLost."
+        },
+        {
+          "name": "offlineDurationS",
+          "type": "float",
+          "sample": "12.5",
+          "description": "Скільки секунд висів поп-ап."
+        },
+        {
+          "name": "retryTaps",
+          "type": "int",
+          "sample": "2",
+          "description": "Скільки разів натиснуто RETRY."
+        }
+      ]
+    },
+    {
+      "category": "tech",
+      "name": "remoteConfigFetched",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Запит remote config завершено. Не шлеться, поки remote config вимкнений.",
+      "properties": [
+        {
+          "name": "status",
+          "type": "string",
+          "sample": "Fetched",
+          "description": "Результат запиту: Fetched — нові значення, NotModified — без змін, решта — помилки."
+        },
+        {
+          "name": "configVersion",
+          "type": "int",
+          "sample": "42",
+          "description": "Версія конфігу після запиту; 0, якщо нічого не завантажено."
+        },
+        {
+          "name": "durationMs",
+          "type": "int",
+          "sample": "640",
+          "description": "Тривалість запиту разом з ретраями."
+        }
+      ]
+    },
+    {
+      "category": "tech",
+      "name": "storeConnectionFailed",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Стор покупок недоступний: не підключився або не віддав товари. Паки монет не купити.",
+      "properties": [
+        {
+          "name": "stage",
+          "type": "string",
+          "sample": "Connect",
+          "description": "Що не вдалось: підключення до стору чи завантаження товарів."
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "sample": "BillingUnavailable",
+          "description": "Текст помилки від стору, до 100 символів."
+        }
+      ]
+    },
+    {
+      "category": "meta",
+      "name": "currencyEarned",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Гравцю нараховано монети або алмази: матч, Hero Way, сундук, пак алмазів, обмін, реклама, копія понад MAX або чит.",
+      "properties": [
+        {
+          "name": "currency",
+          "type": "string",
+          "sample": "Coins",
+          "description": "Валюта."
+        },
+        {
+          "name": "amount",
+          "type": "int",
+          "sample": "70",
+          "description": "Скільки нараховано."
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "sample": "MatchReward",
+          "description": "Джерело; Exchange — обмін алмазів на монети; Cheat — дебаг-консоль."
+        },
+        {
+          "name": "sourceDetail",
+          "type": "string",
+          "sample": "Place3",
+          "description": "PlaceN — матч, StepN — Hero Way, PackN/OfferN — пак/обмін, id карти — копія, ShopCoins — реклама."
+        }
+      ]
+    },
+    {
+      "category": "meta",
+      "name": "currencySpent",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Гравець витратив монети або алмази: сундук, апгрейд, мутація, обмін алмазів на монети.",
+      "properties": [
+        {
+          "name": "currency",
+          "type": "string",
+          "sample": "Coins",
+          "description": "Валюта."
+        },
+        {
+          "name": "amount",
+          "type": "int",
+          "sample": "150",
+          "description": "Скільки витрачено."
+        },
+        {
+          "name": "sink",
+          "type": "string",
+          "sample": "Chest",
+          "description": "На що витрачено; Mutation — мутація карти; Exchange — алмази на монети."
+        },
+        {
+          "name": "itemId",
+          "type": "string",
+          "sample": "ChestMystery",
+          "description": "ChestMystery, TankN / RangeN (куплений рівень), id карти з рівнем або OfferN (обмін)."
+        }
+      ]
+    },
+    {
+      "category": "meta",
+      "name": "storePurchaseStarted",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Гравець натиснув ціну пака монет; відкривається вікно оплати стору.",
+      "properties": [
+        {
+          "name": "packIndex",
+          "type": "int",
+          "sample": "1",
+          "description": "Індекс пака, 0 — найменший."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "sample": "$1.99",
+          "description": "Ціна, написана на кнопці."
+        }
+      ]
+    },
+    {
+      "category": "meta",
+      "name": "storePurchaseFailed",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Оплата пака монет не пройшла або чекає на схвалення; монети не нараховано.",
+      "properties": [
+        {
+          "name": "packIndex",
+          "type": "int",
+          "sample": "1",
+          "description": "Індекс пака, 0 — найменший; -1, якщо стор повернув невідомий товар."
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "sample": "UserCancelled",
+          "description": "Причина від стору; Deferred — покупка чекає схвалення (Ask to Buy)."
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "sample": "User cancelled",
+          "description": "Текст помилки від стору, до 100 символів."
+        }
+      ]
+    },
+    {
+      "category": "meta",
+      "name": "rewardedAdStarted",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Гравець натиснув кнопку rewarded-реклами, і готова реклама почала показуватись.",
+      "properties": [
+        {
+          "name": "placement",
+          "type": "string",
+          "sample": "ShopCoins",
+          "description": "Звідки показано рекламу."
+        },
+        {
+          "name": "watchesLeft",
+          "type": "int",
+          "sample": "4",
+          "description": "Скільки переглядів лишалось сьогодні до цього показу."
+        }
+      ]
+    },
+    {
+      "category": "meta",
+      "name": "rewardedAdFinished",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Rewarded-реклама закрилась: досмотрена (монети й алмази нараховано), пропущена або не показалась.",
+      "properties": [
+        {
+          "name": "placement",
+          "type": "string",
+          "sample": "ShopCoins",
+          "description": "Звідки показано рекламу."
+        },
+        {
+          "name": "result",
+          "type": "string",
+          "sample": "Rewarded",
+          "description": "Rewarded — досмотрена, Skipped — закрита раніше, Failed — мережа не показала."
+        },
+        {
+          "name": "watchesLeft",
+          "type": "int",
+          "sample": "3",
+          "description": "Скільки переглядів лишилось сьогодні після цього показу."
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "sample": "No fill",
+          "description": "Текст помилки рекламної мережі, до 100 символів; порожньо, якщо помилки не було."
+        }
+      ]
+    },
+    {
+      "category": "meta",
+      "name": "screenOpened",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Гравець перейшов на інший екран меню, зокрема назад у лобі.",
+      "properties": [
+        {
+          "name": "screen",
+          "type": "string",
+          "sample": "Shop",
+          "description": "Відкритий екран."
+        },
+        {
+          "name": "previousScreen",
+          "type": "string",
+          "sample": "Lobby",
+          "description": "Попередній екран."
+        },
+        {
+          "name": "timeOnPreviousS",
+          "type": "float",
+          "sample": "3.2",
+          "description": "Секунди на попередньому екрані."
+        }
+      ]
+    },
+    {
+      "category": "meta",
+      "name": "settingChanged",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Гравець перемкнув налаштування в Settings.",
+      "properties": [
+        {
+          "name": "setting",
+          "type": "string",
+          "sample": "Haptics",
+          "description": "Яке налаштування."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "sample": "Off",
+          "description": "Нове значення."
+        }
+      ]
+    },
+    {
+      "category": "game_session",
+      "name": "accountLinked",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Гравець увійшов в акаунт Google Play Games або Game Center: кнопкою в Settings або сам при запуску.",
+      "properties": [
+        {
+          "name": "provider",
+          "type": "string",
+          "sample": "Google",
+          "description": "Через який акаунт увійшов."
+        },
+        {
+          "name": "isSilent",
+          "type": "bool",
+          "sample": "false",
+          "description": "true, якщо вхід відбувся сам при запуску без натискання."
+        }
+      ]
+    },
+    {
+      "category": "meta",
+      "name": "milestoneReached",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Гравець уперше досяг віхи; кожна віха шлеться один раз.",
+      "properties": [
+        {
+          "name": "milestone",
+          "type": "string",
+          "sample": "FirstChestOpened",
+          "description": "Яка віха."
+        },
+        {
+          "name": "timeSinceInstallS",
+          "type": "int",
+          "sample": "1380",
+          "description": "Секунди від першого запуску."
+        }
+      ]
+    },
+    {
+      "category": "meta",
+      "name": "tutorialStepFinished",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Гравець завершив крок навчального забігу; останній крок — нік на картці перемоги.",
+      "properties": [
+        {
+          "name": "tutorialVersion",
+          "type": "string",
+          "sample": "1",
+          "description": "Версія сценарію туторіалу."
+        },
+        {
+          "name": "stepId",
+          "type": "string",
+          "sample": "Puke",
+          "description": "Стабільний ідентифікатор кроку."
+        },
+        {
+          "name": "stepIndex",
+          "type": "int",
+          "sample": "3",
+          "description": "Номер кроку в цій версії, з 1."
+        },
+        {
+          "name": "stepsTotal",
+          "type": "int",
+          "sample": "6",
+          "description": "Кроків у цій версії; stepIndex = stepsTotal — туторіал пройдено."
+        },
+        {
+          "name": "durationS",
+          "type": "float",
+          "sample": "6.4",
+          "description": "Секунди на крок."
+        }
+      ]
+    },
+    {
+      "category": "meta",
+      "name": "tutorialSkipped",
+      "status": "proposed",
+      "since": "0.1",
+      "description": "Гравець вийшов із навчального забігу хрестиком до кінця; забіг вважається пройденим.",
+      "properties": [
+        {
+          "name": "tutorialVersion",
+          "type": "string",
+          "sample": "1",
+          "description": "Версія сценарію туторіалу."
+        },
+        {
+          "name": "stepId",
+          "type": "string",
+          "sample": "Fight",
+          "description": "Крок, на якому натиснуто пропуск."
+        },
+        {
+          "name": "stepIndex",
+          "type": "int",
+          "sample": "2",
+          "description": "Номер цього кроку."
+        },
+        {
+          "name": "elapsedS",
+          "type": "float",
+          "sample": "41.0",
+          "description": "Секунди від початку туторіалу."
+        }
+      ]
+    }
+  ],
+  "user_properties": [
+    {
+      "name": "start_version",
+      "type": "string",
+      "sample": "0.1.0",
+      "when": "один раз, на першому запуску",
+      "status": "proposed",
+      "description": "Версія гри на першому запуску."
+    },
+    {
+      "name": "segment",
+      "type": "string",
+      "sample": "default",
+      "when": "на запуску і щоразу, коли змінюється сегмент (після отримання remote config)",
+      "status": "proposed",
+      "description": "Id сегмента гравця з таблиці Segments; сегмент задає версії колекцій параметрів."
+    },
+    {
+      "name": "gamedays",
+      "type": "int",
+      "sample": "2",
+      "when": "у першому матчі кожного календарного дня",
+      "status": "proposed",
+      "description": "Днів, у які гравець починав хоча б один матч."
+    },
+    {
+      "name": "is_test_user",
+      "type": "bool",
+      "sample": "true",
+      "when": "на старті гри",
+      "status": "proposed",
+      "description": "true для Editor і development-білдів."
+    },
+    {
+      "name": "is_tutorial_completed",
+      "type": "bool",
+      "sample": "false",
+      "when": "коли туторіал пройдено або пропущено",
+      "status": "proposed",
+      "description": "Чи пройдено туторіал; поки туторіалу немає — false."
+    },
+    {
+      "name": "iap_count_total",
+      "type": "int",
+      "sample": "2",
+      "when": "на запуску і після кожної успішної покупки",
+      "status": "proposed",
+      "description": "Успішних покупок за весь час."
+    },
+    {
+      "name": "iap_revenue_total",
+      "type": "float",
+      "sample": "6.98",
+      "when": "на запуску і після кожної успішної покупки",
+      "status": "proposed",
+      "description": "Сума покупок за ціною стору, у валютах гравця без конвертації."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+#!/bin/sh
+root="$(git rev-parse --show-toplevel)"
+if ! command -v python >/dev/null 2>&1; then
+  echo "pre-commit: python not found, skipping the secret scan and the wiki check" >&2
+  exit 0
+fi
+python "$root/.githooks/secret_scan.py" staged || {
+  echo "pre-commit: credentials in the staged changes. Remove them and stage again; secrets live in ../.env, outside the repo." >&2
+  exit 1
+}
+python "$root/wiki/_tools/wiki.py" check || {
+  echo "pre-commit: wiki check failed. Fix the pages above (python wiki/_tools/wiki.py lint) or regenerate the index (python wiki/_tools/wiki.py index)." >&2
+  exit 1
+}

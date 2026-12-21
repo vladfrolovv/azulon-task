@@ -1,0 +1,6 @@
+{
+  "project": "Azulon Task",
+  "unity_dir": "azulon-task-unity",
+  "code_root": "azulon-task-unity/Assets/AzulonTask",
+  "uncovered": ["Scripts", "Shaders"]
+}
