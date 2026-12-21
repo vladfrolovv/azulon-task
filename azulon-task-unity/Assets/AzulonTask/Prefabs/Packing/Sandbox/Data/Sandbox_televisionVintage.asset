@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fa5c47dc346e4b16adb0aad78617a52, type: 3}
+  m_Name: Sandbox_televisionVintage
+  m_EditorClassIdentifier: AzulonTask.Core::AzulonTask.Items.ItemDefinition
+  _id: televisionVintage
+  _displayName: Old TV
+  _description: 
+  _icon: {fileID: 0}
+  _rarity: 1
+  _value: 26
+  _size: {x: 1, y: 1, z: 1}
+  _prefab: {fileID: 535584389364698151, guid: 2cd68c0522d3540888e009a9fbcc40ed, type: 3}
+  _rules:
+  - {fileID: 11400000, guid: 09ca7bc4994224375bb02cdfa40edf67, type: 2}

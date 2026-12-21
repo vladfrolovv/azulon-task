@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 712cc1207196140fb8ecb7a529a15d35, type: 3}
+  m_Name: PackingLook
+  m_EditorClassIdentifier: AzulonTask.Presentation::AzulonTask.Packing.PackingLook
+  Ghost: {fileID: 2100000, guid: 2504dc905baf04e479bf70c809682ff7, type: 2}
+  Rim: {fileID: 2100000, guid: a90e0e5804eb1433f95924926301bb01, type: 2}
+  GridLine: {fileID: 2100000, guid: 1756ca8c0df02485eac4844a458e51c8, type: 2}
+  CellFill: {fileID: 2100000, guid: acb2149b983414982b1e608a3e5348d1, type: 2}
+  Shadow: {fileID: 2100000, guid: ffceeafd1c1384496bb148d664c97d7a, type: 2}
+  LabelBackdrop: {fileID: 2100000, guid: 504dfe616636743c38a0adcbacdaa7ab, type: 2}
+  Dust: {fileID: 2100000, guid: f5e43538989c1498e8fbafc62232a610, type: 2}
+  Valid: {r: 0.35, g: 1, b: 0.55, a: 1}
+  Invalid: {r: 1, g: 0.32, b: 0.3, a: 1}
+  Hover: {r: 1, g: 0.85, b: 0.35, a: 1}
+  Blocked: {r: 1, g: 0.45, b: 0.3, a: 1}
+  Grid: {r: 0.45, g: 0.85, b: 1, a: 0.5}
+  CarryHeight: 0.55
+  HangHeight: 0.18
+  FollowTime: 0.07
+  MaxTilt: 22
+  TiltPerSpeed: 5
+  HoverLift: 0.06
+  FlyTime: 0.18
+  SquashAmount: 0.22
+  NudgeStrength: 0.6

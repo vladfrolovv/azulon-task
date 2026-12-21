@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30b18c54b16594b1c86cc1d5ae3696da, type: 3}
+  m_Name: SetLivingRoom
+  m_EditorClassIdentifier: AzulonTask.Core::AzulonTask.Items.Rules.SetBonusRule
+  _displayName: Living room set
+  _description: 'Sofa, coffee table and flat-screen TV in one van: +50% on each of
+    them.'
+  _icon: {fileID: 0}
+  _setName: Living room
+  _members:
+  - {fileID: 11400000, guid: a7c98ae74c43e4d8494a3c649fc21622, type: 2}
+  - {fileID: 11400000, guid: adee878a9e2194258a824960401e9754, type: 2}
+  - {fileID: 11400000, guid: ce7d43e171c854304878e56a8326c588, type: 2}
+  _bonus: 0.5

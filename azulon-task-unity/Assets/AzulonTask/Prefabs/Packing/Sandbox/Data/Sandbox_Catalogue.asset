@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84f1ea0cdc3924d91bc34a1812e7763b, type: 3}
+  m_Name: Sandbox_Catalogue
+  m_EditorClassIdentifier: AzulonTask.Core::AzulonTask.Items.ItemCatalogue
+  _items:
+  - {fileID: 11400000, guid: 913e60399bfd44cf39cd9c38f767b0bc, type: 2}
+  - {fileID: 11400000, guid: baf82820e67d645eb98360799004c635, type: 2}
+  - {fileID: 11400000, guid: 183a8d3afd8164fd597de7153384f4b3, type: 2}
+  - {fileID: 11400000, guid: fede495fc93b648a3b29cf59311d93fd, type: 2}
+  - {fileID: 11400000, guid: e6a73c52f86ec47df967b8d77da64d4f, type: 2}
+  - {fileID: 11400000, guid: 020c13f1e447247af8149d99b1e976fd, type: 2}
+  - {fileID: 11400000, guid: a9c9ccfc9513e470ab12239ecb35d896, type: 2}
+  - {fileID: 11400000, guid: d09193184051e4312814bbc3a784d170, type: 2}
+  - {fileID: 11400000, guid: 7faa8cd93821543caa5b10e27791c5a8, type: 2}
+  - {fileID: 11400000, guid: 28cf1aa242cdb491c81275c9a8b868cf, type: 2}
+  - {fileID: 11400000, guid: 225c4dbd425fc4283a3ad26498790e6d, type: 2}
+  - {fileID: 11400000, guid: d8c84552f41084cbbbab0f7c6886b98b, type: 2}
+  - {fileID: 11400000, guid: 63459a0b8510942c483760cb27443a8e, type: 2}
+  - {fileID: 11400000, guid: ace530e7404e749278956348aeabcec3, type: 2}
+  - {fileID: 11400000, guid: bf43e88377d2f4b0092a0c5ef9670183, type: 2}

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fa5c47dc346e4b16adb0aad78617a52, type: 3}
+  m_Name: teddy-bear
+  m_EditorClassIdentifier: AzulonTask.Core::AzulonTask.Items.ItemDefinition
+  _id: teddy-bear
+  _displayName: Antique Teddy
+  _description: Missing one eye, loved twice as hard. Worth a small fortune to the
+    right person.
+  _icon: {fileID: 21300000, guid: 13b89e3b965944d058a0224324c391b8, type: 3}
+  _rarity: 2
+  _value: 55
+  _size: {x: 1, y: 1, z: 1}
+  _prefab: {fileID: 6827271838178699781, guid: 6a5a1fd3ef43b4c158272bc7b2076e91, type: 3}
+  _rules: []

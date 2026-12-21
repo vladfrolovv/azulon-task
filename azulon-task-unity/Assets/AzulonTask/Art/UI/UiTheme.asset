@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edcef04f3ec03491c8a9d09785e7aaf6, type: 3}
+  m_Name: UiTheme
+  m_EditorClassIdentifier: AzulonTask.Presentation::AzulonTask.UI.UiTheme
+  Font: {fileID: 11400000, guid: 15cff7b6001934b63b6ab36139d1b1cc, type: 2}
+  BodyFont: {fileID: 11400000, guid: e4b13625d4120430098a74636d75a474, type: 2}
+  Panel: {fileID: 21300000, guid: fbe17b98fcd0e4ee48cd0cb35d2c6ea9, type: 3}
+  Rounded: {fileID: 21300000, guid: db7ac4600ec4d451db6e3098dc5fb467, type: 3}
+  ButtonDepth: {fileID: 21300000, guid: 98433bebe8b8f43409863250d229bf5e, type: 3}
+  Circle: {fileID: 21300000, guid: b1dfe8ab032714fc486cf1b0d3a5ad74, type: 3}
+  Bar: {fileID: 21300000, guid: 497a428c7fbd44478861c578f2bdc80c, type: 3}
+  Coin: {fileID: 21300000, guid: 09c93d9db06a94f37b534c09cf6ac776, type: 3}
+  Star: {fileID: 21300000, guid: 6333b3b2ddeee4e8e9b95a4ca06dfcf8, type: 3}
+  Divider: {fileID: 21300000, guid: f645fd9e9c61848c78f875e59f41b69f, type: 3}
+  IconCheck: {fileID: 21300000, guid: 3708c3a8b5c964e7e9a3782ebebb7beb, type: 3}
+  IconCross: {fileID: 21300000, guid: a824081e97eb544fe9a98f485f90dfeb, type: 3}
+  IconArrowUp: {fileID: 21300000, guid: 2a768dbd16388449b8474aae566327be, type: 3}
+  IconPlay: {fileID: 21300000, guid: 34c551183ec7a45c399dfb94404549ef, type: 3}
+  IconRotate: {fileID: 21300000, guid: b22503b8a11ea4b9aaa1d193e5bdf5cc, type: 3}
+  Ink: {r: 0.16862746, g: 0.19607843, b: 0.27058825, a: 1}
+  Muted: {r: 0.47843137, g: 0.5058824, b: 0.6, a: 1}
+  PanelColor: {r: 1, g: 1, b: 1, a: 1}
+  PanelSoft: {r: 0.93333334, g: 0.9411765, b: 0.9647059, a: 1}
+  Backdrop: {r: 0.09, g: 0.11, b: 0.18, a: 0.72}
+  Accent: {r: 1, g: 0.7607843, b: 0.101960786, a: 1}
+  AccentDark: {r: 0.7058824, g: 0.47843137, b: 0, a: 1}
+  Good: {r: 0.18039216, g: 0.7411765, b: 0.41960785, a: 1}
+  Bad: {r: 0.9098039, g: 0.2627451, b: 0.30980393, a: 1}
+  Info: {r: 0.22745098, g: 0.60784316, b: 0.9098039, a: 1}
+  Tight: {r: 0.18039216, g: 0.7411765, b: 0.41960785, a: 1}
+  Perfect: {r: 1, g: 0.62352943, b: 0.101960786, a: 1}
+  New: {r: 0.9098039, g: 0.2627451, b: 0.30980393, a: 1}
+  Common: {r: 0.6039216, g: 0.627451, b: 0.6901961, a: 1}
+  Uncommon: {r: 0.23921569, g: 0.74509805, b: 0.35686275, a: 1}
+  Rare: {r: 0.22745098, g: 0.5568628, b: 0.9411765, a: 1}
+  Epic: {r: 0.627451, g: 0.3137255, b: 0.8784314, a: 1}

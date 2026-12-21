@@ -1,0 +1,21 @@
+{
+    "name": "AzulonTask.Editor.World",
+    "rootNamespace": "AzulonTask.World.Editor",
+    "references": [
+        "AzulonTask.Core",
+        "AzulonTask.Presentation",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

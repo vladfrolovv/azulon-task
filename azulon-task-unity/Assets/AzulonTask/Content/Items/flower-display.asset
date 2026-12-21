@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fa5c47dc346e4b16adb0aad78617a52, type: 3}
+  m_Name: flower-display
+  m_EditorClassIdentifier: AzulonTask.Core::AzulonTask.Items.ItemDefinition
+  _id: flower-display
+  _displayName: Flower Display
+  _description: A whole spring in a few pots. One bump and it is autumn.
+  _icon: {fileID: 21300000, guid: 93644a5f2d48d44f99f6859d77a29237, type: 3}
+  _rarity: 1
+  _value: 22
+  _size: {x: 1, y: 1, z: 1}
+  _prefab: {fileID: 8065360737578590686, guid: 8e23c244e760849bd8bcd093d6222356, type: 3}
+  _rules:
+  - {fileID: 11400000, guid: 7b1fd09e945854b2a9b2cec30dcbc2df, type: 2}

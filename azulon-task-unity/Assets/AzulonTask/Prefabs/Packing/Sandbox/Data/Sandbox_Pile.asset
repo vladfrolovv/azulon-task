@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa4f2f84e196949c1ae8cea4448766b4, type: 3}
+  m_Name: Sandbox_Pile
+  m_EditorClassIdentifier: AzulonTask.Core::AzulonTask.Session.PileSettings
+  _overflow: 1.5
+  _maxItems: 14
+  _rarityWeights:
+  - 60
+  - 25
+  - 10
+  - 3
+  _rarityGrowthPerHouse: 2

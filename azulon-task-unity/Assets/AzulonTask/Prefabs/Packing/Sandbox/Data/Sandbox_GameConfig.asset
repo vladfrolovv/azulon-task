@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1918571495d7b430d9a67e5c53550419, type: 3}
+  m_Name: Sandbox_GameConfig
+  m_EditorClassIdentifier: AzulonTask.Core::AzulonTask.Session.GameConfig
+  _catalogue: {fileID: 11400000, guid: fdfaa55db1113477ba343f6dcdd389f9, type: 2}
+  _vanUpgrades: {fileID: 11400000, guid: 6af1727695d87496180445ae670adad4, type: 2}
+  _payout: {fileID: 11400000, guid: 84894525375104657b56c62854641e6d, type: 2}
+  _pile: {fileID: 11400000, guid: 745cc3065b69046679a9d55b7ee9b145, type: 2}

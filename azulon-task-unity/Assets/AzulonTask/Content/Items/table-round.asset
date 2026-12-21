@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fa5c47dc346e4b16adb0aad78617a52, type: 3}
+  m_Name: table-round
+  m_EditorClassIdentifier: AzulonTask.Core::AzulonTask.Items.ItemDefinition
+  _id: table-round
+  _displayName: Round Table
+  _description: No head of the table, so no arguments. In theory.
+  _icon: {fileID: 21300000, guid: 11e42d9b489e44e2a836141fa418b102, type: 3}
+  _rarity: 0
+  _value: 34
+  _size: {x: 2, y: 1, z: 2}
+  _prefab: {fileID: 8704466104245799400, guid: 6ec06cd1fedb64ea39325703f6f40acf, type: 3}
+  _rules: []

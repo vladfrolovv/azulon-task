@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30b18c54b16594b1c86cc1d5ae3696da, type: 3}
+  m_Name: SetGameCorner
+  m_EditorClassIdentifier: AzulonTask.Core::AzulonTask.Items.Rules.SetBonusRule
+  _displayName: Game corner set
+  _description: 'Arcade cabinet and pinball machine in one van: +50% on each of them.'
+  _icon: {fileID: 0}
+  _setName: Game corner
+  _members:
+  - {fileID: 11400000, guid: c0375bee0e7a84da08013769db41c9f2, type: 2}
+  - {fileID: 11400000, guid: 2e5c2859ca16b4e6394c566ffb2ced58, type: 2}
+  _bonus: 0.5

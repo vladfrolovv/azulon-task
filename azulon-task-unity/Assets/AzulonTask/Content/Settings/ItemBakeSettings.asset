@@ -1,0 +1,166 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4a21486146784369bd658dfaa61c0ee, type: 3}
+  m_Name: ItemBakeSettings
+  m_EditorClassIdentifier: AzulonTask.Editor::AzulonTask.Editor.Content.ItemBakeSettings
+  _defaultScale: 1
+  _kitScales:
+  - Folder: Assets/AzulonTask/Art/Kenney/Furniture
+    Scale: 0.1
+  - Folder: Assets/AzulonTask/Art/Kenney/Shop
+    Scale: 1
+  - Folder: Assets/AzulonTask/Art/Kenney/Arcade
+    Scale: 1
+  _colliderInset: 0.02
+  _sizeTolerance: 0.04
+  _prefabFolder: Assets/AzulonTask/Prefabs/Items
+  _recipes:
+  - Item: {fileID: 11400000, guid: 551a8c4b53fd34d5481fb2be9cea68d6, type: 2}
+    Model: {fileID: 919132149155446097, guid: 80b6e522294464b238c14fb88885ade5, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: a08747e81a882412eaf00f631969a739, type: 2}
+    Model: {fileID: 919132149155446097, guid: ece2e55bd96d544d1b8e1a0377c42449, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 4acde383a4c084786b8551194d358506, type: 2}
+    Model: {fileID: 919132149155446097, guid: 6de172008b1254e9ca47ac07da047022, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: dc095aede16214219b6f1a8c4b4dd33e, type: 2}
+    Model: {fileID: 919132149155446097, guid: ecbd1e38b3c0b4839932c91bee2335da, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 2240ed15cb5f74a018998f27480408af, type: 2}
+    Model: {fileID: 919132149155446097, guid: 0c8619e7b655a413792ec0a87449c7e1, type: 3}
+    ScaleMultiplier: 0.93
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: eed3e71d158ad48da9187dd0edaae9b3, type: 2}
+    Model: {fileID: 919132149155446097, guid: 4efe0b5508eaf47f0a183ed5c69a9c92, type: 3}
+    ScaleMultiplier: 0.93
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 40443a6e3ac204d16a358327c6032f3b, type: 2}
+    Model: {fileID: 919132149155446097, guid: da958f9d89867453080c2cfb23ecb7d6, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 6156538d870e54a1c97d8be0673df81f, type: 2}
+    Model: {fileID: 919132149155446097, guid: 92ce1d020a172471fa2f147416588a36, type: 3}
+    ScaleMultiplier: 0.76
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 863bcfb218e8a40dba53ad7faa6d84d4, type: 2}
+    Model: {fileID: 919132149155446097, guid: 71f24341024f24ea7bdb015873ba8949, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: b2cce6ed84b6940aa8adbad2a19841bc, type: 2}
+    Model: {fileID: 919132149155446097, guid: 9bd0315610f9941c38aa41a14b8b6b2c, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: adee878a9e2194258a824960401e9754, type: 2}
+    Model: {fileID: 919132149155446097, guid: 8dac11c146ceb448aa81303163c1cf68, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 7ed58c866688749839339e6bf52d3328, type: 2}
+    Model: {fileID: 919132149155446097, guid: f946adb3c827246e2a3185a9e73dcd19, type: 3}
+    ScaleMultiplier: 0.87
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 270442de817274a419e431bab3e840dc, type: 2}
+    Model: {fileID: 919132149155446097, guid: 7c5bb174bc9d2421a81ab7127b4d6a66, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 6489cc3f5d61347359144984ea67752e, type: 2}
+    Model: {fileID: 919132149155446097, guid: 615ea98b4c80b481cad8efb6458ac7aa, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 46d55eaae979b47efaec3b0a9d55e1e1, type: 2}
+    Model: {fileID: 919132149155446097, guid: 5c9a574c6439744e9a9f4584e133e2f1, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: bfc669ccf644d4e4fbc78fb4c3b08afb, type: 2}
+    Model: {fileID: 919132149155446097, guid: 5282f37d3b3264cfd85d07f1a81fd7bd, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 79c8b6137e16a48f59b9e252344f058f, type: 2}
+    Model: {fileID: 919132149155446097, guid: d7e2a59a9e7e442b49945523671c3680, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 6a1deb1a8ba994888840998d36c25b18, type: 2}
+    Model: {fileID: 919132149155446097, guid: a1c0c33340c40460e97ca6e1418d2464, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 3674558c0d7034c3ba6b73608ccaadea, type: 2}
+    Model: {fileID: 919132149155446097, guid: ed1a5c89c31a14395b4f76c074d69ebb, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: fa421da5622c1429c8e3eec308888248, type: 2}
+    Model: {fileID: 919132149155446097, guid: 95db53b5895654ec09fdacab694c17c2, type: 3}
+    ScaleMultiplier: 0.62
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: a7c98ae74c43e4d8494a3c649fc21622, type: 2}
+    Model: {fileID: 919132149155446097, guid: 02575eba552674c1fb48be343e009c00, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 269f3fc8a65a144efb31af262b5785dd, type: 2}
+    Model: {fileID: 919132149155446097, guid: 921fcd328e4494f62ab9355b71e1801b, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 8927c74648dde458fb2d015f5fff9ddd, type: 2}
+    Model: {fileID: 919132149155446097, guid: 616f073e3ba7a43fd94ddd107dd885c3, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 0add9e7ed438941d7ae4bc4f80ada4dd, type: 2}
+    Model: {fileID: 919132149155446097, guid: b214871be12154f8982bf30c4c0d0d06, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 1edb31a5623034d3daaf52f064cd9081, type: 2}
+    Model: {fileID: 919132149155446097, guid: 1fb50dd3e0a304f07aad5fa0774936d2, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: a423a923812d0457bba4308bf8f5f640, type: 2}
+    Model: {fileID: 919132149155446097, guid: a49f87ed15fbf4b8985654956537b73c, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: fff179e6351684128b55549db4bb1f42, type: 2}
+    Model: {fileID: 919132149155446097, guid: 842264446b5644b85946d4dcec214347, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: f5a1d577ae39b43259854531a1c6875c, type: 2}
+    Model: {fileID: 919132149155446097, guid: c1d4c4a7597a743a1a93a27ab9d85159, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: ce7d43e171c854304878e56a8326c588, type: 2}
+    Model: {fileID: 919132149155446097, guid: ecc0892a30a0343de84c256c343935c1, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 13c213f0c3b614cb4a5b83a2bf5cf308, type: 2}
+    Model: {fileID: 919132149155446097, guid: 2767c1009ebb549e99083bcdba572ca0, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 180
+  - Item: {fileID: 11400000, guid: 705ca91fb59314179ac1d296527f8c47, type: 2}
+    Model: {fileID: 919132149155446097, guid: e1d7e4c9ab54c44d8841153a73344b3d, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: 4a43a06aff54140738e9bba5f4d1904c, type: 2}
+    Model: {fileID: 919132149155446097, guid: 222e2eb5223f04ec0bbeda09dfe48d22, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0
+  - Item: {fileID: 11400000, guid: c0375bee0e7a84da08013769db41c9f2, type: 2}
+    Model: {fileID: 919132149155446097, guid: b3e5d7942fff94f5e88930bf9ce30a31, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 180
+  - Item: {fileID: 11400000, guid: 2e5c2859ca16b4e6394c566ffb2ced58, type: 2}
+    Model: {fileID: 919132149155446097, guid: f61a8f49e28034c4bbdc668a2e659c51, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 180
+  - Item: {fileID: 11400000, guid: c8bc326c6ff9444bbaf98f137c430ae3, type: 2}
+    Model: {fileID: 919132149155446097, guid: 53d025a078c1743b18c0abd59da30a7b, type: 3}
+    ScaleMultiplier: 1
+    Yaw: 0

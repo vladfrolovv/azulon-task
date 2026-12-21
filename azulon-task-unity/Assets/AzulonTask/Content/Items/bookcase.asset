@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fa5c47dc346e4b16adb0aad78617a52, type: 3}
+  m_Name: bookcase
+  m_EditorClassIdentifier: AzulonTask.Core::AzulonTask.Items.ItemDefinition
+  _id: bookcase
+  _displayName: Wide Bookcase
+  _description: Closed doors hide a library of cookbooks nobody has opened.
+  _icon: {fileID: 21300000, guid: 17532ad005e814206809b3f4afb19a5f, type: 3}
+  _rarity: 0
+  _value: 36
+  _size: {x: 2, y: 2, z: 1}
+  _prefab: {fileID: 369639707427275807, guid: 0767c7f409bf544fb8ed1a01dba812c2, type: 3}
+  _rules:
+  - {fileID: 11400000, guid: e437eac11ad0d40ac9c29a255dc10fb5, type: 2}

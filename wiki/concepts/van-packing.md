@@ -57,8 +57,10 @@ Defaults live in the data assets; the "Where" column names the source.
 | What | Default | Where |
 | --- | --- | --- |
 | Cell size in the world | 0.5 units | `CargoBay.DefaultCellSize` |
-| Van levels (cells x·y·z, price) | 3·2·4 free; 3·2·5 for 150; 3·3·5 for 400; 4·3·6 for 900 | `VanUpgradeTrack` asset |
-| Pile volume | 1.5 × van volume, at most 14 items | `PileSettings` asset |
+| Van levels (cells x·y·z, price) | 3·2·4 free; 3·2·5 for 250; 3·3·5 for 700; 4·3·6 for 1600 | `VanUpgradeTrack` asset |
+| Pile volume | 1.5 × van volume, at most 48 items (about 18 for the starter van) | `PileSettings` asset |
+| Pile rarity weights (per item) | Common 30, Uncommon 20, Rare 14, Epic 6; +2 × rarity per house | `PileSettings` asset |
+| Items | 35, from 1 to 8 cells; values in [Add an item](../workflows/add-an-item.md#starter-content) | `Content/Items/` |
 | Tight / Perfect load bonus | 80% fill → +15%; 100% → +50% | `PayoutSettings` asset |
 | First-delivery bonus | +50% for the first copy | `PayoutSettings` asset |
 
@@ -82,3 +84,4 @@ See [Architecture](../systems/architecture.md). Game rules are plain C# in `Azul
 
 - [Overview](../overview.md)
 - [Architecture](../systems/architecture.md)
+- [Add an item or a behaviour](../workflows/add-an-item.md)

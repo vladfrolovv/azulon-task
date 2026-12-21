@@ -4,7 +4,7 @@
 Read this first, then open only the pages you need. Every page appears once with its one-line summary.
 Conventions: [SCHEMA.md](SCHEMA.md) · History: [log.md](log.md) · Glossary: [CONCEPTS.md](../CONCEPTS.md) · Agent rules: [CLAUDE.md](../CLAUDE.md)
 
-**6 pages**: 1 start here, 1 concepts, 1 systems, 1 workflows, 1 reference
+**10 pages**: 1 start here, 1 concepts, 4 systems, 2 workflows, 1 reference
 
 ## Start here
 
@@ -22,11 +22,15 @@ Game-design rules and cross-cutting ideas: the *what* and *why*.
 One page per runtime subsystem: the *how*, with code links.
 
 - [Architecture](systems/architecture.md): How the van packing game is built: the Core assembly (rules, no scene objects), the Presentation assembly (world, packing, UI views), the contracts between them, folders, and how to add items and behaviours.
+- [Packing view](systems/packing.md): How items move between the physical pile and the van's 3D grid: pile physics, hover, grab and drag, the landing ghost, drop effects, the grid lines, delivery, and the packing sandbox.
+- [UI (HUD, packing panel, receipt, catalogue)](systems/ui.md): Everything the player reads: one GameUI prefab with HUD, packing panel, item card, toasts, receipt with van upgrade, and catalogue; how it is built in code, animated and checked with screenshots.
+- [World view (street, van, camera, look)](systems/world.md): The world side of the game: the endless street, the delivery van with its cargo box, the DeliveryDirector that plays each phase, the camera rig and shots, and the sky, light and post-processing.
 
 ## Workflows
 
 Step-by-step procedures: build, test, tune, capture.
 
+- [Add an item or a behaviour](workflows/add-an-item.md): How to add a new item (model, asset, prefab, icon) or a new item behaviour (one ItemRule subclass plus an asset) with no game code changes, and how the content tools work.
 - [Onboarding a machine for agents and the repo](workflows/onboarding.md): Set up a new machine so Claude Code agents work with the wiki: install, clone, run `wiki.py onboard`, fix what it reports, then confirm in a first Claude Code session.
 
 ## Reference
@@ -47,13 +51,36 @@ Which pages document which code (from each page's `sources`). Lookup: `python wi
 | `.compound-engineering/config.yaml` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |
 | `.githooks/pre-commit` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |
 | `.githooks/secret_scan.py` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |
+| `azulon-task-unity/Assets/AzulonTask/Art/Materials/Packing` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Art/UI/UiTheme.asset` | [UI (HUD, packing panel, receipt, catalogue)](systems/ui.md) |
+| `azulon-task-unity/Assets/AzulonTask/Content` | [Add an item or a behaviour](workflows/add-an-item.md) |
+| `azulon-task-unity/Assets/AzulonTask/Prefabs/Items` | [Add an item or a behaviour](workflows/add-an-item.md) |
+| `azulon-task-unity/Assets/AzulonTask/Prefabs/UI/GameUI.prefab` | [UI (HUD, packing panel, receipt, catalogue)](systems/ui.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scenes/Sandbox_UI.unity` | [UI (HUD, packing panel, receipt, catalogue)](systems/ui.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Editor/Content` | [Add an item or a behaviour](workflows/add-an-item.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Editor/Packing` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Editor/UI` | [UI (HUD, packing panel, receipt, catalogue)](systems/ui.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Editor/World` | [World view (street, van, camera, look)](systems/world.md) |
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core` | [Van packing (core concept)](concepts/van-packing.md) |
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/AzulonTask.Core.asmdef` | [Architecture](systems/architecture.md) |
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Session/GameSession.cs` | [Architecture](systems/architecture.md) |
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/App` | [Architecture](systems/architecture.md) |
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/AzulonTask.Presentation.asmdef` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/Billboard.cs` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/CameraNudge.cs` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/DustPuff.cs` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/Juice.cs` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/MeshCopy.cs` | [Packing view](systems/packing.md) |
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/Tween.cs` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI` | [UI (HUD, packing panel, receipt, catalogue)](systems/ui.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Camera` | [World view (street, van, camera, look)](systems/world.md) |
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/CargoBay.cs` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Director` | [World view (street, van, camera, look)](systems/world.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Look` | [World view (street, van, camera, look)](systems/world.md) |
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/PackingStage.cs` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Street` | [World view (street, van, camera, look)](systems/world.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Van` | [World view (street, van, camera, look)](systems/world.md) |
+| `azulon-task-unity/Assets/AzulonTask/Tests/Content` | [Add an item or a behaviour](workflows/add-an-item.md) |
 | `wiki/.obsidian` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |
 | `wiki/_tools/wiki.py` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |
