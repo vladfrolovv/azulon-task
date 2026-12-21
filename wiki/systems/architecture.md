@@ -8,6 +8,7 @@ sources:
   - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/AzulonTask.Presentation.asmdef
   - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/App
   - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/CargoBay.cs
+  - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/PackingStage.cs
 updated: 2026-12-21
 status: current
 tags: [architecture, contracts]
@@ -54,6 +55,7 @@ Flow of one house (`GameSession.Phase`):
 - `GameSession` — the only object views talk to. Methods: `StartHouse`, `BeginPacking`, `PreviewLoad`, `TryLoad`, `TryUnload`, `TryMove`, `Depart`, `CompleteDeparture`, `TryBuyUpgrade`, `PreviewReceipt`. Events: `PhaseChanged`, `PileItemAdded/Removed`, `PileReset`, `Delivered`, `CargoUpgraded`; plus `Cargo.ItemPlaced/ItemRemoved/Cleared/Changed`, `Wallet.Changed`, `Collection.Discovered`.
 - `CargoGrid.Evaluate(item, column, rotated)` — where the item lands if dropped over a column (x, z) and whether it may stay, with a reason. Use it for the ghost preview every frame; it is cheap.
 - `CargoBay` — sits on the van. `Origin` is the bottom-left-back corner of cell (0,0,0); x = Origin.right, y = up, z = forward. `ItemPose(...)` gives the world pose of an item; `TryGetColumn(...)` turns a pointer hit into a grid column.
+- `PackingStage` — one per scene; the meeting point of the views. World keeps `CargoBay`, `PileCenter`/`PileRadius` and `Camera` current; packing raises `HoverChanged`, `ItemGrabbed`, `ItemReleased`, `PlacementRefused`; UI listens.
 - `GameContext` — scene entry point; views hold a serialized reference and read `Session` in `Start`.
 
 ## Contracts and invariants

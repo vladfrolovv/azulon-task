@@ -53,5 +53,6 @@ Which pages document which code (from each page's `sources`). Lookup: `python wi
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/App` | [Architecture](systems/architecture.md) |
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/AzulonTask.Presentation.asmdef` | [Architecture](systems/architecture.md) |
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/CargoBay.cs` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/PackingStage.cs` | [Architecture](systems/architecture.md) |
 | `wiki/.obsidian` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |
 | `wiki/_tools/wiki.py` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |
