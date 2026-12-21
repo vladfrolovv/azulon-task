@@ -9,6 +9,7 @@ sources:
   - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/App
   - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/CargoBay.cs
   - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/PackingStage.cs
+  - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/Tween.cs
 updated: 2026-12-21
 status: current
 tags: [architecture, contracts]
