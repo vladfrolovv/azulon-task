@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace AzulonTask.UI
 {
     /// <summary>
-    /// The side panel while packing: live pay preview, fill bar with the Tight and Perfect marks, load grade,
-    /// the list of loaded items with their current pay, and the Deliver button.
+    /// The compact panel while packing: the live value of the load, the fill bar with the Tight and Perfect marks,
+    /// the load grade, and the Deliver button.
     /// </summary>
     public sealed class PackingPanelView : MonoBehaviour
     {
@@ -16,27 +16,18 @@ namespace AzulonTask.UI
         [SerializeField] private CanvasGroup _group;
         [SerializeField] private CountUpLabel _pay;
         [SerializeField] private RectTransform _payBlock;
-        [SerializeField] private TMP_Text _payBreakdown;
         [SerializeField] private FillBar _fillBar;
         [SerializeField] private RectTransform _tightMarker;
-        [SerializeField] private TMP_Text _tightCaption;
         [SerializeField] private RectTransform _perfectMarker;
-        [SerializeField] private TMP_Text _perfectCaption;
-        [SerializeField] private Image _gradeChip;
         [SerializeField] private TMP_Text _grade;
         [SerializeField] private TMP_Text _fillPercent;
-        [SerializeField] private TMP_Text _itemsLoaded;
-        [SerializeField] private LoadedItemRow _rowTemplate;
-        [SerializeField] private GameObject _emptyHint;
         [SerializeField] private Button _deliverButton;
         [SerializeField] private RectTransform _deliverRect;
         [SerializeField] private TMP_Text _deliverLabel;
         [SerializeField] private GameObject _deliverIcon;
-        [SerializeField] private CanvasGroup _hint;
-        [SerializeField] private Vector2 _slideFrom = new(520f, 0f);
+        [SerializeField] private Vector2 _slideFrom = new(0f, -360f);
 
         private UiContext _context;
-        private ViewPool<LoadedItemRow> _rows;
         private Vector2 _rest;
         private LoadGrade _currentGrade;
         private int _lastCount;
@@ -44,18 +35,16 @@ namespace AzulonTask.UI
         private bool _shown;
         private bool _dirty;
 
+        public RectTransform Panel => _panel;
+
         public void Bind(UiContext context)
         {
             _context = context;
             _rest = _panel.anchoredPosition;
-            _rows ??= new ViewPool<LoadedItemRow>(_rowTemplate);
             _pay.Bind(context);
 
-            var payout = context.Payout;
-            FillBar.PlaceMarker(_tightMarker, payout.TightLoadThreshold);
+            FillBar.PlaceMarker(_tightMarker, context.Payout.TightLoadThreshold);
             FillBar.PlaceMarker(_perfectMarker, 1f);
-            _tightCaption.text = $"Tight +{UiFormat.Percent(payout.TightLoadBonus)}";
-            _perfectCaption.text = $"Perfect +{UiFormat.Percent(payout.PerfectLoadBonus)}";
 
             // Several changes can come in one frame (a move is a remove plus a place), so refresh once per frame.
             context.Session.Cargo.Changed += () => _dirty = true;
@@ -77,15 +66,13 @@ namespace AzulonTask.UI
             if (instant)
             {
                 _group.alpha = visible ? 1f : 0f;
-                _hint.alpha = _group.alpha;
                 _panel.anchoredPosition = _rest;
                 return;
             }
 
             Juice.Fade(_context.Animator, _group, visible ? 1f : 0f, 0.25f);
-            Juice.Fade(_context.Animator, _hint, visible ? 1f : 0f, 0.4f, visible ? 0.3f : 0f);
             if (visible)
-                Juice.SlideIn(_context.Animator, _panel, _rest, _slideFrom, 0.45f);
+                Juice.SlideIn(_context.Animator, _panel, _rest, _slideFrom, 0.4f);
         }
 
         /// <summary>Applies cargo changes and pulses the Deliver button when the load earns a bonus. Called every frame by the UI root.</summary>
@@ -112,20 +99,15 @@ namespace AzulonTask.UI
             session.Depart();
         }
 
-        /// <summary>What the pay is made of, or what to aim for next.</summary>
-        private string BreakdownText(DeliveryReceipt receipt, int itemCount, UiTheme theme)
+        private string GradeText(LoadGrade grade)
         {
             var payout = _context.Payout;
-            if (itemCount == 0)
-                return UiFormat.Colored("Load items to earn coins", theme.Muted);
-            if (receipt.Grade == LoadGrade.Normal)
-                return UiFormat.Colored($"Fill {UiFormat.Percent(payout.TightLoadThreshold)} of the van for +{UiFormat.Percent(payout.TightLoadBonus)}", theme.Muted);
-
-            var bonus = UiFormat.Colored($"+{UiFormat.Coins(receipt.LoadBonus)} load bonus", theme.GradeColor(receipt.Grade));
-            var next = receipt.Grade == LoadGrade.Tight
-                ? UiFormat.Colored($"  \u00B7  fill every cell for +{UiFormat.Percent(payout.PerfectLoadBonus)}", theme.Muted)
-                : string.Empty;
-            return $"{UiFormat.Coins(receipt.ItemsTotal)} {bonus}{next}";
+            return grade switch
+            {
+                LoadGrade.Perfect => $"Perfect +{UiFormat.Percent(payout.PerfectLoadBonus)}",
+                LoadGrade.Tight => $"Tight +{UiFormat.Percent(payout.TightLoadBonus)}",
+                _ => $"Fill {UiFormat.Percent(payout.TightLoadThreshold)} for +{UiFormat.Percent(payout.TightLoadBonus)}",
+            };
         }
 
         private void Refresh(bool animate)
@@ -139,7 +121,6 @@ namespace AzulonTask.UI
                 _pay.CountTo(receipt.Total, 0.45f);
             else
                 _pay.SetInstant(receipt.Total);
-            _payBreakdown.text = BreakdownText(receipt, cargo.Items.Count, theme);
 
             if (animate)
                 _fillBar.AnimateTo(_context.Animator, receipt.FillRatio);
@@ -147,54 +128,40 @@ namespace AzulonTask.UI
                 _fillBar.SetInstant(receipt.FillRatio);
             _fillBar.SetColor(receipt.Grade == LoadGrade.Normal ? theme.Info : theme.GradeColor(receipt.Grade));
             _fillPercent.text = UiFormat.Percent(receipt.FillRatio);
-            _itemsLoaded.text = $"{cargo.Items.Count} items  {UiFormat.Colored($"{cargo.UsedCells} / {cargo.TotalCells} cells", theme.Muted)}";
 
             var gradeChanged = receipt.Grade != _currentGrade;
             var gradeRose = receipt.Grade > _currentGrade;
             _currentGrade = receipt.Grade;
-            _grade.text = receipt.Grade == LoadGrade.Normal
-                ? $"{UiFormat.GradeName(receipt.Grade)}"
-                : $"{UiFormat.GradeName(receipt.Grade)}  +{UiFormat.Percent(receipt.Grade == LoadGrade.Perfect ? _context.Payout.PerfectLoadBonus : _context.Payout.TightLoadBonus)}";
-            _gradeChip.color = receipt.Grade == LoadGrade.Normal ? theme.PanelSoft : theme.GradeColor(receipt.Grade);
-            _grade.color = receipt.Grade == LoadGrade.Normal ? theme.Muted : Color.white;
+            _grade.text = GradeText(receipt.Grade);
+            _grade.color = receipt.Grade == LoadGrade.Normal ? theme.Muted : theme.GradeColor(receipt.Grade);
 
-            var lines = receipt.Lines;
-            var rows = _rows.Show(lines.Count);
-            for (var i = 0; i < lines.Count; i++)
-                rows[i].Fill(lines[i], theme, _context.Payout.FirstDeliveryBonus);
-            _emptyHint.SetActive(lines.Count == 0);
-
-            var canDeliver = cargo.Items.Count > 0;
+            var count = cargo.Items.Count;
+            var canDeliver = count > 0;
             _deliverButton.interactable = canDeliver;
             _deliverButton.image.color = canDeliver ? theme.Accent : theme.PanelSoft;
             _deliverLabel.color = canDeliver ? theme.Ink : theme.Muted;
-            _deliverLabel.text = canDeliver ? "Deliver" : "Van is empty";
             _deliverIcon.SetActive(canDeliver);
             if (!canDeliver)
                 _deliverRect.localScale = Vector3.one;
 
             if (!animate)
             {
-                _lastCount = lines.Count;
+                _lastCount = count;
                 return;
             }
 
-            if (lines.Count > _lastCount)
-            {
-                Juice.Pop(_context.Animator, rows[lines.Count - 1].transform, 0.12f, 0.35f);
-                _context.Sounds?.Pop(1f + 0.05f * lines.Count);
-            }
-
-            _lastCount = lines.Count;
+            if (count > _lastCount)
+                _context.Sounds?.Pop(1f + 0.05f * count);
+            _lastCount = count;
             Juice.Pop(_context.Animator, _payBlock, 0.08f, 0.3f);
             if (gradeChanged)
             {
-                Juice.Pop(_context.Animator, _gradeChip.transform, gradeRose ? 0.35f : 0.12f, 0.5f);
+                Juice.Pop(_context.Animator, _grade.transform, gradeRose ? 0.35f : 0.12f, 0.5f);
                 if (gradeRose)
                 {
                     _context.Sounds?.Success();
                     if (receipt.Grade == LoadGrade.Perfect)
-                        _context.Root.Celebrate(_gradeChip.rectTransform);
+                        _context.Root.Celebrate(_grade.rectTransform);
                 }
             }
         }

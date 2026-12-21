@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using AzulonTask.App;
 using AzulonTask.Items;
+using AzulonTask.Progress;
 using AzulonTask.Session;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -169,6 +170,7 @@ namespace AzulonTask.World.Editor
             yield return 1f;
             CheckOriginAtRest();
             MeasureFloor("level 0");
+            CheckWheelsClearOfBox();
             Shot("04_packing_house1_empty");
             CloseUp("05_closeup_open_empty");
 
@@ -263,6 +265,49 @@ namespace AzulonTask.World.Editor
             _camera.fieldOfView = oldFov;
         }
 
+        /// <summary>
+        /// The wheels sit outside the body, so nothing keeps them out of the box but its layout. Lays the box out at
+        /// every size of the real upgrade track and fails if a wheel's bounds overlap any box part. Checked with the
+        /// wheels unturned: a tyre is round, so spinning does not raise it, but its box-shaped bounds would grow.
+        /// </summary>
+        private static void CheckWheelsClearOfBox()
+        {
+            var track = AssetDatabase.LoadAssetAtPath<VanUpgradeTrack>("Assets/AzulonTask/Content/Settings/VanUpgradeTrack.asset");
+            var box = _van.CargoBox;
+            var keep = box.InnerSize;
+            var wheels = new List<Renderer>();
+            var spins = new List<(Transform wheel, Quaternion rotation)>();
+            foreach (var renderer in _van.GetComponentsInChildren<Renderer>())
+            {
+                if (!renderer.name.StartsWith("wheel") || renderer.GetComponentInParent<VanCargoBox>())
+                    continue;
+                wheels.Add(renderer);
+                spins.Add((renderer.transform, renderer.transform.localRotation));
+                renderer.transform.localRotation = Quaternion.identity;
+            }
+
+            var clashes = 0;
+            foreach (var level in track.Levels)
+            {
+                box.SetCells(level.Size, _van.CargoBay.CellSize);
+                foreach (var part in box.GetComponentsInChildren<MeshRenderer>())
+                foreach (var wheel in wheels)
+                {
+                    if (!part.bounds.Intersects(wheel.bounds))
+                        continue;
+                    clashes++;
+                    Debug.LogWarning($"CAPTURE wheel {wheel.name} touches box part {part.name} at size {level.Size}: wheel {wheel.bounds.min:F3}..{wheel.bounds.max:F3}, part {part.bounds.min:F3}..{part.bounds.max:F3}");
+                }
+            }
+
+            foreach (var (wheel, rotation) in spins)
+                wheel.localRotation = rotation;
+            box.SetInnerSize(keep);
+            Debug.Log($"CAPTURE wheels clear of the box at {track.Levels.Count} sizes: {clashes == 0} ({wheels.Count} wheels)");
+            if (clashes > 0 || wheels.Count == 0)
+                _failures++;
+        }
+
         private static void CheckBoxMatchesCargo()
         {
             var expected = (Vector3)_session.Cargo.Size * _van.CargoBay.CellSize;
@@ -281,7 +326,7 @@ namespace AzulonTask.World.Editor
             var temp = new List<Collider>();
             foreach (var renderer in _van.CargoBox.GetComponentsInChildren<MeshRenderer>())
             {
-                if (renderer.name is not ("Floor" or "Base"))
+                if (renderer.name is not ("Floor" or "Base" or "Subframe"))
                     temp.Add(renderer.gameObject.AddComponent<BoxCollider>());
             }
 

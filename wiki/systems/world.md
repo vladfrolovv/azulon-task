@@ -60,6 +60,8 @@ The director subscribes in `Awake` (it runs at order -500, after `GameContext` a
 
 `VanCargoBox` lays out the box around an inner volume equal to `Cargo.Size × CellSize`: floor, side and front walls, a tailgate hinged at the floor, four corner posts, side stripes, and a roof lid hinged at the front edge (with a light lining underneath). `CargoBay` sits on the box; its `Origin` is the rear-left inner floor corner (x right, y up, z towards the cab). The cargo interior is left empty for the packing view.
 
+**Layout rule: no two parts share space.** Each part owns its own slab, so nothing pokes through and no two faces that look the same way lie in one plane (that is what z-fights). The floor boards lie under the inner area only; the side walls run between the corner posts and reach down to the base; the front wall and the tailgate run between the side walls; the posts fill the corners outside the inner volume and stand 4 cm proud of the walls; the stripes lie on the walls between the posts; the lid starts exactly at the hinge (nothing in front of it, so it never dips into the front wall when open) and overhangs the posts; the lining hangs just under the lid and fits inside the walls. Under the floor boards a thin dark base (6 cm) is as wide as the box; below it a narrow subframe (0.86 m wide) between the rear wheels reaches down to the flatbed. The rear tyres rise to 0.75 m, above the flatbed, so a full-width block there would swallow their tops (that was the "wheel pokes into the truck" bug); the base bottom now sits 1.5 cm above them. The base tucks a few cm into the posts, which use the same trim material, so it never shows. If you add a part, give it its own space too. The layout is the same at every van size.
+
 When the box opens, the tailgate folds down flat like a ramp. Shut, it hid half the floor cells from the packing camera (measured: 50% visible at level 0); folded, 100% of floor cells are visible at level 0 and at the largest van.
 
 **Invariant:** `Origin` is under `Body`, so its scale is exactly 1 only when the body is at rest. The director calls `SettleNow()` before `BeginPacking()`; the batch check asserts it. Do not call `DeliveryVan.Pop()` during packing: the squash would move the grid.
@@ -83,8 +85,15 @@ When the box opens, the tailgate folds down flat like a ramp. Shut, it hid half 
 | Box grow | 0.9 s OutBack | `DeliveryDirector._growTime` |
 | Body spring | 1.7 Hz, damping 0.3, max lean 5°, max squash 8% | `DeliveryVan` |
 | Segment length, lane, pile radius | 28 m, 1.6 m, 1.8 m | `StreetGenerator` |
-| Fog | linear 35–140 m | `WorldAtmosphere` |
-| Post | Neutral tonemap, bloom 0.35, contrast 14, saturation 16, warm white balance, vignette 0.24 | `Art/Rendering/WorldVolumeProfile` |
+| Sun | rotation (46°, 136°, 0), golden (1, 0.82, 0.6), intensity 1.5, soft shadows, strength 0.85 | `WorldPrefabBuilder` |
+| Ambient | trilight: sky (0.6, 0.64, 0.76), horizon (0.74, 0.66, 0.58), warm ground bounce (0.5, 0.4, 0.32) | `WorldAtmosphere` |
+| Fog | linear 35–140 m, warm haze (0.9, 0.85, 0.79) | `WorldAtmosphere` |
+| Post | Neutral tonemap, exposure +0.05, bloom 0.3 (threshold 1.1), contrast 10, saturation 14, warm colour filter, white balance +12, warm highlights, vignette 0.26 | `Art/Rendering/WorldVolumeProfile` |
+| SSAO | intensity 0.7, radius 0.4 | `Assets/Settings/PC_Renderer.asset` |
+
+### Lighting
+
+Golden late-afternoon light for a cosy street: a lower, warmer sun from behind the packing camera and a little to the road side, a warm bounce from the ground, a warm haze, and soft contrast in the grading. The sun lights most of the van floor (the grid stays readable) and throws every item's shadow sideways onto the floor, which shows how tall the item is. Albedos of large light surfaces (van walls, sidewalk, yard) stay below 0.92 so nothing blows out. Tried and dropped: sun at (44°, 148°) shadowed half the van floor; sun from straight behind the camera (50°, 118°) hid item shadows; darker exposure made the street muddy; the cooler (55°, 134°) light of round one read as flat and too neutral.
 
 ## Editor tools and checks
 
@@ -96,7 +105,7 @@ When the box opens, the tailgate folds down flat like a ramp. Shut, it hid half 
 /Applications/UnityEditors/6000.4.5f1/Unity.app/Contents/MacOS/Unity -batchmode -projectPath <worktree>/azulon-task-unity -logFile <log> -executeMethod AzulonTask.World.Editor.WorldSandboxCapture.Run
 ```
 
-No `-quit`: the script exits by itself. Exit code 0 means: the loop finished, the cargo origin was at rest when packing began, the box matched the cargo size right after a last-second upgrade, and at least 90% of floor cells were visible from the packing camera. Grep the log for `CAPTURE`.
+No `-quit`: the script exits by itself. Exit code 0 means: the loop finished, the wheels clear every box part at every size of the real upgrade track (checked with the wheels unturned, since turning only grows a tyre's box-shaped bounds), the cargo origin was at rest when packing began, the box matched the cargo size right after a last-second upgrade, and at least 90% of floor cells were visible from the packing camera. Grep the log for `CAPTURE`.
 
 Pressing Play in the sandbox by hand stops in the packing phase, because nothing presses Deliver there; the packing view and the UI do that in the main scene.
 

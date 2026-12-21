@@ -38,16 +38,17 @@ namespace AzulonTask.Packing
 
         public bool IsVisible => _visible;
 
-        public void Show(PackingItem item, CargoBay bay, PlacementResult result)
+        public void Show(PackingItem item, CargoBay bay, PlacementResult result, Vector3Int cargoSize)
         {
             if (item != _source)
                 Rebuild(item);
 
             var pose = bay.ItemPose(result);
             var moved = result.Origin != _origin || result.Rotated != _rotated;
-            if (!_visible)
+            // Snap, never glide: the preview must sit on the cells under the pointer in the same frame.
+            if (!_visible || moved)
                 Place(pose);
-            else if (moved)
+            if (_visible && moved)
                 _pop = 1f;
 
             _target = pose;
@@ -61,7 +62,7 @@ namespace AzulonTask.Packing
             fill.a = 0.28f;
             _material.SetColor(ColorId, fill);
             _material.SetColor(RimColorId, color);
-            _footprint.Show(bay, result, color);
+            _footprint.Show(bay, result, cargoSize, color);
         }
 
         public void Hide()
@@ -73,15 +74,12 @@ namespace AzulonTask.Packing
             _footprint.Hide();
         }
 
-        /// <summary>Glides the ghost to its target and plays the small "snap" pop when it changed cells.</summary>
+        /// <summary>Plays the small "snap" pop when the ghost changed cells.</summary>
         public void Tick(float deltaTime)
         {
             if (!_visible)
                 return;
-            var blend = Juice.Damp(30f, deltaTime);
-            _root.SetPositionAndRotation(
-                Vector3.Lerp(_root.position, _target.position, blend),
-                Quaternion.Slerp(_root.rotation, _target.rotation, blend));
+            _root.SetPositionAndRotation(_target.position, _target.rotation);
             _pop = Mathf.MoveTowards(_pop, 0f, deltaTime * 6f);
             _root.localScale = Vector3.one * (1f + Mathf.Sin(_pop * Mathf.PI) * 0.04f);
         }

@@ -210,6 +210,7 @@ namespace AzulonTask.Editor.Packing
                 SetShape(material, "BLOB", 1);
                 material.SetFloat("_Softness", 1f);
             });
+            look.Outline = Shader.Find("AzulonTask/Packing/Outline");
             EditorUtility.SetDirty(look);
             return look;
         }

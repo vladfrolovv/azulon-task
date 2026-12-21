@@ -15,14 +15,15 @@ namespace AzulonTask.World.Editor
         private const float BedTop = 0.5f;
         private const float CabBack = 0.42f;
         private const float WheelRadius = 0.3f;
-        // The box floor sits above the wheel tops (0.75 m) on a thick base that hides the gap to the bed.
+        // The box floor sits above the wheel tops (0.75 m). A thin base sits just above the tyres and a subframe
+        // between the rear wheels (inner faces at x = ±0.47 m) fills the gap down to the bed.
         private const float BedGap = 0.25f;
         private const float FloorThickness = 0.3f;
 
         public static GameObject Build()
         {
-            var wall = WorldLookBuilder.Lit("Van_BoxWall", new Color(0.96f, 0.93f, 0.87f), 0.3f);
-            var floor = WorldLookBuilder.Lit("Van_BoxFloor", new Color(0.8f, 0.62f, 0.43f), 0.1f);
+            var wall = WorldLookBuilder.Lit("Van_BoxWall", new Color(0.92f, 0.88f, 0.8f), 0.25f);
+            var floor = WorldLookBuilder.Lit("Van_BoxFloor", new Color(0.74f, 0.56f, 0.38f), 0.1f);
             var lid = WorldLookBuilder.Lit("Van_BoxLid", new Color(0.86f, 0.33f, 0.22f), 0.35f);
             var trim = WorldLookBuilder.Lit("Van_BoxTrim", new Color(0.24f, 0.26f, 0.33f), 0.25f);
             var stripe = WorldLookBuilder.Lit("Van_BoxStripe", new Color(0.95f, 0.62f, 0.2f), 0.3f);
@@ -66,6 +67,7 @@ namespace AzulonTask.World.Editor
                 ["_origin"] = origin,
                 ["_floor"] = Cube(boxRoot, "Floor", floor),
                 ["_base"] = Cube(boxRoot, "Base", trim),
+                ["_subframe"] = Cube(boxRoot, "Subframe", trim),
                 ["_wallLeft"] = Cube(boxRoot, "Wall Left", wall),
                 ["_wallRight"] = Cube(boxRoot, "Wall Right", wall),
                 ["_wallFront"] = Cube(boxRoot, "Wall Front", wall),

@@ -24,6 +24,13 @@ namespace AzulonTask.UI
             public float Spin;
         }
 
+        private void Awake()
+        {
+            // The template is only a source for copies; it must never show on its own.
+            if (_pieceTemplate != null)
+                _pieceTemplate.gameObject.SetActive(false);
+        }
+
         /// <summary>Fires confetti from a point in this object's local space.</summary>
         public void Burst(UiContext context, Vector2 origin, Color[] palette, int seed = 0)
         {

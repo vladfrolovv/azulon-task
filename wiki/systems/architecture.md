@@ -10,6 +10,7 @@ sources:
   - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/CargoBay.cs
   - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/PackingStage.cs
   - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/Tween.cs
+  - azulon-task-unity/Assets/AzulonTask/Scripts/Editor/Game
 updated: 2026-12-21
 status: current
 tags: [architecture, contracts]
@@ -50,6 +51,18 @@ Flow of one house (`GameSession.Phase`):
 | `Packing` | `BeginPacking()` | Packing input is live; UI shows HUD and the Deliver button, which calls `Depart()` |
 | `Departing` | `Depart()` | Pay is credited and the cargo is cleared (`CargoGrid.Cleared`, not `ItemRemoved`). Packing view keeps the item visuals parented to the van; world closes the roof, drives off, then calls `CompleteDeparture()` |
 | `Summary` | `CompleteDeparture()` | UI shows the receipt count-up and the upgrade shop; "Next house" calls `StartHouse()` |
+
+### Game scene
+
+`Assets/AzulonTask/Scenes/Game.unity` is the scene the player runs and the only scene in the build. Do not edit it by hand: menu **Azulon Task > Build Game Scene** (`GameSceneBuilder`) rebuilds it from `GameContext` with the real `Content/GameConfig`, one `PackingStage`, `World.prefab`, a `PackingView` and `GameUI.prefab`. The sandbox scenes (`Sandbox_World`, `Sandbox_Packing`, `Sandbox_UI`) stay for working on one view alone; their stand-in items live outside `Content` and never reach the real catalogue.
+
+Headless playtest (no screen control needed): `GameSceneCapture` rebuilds the scene, turns off `GameContext._saveProgress` for the run (fresh start in memory; the player's save is never read or written), enters Play mode in batch, plays three houses through the real Deliver, Buy (HUD upgrade button) and Next house buttons, points at two pile items each house and fails if the item tooltip overlaps the hovered item or the projected cargo grid, saves PNGs with the UI to `Logs/Shots/Game`, and exits 1 on any error in the console. Run it on a copy of the project or a worktree when the Editor is open on the main checkout:
+
+```
+Unity -batchmode -projectPath <copy>/azulon-task-unity -executeMethod AzulonTask.Editor.Game.GameSceneCapture.Run -logFile <log>
+```
+
+No `-quit` and no `-nographics` (it renders). The UI ticks on real time, so the script waits for buttons rather than for fixed game time.
 
 ## Key types and files
 

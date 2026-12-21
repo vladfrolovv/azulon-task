@@ -5,26 +5,33 @@ using UnityEngine.UI;
 
 namespace AzulonTask.UI
 {
-    /// <summary>The always-on top bar: coins, house number, van level and catalogue progress.</summary>
+    /// <summary>
+    /// The slim top bar: coins, van name and level, a small upgrade button that shows only when the next van level is
+    /// affordable (between houses), and the catalogue button with its progress.
+    /// </summary>
     public sealed class HudView : MonoBehaviour
     {
         [SerializeField] private CountUpLabel _coins;
         [SerializeField] private RectTransform _coinsPill;
         [SerializeField] private RectTransform _coinIcon;
         [SerializeField] private TMP_Text _coinsDelta;
-        [SerializeField] private TMP_Text _house;
         [SerializeField] private TMP_Text _van;
         [SerializeField] private TMP_Text _vanLevel;
         [SerializeField] private RectTransform _vanPill;
+        [SerializeField] private Button _upgradeButton;
+        [SerializeField] private RectTransform _upgradeRect;
+        [SerializeField] private TMP_Text _upgradePrice;
         [SerializeField] private TMP_Text _collection;
         [SerializeField] private FillBar _collectionBar;
         [SerializeField] private Button _catalogueButton;
 
         private UiContext _context;
         private bool _holdCoins;
+        private bool _upgradeShown;
         private Vector2 _deltaRest;
 
         public RectTransform CoinIcon => _coinIcon;
+        public bool UpgradeShown => _upgradeShown;
 
         public void Bind(UiContext context)
         {
@@ -34,6 +41,7 @@ namespace AzulonTask.UI
             _coins.SetInstant(session.Wallet.Coins);
             _deltaRest = _coinsDelta.rectTransform.anchoredPosition;
             _coinsDelta.alpha = 0f;
+            _holdCoins = false;
 
             session.Wallet.Changed += OnCoinsChanged;
             session.Collection.Discovered += _ => RefreshCollection(animate: true);
@@ -42,6 +50,7 @@ namespace AzulonTask.UI
             {
                 RefreshVan();
                 Juice.Pop(context.Animator, _vanPill, 0.3f, 0.5f);
+                RefreshUpgrade();
             };
             _catalogueButton.onClick.RemoveAllListeners(); // Bind may run again (editor tools)
             _catalogueButton.onClick.AddListener(() =>
@@ -49,13 +58,17 @@ namespace AzulonTask.UI
                 context.Sounds?.Click();
                 context.Root.ToggleCatalogue();
             });
+            _upgradeButton.onClick.RemoveAllListeners();
+            _upgradeButton.onClick.AddListener(BuyUpgrade);
 
-            RefreshHouse();
             RefreshVan();
             RefreshCollection(animate: false);
+            _upgradeShown = true; // force the first refresh to hide it without animation
+            SetUpgradeVisible(false, instant: true);
+            RefreshUpgrade();
         }
 
-        /// <summary>Keep showing the old amount until the receipt has counted the pay up (see <see cref="ReleaseCoins"/>).</summary>
+        /// <summary>Keep showing the old amount until the result has counted the pay up (see <see cref="ReleaseCoins"/>).</summary>
         public void HoldCoins() => _holdCoins = true;
 
         public void ReleaseCoins()
@@ -64,6 +77,7 @@ namespace AzulonTask.UI
                 return;
             _holdCoins = false;
             AnimateCoins(_coins.Value, _context.Session.Wallet.Coins);
+            RefreshUpgrade();
         }
 
         private void OnCoinsChanged(int oldValue, int newValue)
@@ -71,6 +85,7 @@ namespace AzulonTask.UI
             if (_holdCoins)
                 return;
             AnimateCoins(oldValue, newValue);
+            RefreshUpgrade();
         }
 
         private void AnimateCoins(int oldValue, int newValue)
@@ -96,21 +111,52 @@ namespace AzulonTask.UI
 
         private void OnPhaseChanged(GamePhase phase)
         {
-            RefreshHouse();
             if (phase == GamePhase.Arriving)
-            {
                 ReleaseCoins();
-                Juice.Pop(_context.Animator, _house.rectTransform, 0.25f, 0.45f);
-            }
+            RefreshUpgrade();
         }
-
-        private void RefreshHouse() => _house.text = $"House {_context.Session.HouseNumber}";
 
         private void RefreshVan()
         {
             var session = _context.Session;
             _van.text = session.CurrentCargoLevel.Name;
             _vanLevel.text = $"LV {session.CargoLevelIndex + 1}";
+        }
+
+        /// <summary>The upgrade button shows only when it can be bought, and not while the pay is still counting up.</summary>
+        private void RefreshUpgrade()
+        {
+            var session = _context.Session;
+            var canBuy = session.CanBuyUpgrade && !_holdCoins;
+            if (canBuy)
+                _upgradePrice.text = UiFormat.Coins(session.NextUpgrade.Price);
+            SetUpgradeVisible(canBuy);
+        }
+
+        private void SetUpgradeVisible(bool visible, bool instant = false)
+        {
+            if (visible == _upgradeShown)
+                return;
+            _upgradeShown = visible;
+            _upgradeButton.interactable = visible;
+            _upgradeRect.gameObject.SetActive(visible);
+            if (visible && !instant)
+                Juice.Appear(_context.Animator, _upgradeRect, 0.35f);
+        }
+
+        private void BuyUpgrade()
+        {
+            var session = _context.Session;
+            if (!session.TryBuyUpgrade())
+            {
+                _context.Sounds?.Error();
+                Juice.Shake(_context.Animator, _upgradeRect, _upgradeRect.anchoredPosition);
+                return;
+            }
+
+            // CargoUpgraded has refreshed the van pill and this button already.
+            _context.Sounds?.Success();
+            _context.Root.Celebrate(_vanPill);
         }
 
         private void RefreshCollection(bool animate)

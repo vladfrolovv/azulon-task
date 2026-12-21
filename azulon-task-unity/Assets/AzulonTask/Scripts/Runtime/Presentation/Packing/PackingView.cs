@@ -41,6 +41,13 @@ namespace AzulonTask.Packing
         public PackingHand Hand { get; private set; }
         public PileArea Pile { get; private set; }
 
+        /// <summary>Off = the view ignores the mouse and touch (editor playtests drive <see cref="Hand"/> instead).</summary>
+        public bool ReadInput
+        {
+            get => _readInput;
+            set => _readInput = value;
+        }
+
         /// <summary>Every item visual on the pile and in the van.</summary>
         public IEnumerable<PackingItem> Items
         {
@@ -105,15 +112,29 @@ namespace AzulonTask.Packing
         public PackingItem Find(PlacedItem placed) => placed != null && _cargo.TryGetValue(placed, out var item) ? item : null;
         public PackingItem Find(PileItem pileItem) => pileItem != null && _pile.TryGetValue(pileItem, out var item) ? item : null;
 
-        /// <summary>Drops items that arrived on the pile since the last frame. Runs in Update; editor tools call it directly.</summary>
+        /// <summary>
+        /// Lays out the items that arrived on the pile since the last frame, at rest and clear of each other.
+        /// Runs in Update; editor tools call it directly.
+        /// </summary>
         public void DropPendingItems()
         {
-            for (var i = 0; i < _toDrop.Count; i++)
+            if (_toDrop.Count == 0)
+                return;
+            var settled = new List<PackingItem>();
+            foreach (var item in _pile.Values)
             {
-                if (_toDrop[i] != null)
-                    Pile.DropIn(_toDrop[i], i, _toDrop.Count);
+                if (!_toDrop.Contains(item))
+                    settled.Add(item);
             }
 
+            foreach (var item in _toDrop)
+            {
+                if (item != null)
+                    item.gameObject.SetActive(true);
+            }
+
+            Pile.AvoidExisting(settled, CellSize);
+            Pile.Settle(_toDrop, CellSize);
             _toDrop.Clear();
         }
 
@@ -137,6 +158,8 @@ namespace AzulonTask.Packing
                 _input.Tick(Hand, _stage.Camera, packing, Time.time);
             Hand.Tick(Time.deltaTime);
             _label.Tick(Time.time);
+            foreach (var item in _pile.Values)
+                item.SetPickable(packing && item.State == PackingItemState.Pile && item != Hand.Held);
 
             if (Time.time >= _nextLostCheck)
             {
@@ -169,8 +192,9 @@ namespace AzulonTask.Packing
         private void SyncGrid(float deltaTime)
         {
             var phase = _session.Phase;
-            var visible = phase == GamePhase.Packing || phase == GamePhase.Arriving;
-            _grid.Sync(_stage.CargoBay, _session.Cargo.Size, visible, deltaTime);
+            // Only while packing: during Arriving the van is still driving with its lid shut.
+            var visible = phase == GamePhase.Packing;
+            _grid.Sync(_stage.CargoBay, _session.Cargo, visible, deltaTime);
         }
 
         private void Unbind()
@@ -205,7 +229,9 @@ namespace AzulonTask.Packing
             var item = Spawn(pileItem.Definition);
             item.BindPile(pileItem);
             _pile[pileItem] = item;
-            // Wait a frame before dropping, so the world view can move the pile spot to the new house first.
+            // Wait a frame before laying it out, so the world view can move the pile spot to the new house first.
+            // Hidden until then, so it never shows for a frame at the view's origin.
+            item.gameObject.SetActive(false);
             _toDrop.Add(item);
         }
 
@@ -269,17 +295,15 @@ namespace AzulonTask.Packing
             {
                 if (item.State == PackingItemState.Pile && Pile.IsLost(item))
                 {
-                    item.PlaceAtFootprint(Pile.Centre + Vector3.up * 2.5f, item.transform.rotation);
-                    item.Launch(Vector3.zero, UnityEngine.Random.insideUnitSphere * 3f);
+                    Pile.SettleOne(item, _pile.Values, CellSize);
+                    return;
                 }
             }
         }
 
-        private PackingItem Spawn(ItemDefinition definition)
-        {
-            var cell = _stage.CargoBay != null ? _stage.CargoBay.CellSize : CargoBay.DefaultCellSize;
-            return PackingItem.Create(definition, cell, _look, transform);
-        }
+        private float CellSize => _stage.CargoBay != null ? _stage.CargoBay.CellSize : CargoBay.DefaultCellSize;
+
+        private PackingItem Spawn(ItemDefinition definition) => PackingItem.Create(definition, CellSize, _look, transform);
 
         private void Despawn(PackingItem item)
         {

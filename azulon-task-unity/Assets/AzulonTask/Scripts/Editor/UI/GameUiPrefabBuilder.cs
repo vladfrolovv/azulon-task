@@ -78,64 +78,80 @@ namespace AzulonTask.Editor.UI
 
         // ---------------------------------------------------------------- HUD
 
+        /// <summary>The soft white pill every HUD piece, the packing panel and the tooltip sit on.</summary>
+        private static Image Pill(RectTransform parent, string name, float alpha = 0.94f)
+        {
+            var color = T.PanelColor;
+            color.a = alpha;
+            return _kit.Rounded(parent, name, color, 1.6f);
+        }
+
+        private const float HudTop = -24f;
+        private const float HudHeight = 64f;
+
         private static HudView BuildHud(RectTransform root)
         {
             var hud = Fill(Rect("Hud", root));
 
-            var coinsPill = At(_kit.Panel(hud, "Coins").rectTransform, new Vector2(0f, 1f), new Vector2(28f, -24f), new Vector2(300f, 88f));
-            var coinIcon = At(_kit.Icon(coinsPill, "CoinIcon", T.Coin).rectTransform, new Vector2(0f, 0.5f), new Vector2(16f, 2f), new Vector2(62f, 62f));
-            var coins = _kit.Text(coinsPill, "Value", "0", 44f, T.Ink);
-            At(coins.rectTransform, new Vector2(0f, 0.5f), new Vector2(92f, 0f), new Vector2(196f, 70f));
+            var coinsPill = At(Pill(hud, "Coins").rectTransform, new Vector2(0f, 1f), new Vector2(24f, HudTop), new Vector2(220f, HudHeight));
+            var coinIcon = At(_kit.Icon(coinsPill, "CoinIcon", T.Coin).rectTransform, new Vector2(0f, 0.5f), new Vector2(12f, 1f), new Vector2(44f, 44f));
+            var coins = _kit.Text(coinsPill, "Value", "0", 34f, T.Ink);
+            At(coins.rectTransform, new Vector2(0f, 0.5f), new Vector2(66f, 0f), new Vector2(146f, 52f));
             NoWrap(coins);
             var countUp = Add<CountUpLabel>(coins, ("_label", coins));
-            var delta = _kit.Text(hud, "CoinsDelta", "+0", 34f, T.Good);
-            At(delta.rectTransform, new Vector2(0f, 1f), new Vector2(110f, -118f), new Vector2(260f, 48f));
+            var delta = _kit.Text(hud, "CoinsDelta", "+0", 28f, T.Good);
+            At(delta.rectTransform, new Vector2(0f, 1f), new Vector2(90f, -94f), new Vector2(220f, 40f));
             NoWrap(delta);
 
-            var housePill = At(_kit.Panel(hud, "House").rectTransform, new Vector2(0f, 1f), new Vector2(344f, -24f), new Vector2(240f, 88f));
-            Caption(housePill, "Caption", "DELIVERY", 18f, 12f);
-            var house = _kit.Text(housePill, "Value", "House 1", 32f, T.Ink);
-            TopRow(house.rectTransform, 36f, 40f, 20f, 12f);
-            NoWrap(house);
-
-            var vanPill = At(_kit.Panel(hud, "Van").rectTransform, new Vector2(0f, 1f), new Vector2(600f, -24f), new Vector2(400f, 88f));
-            Caption(vanPill, "Caption", "YOUR VAN", 18f, 12f);
-            var van = _kit.Text(vanPill, "Name", "Starter van", 30f, T.Ink);
-            TopRow(van.rectTransform, 36f, 40f, 20f, 120f);
-            NoWrap(van);
-            var levelChip = At(_kit.Image(vanPill, "LevelChip", T.ButtonDepth, T.Accent).rectTransform, new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(92f, 52f));
-            var level = _kit.Text(levelChip, "Label", "LV 1", 22f, T.Ink, TextAlignmentOptions.Center);
-            Fill(level.rectTransform, 4f, 4f, 2f, 8f);
+            var vanPill = At(Pill(hud, "Van").rectTransform, new Vector2(0f, 1f), new Vector2(260f, HudTop), new Vector2(300f, HudHeight));
+            var levelChip = At(_kit.Rounded(vanPill, "LevelChip", T.Accent, 2.4f).rectTransform, new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(62f, 44f));
+            var level = _kit.Text(levelChip, "Label", "LV 1", 18f, T.Ink, TextAlignmentOptions.Center);
+            Fill(level.rectTransform, 2f, 2f, 0f, 2f);
             NoWrap(level);
+            var van = _kit.Text(vanPill, "Name", "Starter van", 24f, T.Ink);
+            Fill(van.rectTransform, 86f, 16f, 0f, 2f);
+            NoWrap(van);
+            van.enableAutoSizing = true;
+            van.fontSizeMin = 16f;
+            van.fontSizeMax = 24f;
 
-            var catalogueImage = _kit.Panel(hud, "CatalogueButton");
-            At(catalogueImage.rectTransform, new Vector2(1f, 1f), new Vector2(-28f, -24f), new Vector2(380f, 88f));
+            // Hidden unless the next van level can be bought right now (between houses).
+            var upgrade = _kit.Button(hud, "Buy", T.Rounded, T.Good, "", 20f, Color.white, out var upgradeTitle);
+            upgrade.image.pixelsPerUnitMultiplier = 1.6f;
+            var upgradeRect = At((RectTransform)upgrade.transform, new Vector2(0f, 1f), new Vector2(576f, HudTop), new Vector2(190f, HudHeight));
+            Object.DestroyImmediate(upgradeTitle.gameObject);
+            At(_kit.Icon(upgradeRect, "Arrow", T.IconArrowUp, Color.white).rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(34f, 34f));
+            At(_kit.Icon(upgradeRect, "Coin", T.Coin).rectTransform, new Vector2(0f, 0.5f), new Vector2(58f, 0f), new Vector2(30f, 30f));
+            var upgradePrice = _kit.Text(upgradeRect, "Price", "0", 28f, Color.white);
+            At(upgradePrice.rectTransform, new Vector2(0f, 0.5f), new Vector2(94f, 0f), new Vector2(90f, 44f));
+            NoWrap(upgradePrice);
+
+            var catalogueImage = Pill(hud, "CatalogueButton");
+            At(catalogueImage.rectTransform, new Vector2(1f, 1f), new Vector2(-24f, HudTop), new Vector2(210f, HudHeight));
             var catalogueButton = Clickable(catalogueImage);
-            Caption(catalogueImage.rectTransform, "Caption", "CATALOGUE", 18f, 12f);
-            var keyChip = At(_kit.Rounded(catalogueImage.rectTransform, "KeyChip", T.PanelSoft).rectTransform, new Vector2(1f, 1f), new Vector2(-14f, -10f), new Vector2(96f, 28f));
-            var key = _kit.Text(keyChip, "Label", "C / TAB", 14f, T.Muted, TextAlignmentOptions.Center);
-            Fill(key.rectTransform);
-            NoWrap(key);
-            var collection = _kit.Text(catalogueImage.rectTransform, "Value", "0 / 0", 30f, T.Ink);
-            At(collection.rectTransform, new Vector2(0f, 0f), new Vector2(20f, 10f), new Vector2(130f, 44f));
+            At(_kit.Icon(catalogueImage.rectTransform, "Star", T.Star).rectTransform, new Vector2(0f, 0.5f), new Vector2(12f, 4f), new Vector2(38f, 38f));
+            var collection = _kit.Text(catalogueImage.rectTransform, "Value", "0 / 0", 26f, T.Ink);
+            At(collection.rectTransform, new Vector2(0f, 1f), new Vector2(60f, -6f), new Vector2(136f, 36f));
             NoWrap(collection);
             var bar = BuildBar(catalogueImage.rectTransform, "Progress", T.PanelSoft, T.Epic);
             var barRect = (RectTransform)bar.transform;
             barRect.anchorMin = new Vector2(0f, 0f);
             barRect.anchorMax = new Vector2(1f, 0f);
             barRect.pivot = new Vector2(0.5f, 0f);
-            barRect.offsetMin = new Vector2(160f, 22f);
-            barRect.offsetMax = new Vector2(-20f, 44f);
+            barRect.offsetMin = new Vector2(62f, 12f);
+            barRect.offsetMax = new Vector2(-16f, 22f);
 
             return Add<HudView>(hud,
                 ("_coins", countUp),
                 ("_coinsPill", coinsPill),
                 ("_coinIcon", coinIcon),
                 ("_coinsDelta", delta),
-                ("_house", house),
                 ("_van", van),
                 ("_vanLevel", level),
                 ("_vanPill", vanPill),
+                ("_upgradeButton", upgrade),
+                ("_upgradeRect", upgradeRect),
+                ("_upgradePrice", upgradePrice),
                 ("_collection", collection),
                 ("_collectionBar", bar),
                 ("_catalogueButton", catalogueButton));
@@ -146,152 +162,59 @@ namespace AzulonTask.Editor.UI
         private static PackingPanelView BuildPacking(RectTransform root)
         {
             var host = Fill(Rect("Packing", root));
-            var panel = _kit.Panel(host, "Panel").rectTransform;
-            panel.anchorMin = new Vector2(1f, 0f);
-            panel.anchorMax = new Vector2(1f, 1f);
-            panel.pivot = new Vector2(1f, 0.5f);
-            panel.offsetMin = new Vector2(-28f - 470f, 28f);
-            panel.offsetMax = new Vector2(-28f, -132f);
+            var panel = At(Pill(host, "Panel").rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 24f), new Vector2(340f, 218f), new Vector2(1f, 0f));
             var group = Group(panel.gameObject);
 
-            Caption(panel, "Caption", "IF YOU DELIVER NOW", 18f, 22f, 28f);
-
             var payBlock = Rect("Pay", panel);
-            TopRow(payBlock, 50f, 76f, 24f, 24f);
-            At(_kit.Icon(payBlock, "Coin", T.Coin).rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 2f), new Vector2(64f, 64f));
-            var pay = _kit.Text(payBlock, "Value", "0", 64f, T.Ink);
-            At(pay.rectTransform, new Vector2(0f, 0.5f), new Vector2(78f, 0f), new Vector2(340f, 76f));
+            TopRow(payBlock, 14f, 56f, 18f, 18f);
+            At(_kit.Icon(payBlock, "Coin", T.Coin).rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 1f), new Vector2(42f, 42f));
+            var pay = _kit.Text(payBlock, "Value", "0", 44f, T.Ink);
+            At(pay.rectTransform, new Vector2(0f, 0.5f), new Vector2(52f, 0f), new Vector2(190f, 56f));
             NoWrap(pay);
             var payCount = Add<CountUpLabel>(pay, ("_label", pay));
-            var breakdown = _kit.Text(panel, "Breakdown", "", 20f, T.Ink, body: true);
-            TopRow(breakdown.rectTransform, 128f, 28f, 28f, 24f);
-            NoWrap(breakdown);
-            breakdown.enableAutoSizing = true;
-            breakdown.fontSizeMin = 13f;
-            breakdown.fontSizeMax = 20f;
+            var fillPercent = _kit.Text(payBlock, "FillPercent", "0%", 24f, T.Muted, TextAlignmentOptions.MidlineRight);
+            At(fillPercent.rectTransform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(80f, 40f));
+            NoWrap(fillPercent);
 
-            var tightCaption = _kit.Text(panel, "TightCaption", "Tight", 16f, T.Tight, TextAlignmentOptions.Bottom);
-            var perfectCaption = _kit.Text(panel, "PerfectCaption", "Perfect", 16f, T.Perfect, TextAlignmentOptions.BottomRight);
-            NoWrap(tightCaption);
-            NoWrap(perfectCaption);
             var barArea = Rect("FillArea", panel);
-            TopRow(barArea, 200f, 30f, 28f, 28f);
+            TopRow(barArea, 78f, 12f, 20f, 20f);
             var bar = BuildBar(barArea, "FillBar", T.PanelSoft, T.Info);
             Fill((RectTransform)bar.transform);
             var tightMarker = Marker(barArea, "TightMarker", T.Tight);
             var perfectMarker = Marker(barArea, "PerfectMarker", T.Perfect);
-            // Captions sit above their markers, inside the bar area's coordinate space.
-            tightCaption.rectTransform.SetParent(tightMarker, false);
-            At(tightCaption.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 4f), new Vector2(170f, 22f), new Vector2(0.5f, 0f));
-            perfectCaption.rectTransform.SetParent(perfectMarker, false);
-            perfectCaption.alignment = TextAlignmentOptions.TopRight;
-            At(perfectCaption.rectTransform, new Vector2(0.5f, 0f), new Vector2(4f, -4f), new Vector2(200f, 22f), new Vector2(1f, 1f));
 
-            var gradeChip = _kit.Rounded(panel, "GradeChip", T.PanelSoft);
-            At(gradeChip.rectTransform, new Vector2(0f, 1f), new Vector2(28f, -270f), new Vector2(300f, 48f));
-            var grade = _kit.Text(gradeChip.rectTransform, "Label", "Loose load", 20f, T.Muted, TextAlignmentOptions.Center);
-            Fill(grade.rectTransform, 10f, 10f, 0f, 2f);
+            var grade = _kit.Text(panel, "Grade", "Fill 80% for +15%", 17f, T.Muted);
+            TopRow(grade.rectTransform, 98f, 26f, 20f, 100f);
             NoWrap(grade);
-            grade.enableAutoSizing = true;
-            grade.fontSizeMin = 14f;
-            grade.fontSizeMax = 20f;
-            var fillPercent = _kit.Text(panel, "FillPercent", "0%", 34f, T.Ink, TextAlignmentOptions.MidlineRight);
-            At(fillPercent.rectTransform, new Vector2(1f, 1f), new Vector2(-28f, -266f), new Vector2(130f, 54f));
-            NoWrap(fillPercent);
-            var loaded = _kit.Text(panel, "ItemsLoaded", "0 items", 22f, T.Ink);
-            TopRow(loaded.rectTransform, 330f, 30f, 28f, 28f);
-            NoWrap(loaded);
-            Divider(panel, 370f);
+            var rotateHint = _kit.Text(panel, "RotateHint", "R rotate", 14f, T.Muted, TextAlignmentOptions.MidlineRight);
+            TopRow(rotateHint.rectTransform, 98f, 26f, 200f, 20f);
+            rotateHint.characterSpacing = 2f;
+            rotateHint.alpha = 0.7f;
+            NoWrap(rotateHint);
 
-            var scroll = Scroll(panel, "Loaded", out var content);
-            Fill((RectTransform)scroll.transform, 14f, 14f, 380f, 150f);
-            Vertical(content.gameObject, 6f, new RectOffset(8, 8, 6, 6));
-            FitHeight(content.gameObject);
-            var row = BuildLoadedRow(content);
-            var empty = _kit.Text(panel, "EmptyHint", "The van is empty.\nDrag furniture from the pile into it.", 22f, T.Muted, TextAlignmentOptions.Center, body: true);
-            Fill(empty.rectTransform, 40f, 40f, 400f, 240f);
-
-            var deliver = _kit.Button(panel, "Deliver", T.ButtonDepth, T.Accent, "Deliver", 42f, T.Ink, out var deliverLabel);
+            var deliver = _kit.Button(panel, "Deliver", T.ButtonDepth, T.Accent, "Deliver", 32f, T.Ink, out var deliverLabel);
             var deliverColors = deliver.colors;
             deliverColors.disabledColor = Color.white;
             deliver.colors = deliverColors;
-            BottomRow((RectTransform)deliver.transform, 24f, 104f, 24f, 24f);
+            BottomRow((RectTransform)deliver.transform, 14f, 70f, 14f, 14f);
             var deliverIcon = _kit.Icon(deliver.transform, "Icon", T.IconPlay, T.Ink);
-            At(deliverIcon.rectTransform, new Vector2(1f, 0.5f), new Vector2(-34f, 5f), new Vector2(40f, 40f));
-
-            var hint = BuildHint(root);
+            At(deliverIcon.rectTransform, new Vector2(1f, 0.5f), new Vector2(-24f, 5f), new Vector2(28f, 28f));
 
             return Add<PackingPanelView>(host,
                 ("_panel", panel),
                 ("_group", group),
                 ("_pay", payCount),
                 ("_payBlock", payBlock),
-                ("_payBreakdown", breakdown),
                 ("_fillBar", bar),
                 ("_tightMarker", tightMarker),
-                ("_tightCaption", tightCaption),
                 ("_perfectMarker", perfectMarker),
-                ("_perfectCaption", perfectCaption),
-                ("_gradeChip", gradeChip),
                 ("_grade", grade),
                 ("_fillPercent", fillPercent),
-                ("_itemsLoaded", loaded),
-                ("_rowTemplate", row),
-                ("_emptyHint", empty.gameObject),
                 ("_deliverButton", deliver),
                 ("_deliverRect", deliver.transform),
                 ("_deliverLabel", deliverLabel),
-                ("_deliverIcon", deliverIcon.gameObject),
-                ("_hint", hint));
+                ("_deliverIcon", deliverIcon.gameObject));
         }
-
-        private static LoadedItemRow BuildLoadedRow(RectTransform content)
-        {
-            var row = _kit.Rounded(content, "Row", T.PanelSoft).rectTransform;
-            Size(row, -1f, 66f);
-            var strip = _kit.Rounded(row, "Rarity", T.Common, 4f);
-            strip.rectTransform.anchorMin = new Vector2(0f, 0f);
-            strip.rectTransform.anchorMax = new Vector2(0f, 1f);
-            strip.rectTransform.pivot = new Vector2(0f, 0.5f);
-            strip.rectTransform.offsetMin = new Vector2(0f, 6f);
-            strip.rectTransform.offsetMax = new Vector2(8f, -6f);
-            var iconBackground = _kit.Rounded(row, "IconBackground", Color.white);
-            At(iconBackground.rectTransform, new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(52f, 52f));
-            var icon = _kit.Icon(iconBackground.rectTransform, "Icon", null);
-            Fill(icon.rectTransform, 5f, 5f, 5f, 5f);
-            var name = _kit.Text(row, "Name", "Item", 22f, T.Ink);
-            TopRow(name.rectTransform, 6f, 30f, 80f, 110f);
-            NoWrap(name);
-            var notes = _kit.Text(row, "Notes", "", 17f, T.Muted, body: true);
-            TopRow(notes.rectTransform, 34f, 26f, 80f, 110f);
-            NoWrap(notes);
-            var pay = _kit.Text(row, "Pay", "0", 30f, T.Ink, TextAlignmentOptions.MidlineRight);
-            At(pay.rectTransform, new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(100f, 44f));
-            NoWrap(pay);
-            return Add<LoadedItemRow>(row,
-                ("_rarityStrip", strip),
-                ("_iconBackground", iconBackground),
-                ("_icon", icon),
-                ("_name", name),
-                ("_notes", notes),
-                ("_pay", pay));
-        }
-
-        private static CanvasGroup BuildHint(RectTransform root)
-        {
-            var hint = At(_kit.Rounded(root, "Hint", new Color(T.Ink.r, T.Ink.g, T.Ink.b, 0.82f)).rectTransform,
-                new Vector2(0.5f, 0f), new Vector2(-250f, 28f), new Vector2(900f, 62f));
-            var icon = _kit.Icon(hint, "Icon", T.IconRotate);
-            At(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(34f, 34f));
-            var text = _kit.Text(hint, "Label", "Drag furniture into the van  \u00B7  R or right-click to rotate", 22f, Color.white, TextAlignmentOptions.Center);
-            Fill(text.rectTransform, 66f, 24f, 0f, 2f);
-            NoWrap(text);
-            text.enableAutoSizing = true;
-            text.fontSizeMin = 14f;
-            text.fontSizeMax = 22f;
-            return Group(hint.gameObject);
-        }
-
         // ---------------------------------------------------------------- Item details (card and catalogue)
 
         private static ItemDetailsView BuildItemDetails(RectTransform parent, RectOffset padding)
@@ -379,26 +302,93 @@ namespace AzulonTask.Editor.UI
         private static ItemCardView BuildItemCard(RectTransform root)
         {
             var host = Fill(Rect("ItemCard", root));
-            var panel = _kit.Panel(host, "Card").rectTransform;
-            At(panel, Vector2.zero, new Vector2(28f, 120f), new Vector2(540f, 400f));
-            var layout = Vertical(panel.gameObject, 0f);
+            var panel = Pill(host, "Card", 0.96f).rectTransform;
+            At(panel, Vector2.zero, Vector2.zero, new Vector2(300f, 100f), Vector2.zero);
+            var layout = Vertical(panel.gameObject, 6f, new RectOffset(12, 14, 12, 12));
             layout.childControlHeight = true;
             FitHeight(panel.gameObject);
             var group = Group(panel.gameObject);
             group.blocksRaycasts = false;
-            var details = BuildItemDetails(panel, new RectOffset(24, 24, 22, 20));
-            return Add<ItemCardView>(host, ("_panel", panel), ("_group", group), ("_details", details));
+
+            var header = Rect("Header", panel);
+            Size(header, -1f, 52f);
+            var iconBackground = _kit.Rounded(header, "IconBackground", Color.white, 2.4f);
+            At(iconBackground.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(52f, 52f));
+            var icon = _kit.Icon(iconBackground.rectTransform, "Icon", null);
+            Fill(icon.rectTransform, 5f, 5f, 5f, 5f);
+            var newBadge = Chip(iconBackground.rectTransform, "NewBadge", T.New, "NEW", out var newLabel);
+            newLabel.fontSize = 11f;
+            At(newBadge.rectTransform, new Vector2(0f, 1f), new Vector2(-6f, 8f), new Vector2(44f, 18f));
+            var name = _kit.Text(header, "Name", "Item", 20f, T.Ink);
+            TopRow(name.rectTransform, 0f, 28f, 64f, 0f);
+            NoWrap(name);
+            name.enableAutoSizing = true;
+            name.fontSizeMin = 14f;
+            name.fontSizeMax = 20f;
+            var rarity = _kit.Text(header, "Rarity", "COMMON", 13f, T.Common);
+            At(rarity.rectTransform, new Vector2(0f, 0f), new Vector2(64f, 2f), new Vector2(90f, 22f));
+            rarity.characterSpacing = 2f;
+            NoWrap(rarity);
+            At(_kit.Icon(header, "Coin", T.Coin).rectTransform, new Vector2(0f, 0f), new Vector2(150f, 4f), new Vector2(18f, 18f));
+            var value = _kit.Text(header, "Value", "0", 17f, T.Ink);
+            At(value.rectTransform, new Vector2(0f, 0f), new Vector2(172f, 2f), new Vector2(60f, 22f));
+            NoWrap(value);
+            var size = _kit.Text(header, "Size", "1x1x1", 15f, T.Muted, TextAlignmentOptions.MidlineRight);
+            At(size.rectTransform, new Vector2(1f, 0f), new Vector2(0f, 2f), new Vector2(64f, 22f));
+            NoWrap(size);
+
+            var rules = Rect("Rules", panel);
+            Size(rules, -1f, 22f);
+            var rulesLayout = Horizontal(rules.gameObject, 6f);
+            rulesLayout.childControlWidth = true;
+            rulesLayout.childControlHeight = true;
+            rulesLayout.childForceExpandWidth = false;
+            rulesLayout.childForceExpandHeight = true;
+            var chip = BuildRuleChip(rules);
+            var rulesRow = rules.gameObject;
+
+            var line = _kit.Text(panel, "Line", "", 14f, T.Muted, body: true);
+            Size(line, -1f, 20f);
+            line.textWrappingMode = TextWrappingModes.NoWrap;
+            line.overflowMode = TextOverflowModes.Ellipsis;
+
+            return Add<ItemCardView>(host,
+                ("_panel", panel),
+                ("_group", group),
+                ("_iconBackground", iconBackground),
+                ("_icon", icon),
+                ("_name", name),
+                ("_rarity", rarity),
+                ("_newBadge", newBadge.gameObject),
+                ("_value", value),
+                ("_size", size),
+                ("_ruleTemplate", chip),
+                ("_rulesRow", rulesRow),
+                ("_line", line));
         }
 
+        private static RuleChipView BuildRuleChip(RectTransform parent)
+        {
+            var chip = _kit.Rounded(parent, "Rule", T.Info, 3f);
+            var layout = Horizontal(chip.gameObject, 4f, new RectOffset(6, 9, 2, 2), TextAnchor.MiddleLeft);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            var icon = _kit.Icon(chip.rectTransform, "Icon", null, Color.white);
+            Size(icon, 16f, 16f);
+            var name = _kit.Text(chip.rectTransform, "Name", "Rule", 13f, Color.white);
+            NoWrap(name);
+            return Add<RuleChipView>(chip, ("_chip", chip), ("_icon", icon), ("_name", name));
+        }
         // ---------------------------------------------------------------- Toasts and confetti
 
         private static ToastView BuildToasts(RectTransform root)
         {
-            var host = At(Rect("Toasts", root), new Vector2(0.5f, 1f), new Vector2(0f, -132f), new Vector2(620f, 400f));
-            var layout = Vertical(host.gameObject, 10f, null, TextAnchor.UpperCenter);
+            var host = At(Rect("Toasts", root), new Vector2(1f, 1f), new Vector2(-28f, -128f), new Vector2(420f, 400f));
+            var layout = Vertical(host.gameObject, 10f, null, TextAnchor.UpperRight);
             layout.childControlHeight = true;
 
-            var toast = _kit.Panel(host, "Toast").rectTransform;
+            var toast = Pill(host, "Toast").rectTransform;
             Size(toast, -1f, 86f);
             var group = Group(toast.gameObject);
             group.blocksRaycasts = false;
@@ -426,215 +416,75 @@ namespace AzulonTask.Editor.UI
             piece.type = Image.Type.Simple;
             piece.preserveAspect = false;
             At(piece.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(14f, 22f));
+            piece.gameObject.SetActive(false); // template only; ConfettiBurst clones it
             return Add<ConfettiBurst>(host, ("_pieceTemplate", piece));
         }
 
-        // ---------------------------------------------------------------- Receipt
+        // ---------------------------------------------------------------- Result moment
 
         private static ReceiptView BuildReceipt(RectTransform root)
         {
-            var host = Fill(Rect("Receipt", root));
+            var host = Fill(Rect("Result", root));
             var group = Group(host.gameObject);
-            var backdrop = _kit.Image(host, "Backdrop", null, T.Backdrop);
-            Fill(backdrop.rectTransform);
-            var skip = Clickable(backdrop);
-            skip.transition = Selectable.Transition.None;
 
-            var panel = At(Rect("Panel", host), new Vector2(0.5f, 0.5f), new Vector2(0f, -56f), new Vector2(1340f, 840f));
-            var paper = _kit.Panel(panel, "Paper").rectTransform;
-            At(paper, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(820f, 840f));
+            var panel = Pill(host, "Panel", 0.96f).rectTransform;
+            At(panel, new Vector2(0.5f, 1f), new Vector2(0f, -136f), new Vector2(600f, 400f), new Vector2(0.5f, 1f));
 
-            var title = _kit.Text(paper, "Title", "Delivery complete!", 44f, T.Ink);
-            TopRow(title.rectTransform, 64f, 56f, 40f, 40f);
+            var title = _kit.Text(panel, "Title", "House 1 delivered", 24f, T.Muted, TextAlignmentOptions.Center);
+            TopRow(title.rectTransform, 26f, 32f, 24f, 24f);
+            title.characterSpacing = 2f;
             NoWrap(title);
-            var subtitle = _kit.Text(paper, "Subtitle", "", 22f, T.Ink);
-            TopRow(subtitle.rectTransform, 122f, 30f, 40f, 40f);
-            NoWrap(subtitle);
-            Caption(paper, "ItemHeader", "ITEM", 16f, 166f, 44f);
-            var payHeader = Caption(paper, "PayHeader", "PAY", 16f, 166f, 44f);
-            payHeader.alignment = TextAlignmentOptions.MidlineRight;
-            Divider(paper, 192f, 32f);
 
-            var scroll = Scroll(paper, "Lines", out var content);
-            Fill((RectTransform)scroll.transform, 24f, 24f, 200f, 336f);
-            Vertical(content.gameObject, 6f, new RectOffset(8, 8, 6, 6));
-            FitHeight(content.gameObject);
-            var line = BuildReceiptLine(content);
-
-            Divider(paper, -1f, 32f, 326f);
-            var itemsRow = Rect("ItemsRow", paper);
-            BottomRow(itemsRow, 270f, 46f, 44f, 44f);
-            var itemsLabel = _kit.Text(itemsRow, "Label", "Items", 26f, T.Ink);
-            Fill(itemsLabel.rectTransform);
-            var itemsValue = _kit.Text(itemsRow, "Value", "0", 30f, T.Ink, TextAlignmentOptions.MidlineRight);
-            Fill(itemsValue.rectTransform);
-            var itemsCount = Add<CountUpLabel>(itemsValue, ("_label", itemsValue));
-            SetBool(itemsCount, "_tickSound", false);
-
-            var bonusRow = Rect("BonusRow", paper);
-            BottomRow(bonusRow, 222f, 46f, 44f, 44f);
-            var bonusLabel = _kit.Text(bonusRow, "Label", "Perfect load", 26f, T.Perfect);
-            Fill(bonusLabel.rectTransform);
-            var bonusValue = _kit.Text(bonusRow, "Value", "+0", 30f, T.Perfect, TextAlignmentOptions.MidlineRight);
-            Fill(bonusValue.rectTransform);
-
-            var totalBlock = _kit.Rounded(paper, "Total", new Color(1f, 0.95f, 0.78f)).rectTransform;
-            BottomRow(totalBlock, 104f, 104f, 28f, 28f);
-            var totalLabel = _kit.Text(totalBlock, "Label", "TOTAL", 36f, T.AccentDark);
-            Fill(totalLabel.rectTransform, 28f);
-            // Coin and number sit together on the right, whatever the number's width.
-            var totalGroup = Rect("Amount", totalBlock);
-            Fill(totalGroup, 200f, 28f, 0f, 0f);
-            var totalLayout = Horizontal(totalGroup.gameObject, 14f, null, TextAnchor.MiddleRight);
+            var totalBlock = Rect("Total", panel);
+            TopRow(totalBlock, 64f, 104f, 24f, 24f);
+            var totalLayout = Horizontal(totalBlock.gameObject, 16f, null, TextAnchor.MiddleCenter);
+            totalLayout.childControlWidth = true;
             totalLayout.childControlHeight = false;
-            var totalCoin = _kit.Icon(totalGroup, "Coin", T.Coin);
-            totalCoin.rectTransform.sizeDelta = new Vector2(64f, 64f);
-            Size(totalCoin, 64f, 64f);
-            var total = _kit.Text(totalGroup, "Value", "0", 66f, T.Ink, TextAlignmentOptions.MidlineRight);
-            total.rectTransform.sizeDelta = new Vector2(10f, 90f);
+            totalLayout.childForceExpandWidth = false;
+            var totalCoin = _kit.Icon(totalBlock, "Coin", T.Coin);
+            totalCoin.rectTransform.sizeDelta = new Vector2(78f, 78f);
+            Size(totalCoin, 78f, 78f);
+            var total = _kit.Text(totalBlock, "Value", "0", 88f, T.Ink, TextAlignmentOptions.MidlineLeft);
+            total.rectTransform.sizeDelta = new Vector2(10f, 104f);
             NoWrap(total);
             var totalCount = Add<CountUpLabel>(total, ("_label", total));
 
-            var best = _kit.Text(paper, "Best", "Best delivery", 24f, T.Muted, TextAlignmentOptions.Center);
-            BottomRow(best.rectTransform, 40f, 44f, 40f, 40f);
-            NoWrap(best);
-
-            var banner = _kit.Rounded(paper, "GradeBanner", T.Perfect).rectTransform;
-            At(banner, new Vector2(0.5f, 1f), new Vector2(0f, 6f), new Vector2(600f, 92f), new Vector2(0.5f, 0.5f));
-            banner.localRotation = Quaternion.Euler(0f, 0f, 3f);
-            var bannerText = _kit.Text(banner, "Label", "PERFECT LOAD!", 38f, Color.white, TextAlignmentOptions.Center);
-            Fill(bannerText.rectTransform, 80f, 80f, 0f, 4f);
+            var banner = _kit.Rounded(panel, "GradeBanner", T.Perfect).rectTransform;
+            At(banner, new Vector2(0.5f, 1f), new Vector2(0f, -206f), new Vector2(420f, 60f), new Vector2(0.5f, 0.5f));
+            banner.localRotation = Quaternion.Euler(0f, 0f, 2f);
+            var bannerText = _kit.Text(banner, "Label", "Perfect load +50%", 28f, Color.white, TextAlignmentOptions.Center);
+            Fill(bannerText.rectTransform, 50f, 50f, 0f, 4f);
             NoWrap(bannerText);
             bannerText.outlineWidth = 0.15f;
             bannerText.outlineColor = new Color32(0, 0, 0, 60);
-            At(_kit.Icon(banner, "StarLeft", T.Star).rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, 2f), new Vector2(58f, 58f));
-            At(_kit.Icon(banner, "StarRight", T.Star).rectTransform, new Vector2(1f, 0.5f), new Vector2(-14f, 2f), new Vector2(58f, 58f));
+            At(_kit.Icon(banner, "StarLeft", T.Star).rectTransform, new Vector2(0f, 0.5f), new Vector2(10f, 2f), new Vector2(40f, 40f));
+            At(_kit.Icon(banner, "StarRight", T.Star).rectTransform, new Vector2(1f, 0.5f), new Vector2(-10f, 2f), new Vector2(40f, 40f));
 
-            var side = At(Rect("Side", panel), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(490f, 840f));
-            var slot = At(Rect("UpgradeSlot", side), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(490f, 660f));
-            var upgrade = BuildUpgradeCard(slot);
-            var next = _kit.Button(side, "NextHouse", T.ButtonDepth, T.Accent, "Next house", 42f, T.Ink, out var nextLabel);
-            At((RectTransform)next.transform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(490f, 140f));
-            nextLabel.rectTransform.offsetMax = new Vector2(-60f, nextLabel.rectTransform.offsetMax.y);
+            var best = _kit.Text(panel, "Best", "New best!", 22f, T.Perfect, TextAlignmentOptions.Center);
+            TopRow(best.rectTransform, 246f, 30f, 24f, 24f);
+            best.characterSpacing = 2f;
+            NoWrap(best);
+
+            var next = _kit.Button(panel, "NextHouse", T.ButtonDepth, T.Accent, "Next house", 36f, T.Ink, out var nextLabel);
+            At((RectTransform)next.transform, new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(380f, 92f), new Vector2(0.5f, 0f));
+            nextLabel.rectTransform.offsetMax = new Vector2(-50f, nextLabel.rectTransform.offsetMax.y);
             var nextIcon = _kit.Icon(next.transform, "Icon", T.IconPlay, T.Ink);
-            At(nextIcon.rectTransform, new Vector2(1f, 0.5f), new Vector2(-40f, 6f), new Vector2(48f, 48f));
+            At(nextIcon.rectTransform, new Vector2(1f, 0.5f), new Vector2(-30f, 5f), new Vector2(38f, 38f));
 
             return Add<ReceiptView>(host,
                 ("_root", host),
                 ("_group", group),
                 ("_panel", panel),
-                ("_skipArea", skip),
                 ("_title", title),
-                ("_subtitle", subtitle),
-                ("_linesScroll", scroll),
-                ("_lineTemplate", line),
-                ("_itemsTotal", itemsCount),
-                ("_bonusRow", bonusRow.gameObject),
-                ("_bonusLabel", bonusLabel),
-                ("_bonusValue", bonusValue),
                 ("_total", totalCount),
                 ("_totalBlock", totalBlock),
                 ("_gradeBanner", banner),
                 ("_gradeBannerImage", banner.GetComponent<Image>()),
                 ("_gradeBannerText", bannerText),
                 ("_best", best),
-                ("_upgradeSlot", slot),
-                ("_upgrade", upgrade),
                 ("_nextButton", next),
                 ("_nextRect", next.transform));
         }
-
-        private static ReceiptLineView BuildReceiptLine(RectTransform content)
-        {
-            var row = _kit.Rounded(content, "Line", T.PanelSoft).rectTransform;
-            Size(row, -1f, 74f);
-            var iconBackground = _kit.Rounded(row, "IconBackground", Color.white);
-            At(iconBackground.rectTransform, new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(58f, 58f));
-            var icon = _kit.Icon(iconBackground.rectTransform, "Icon", null);
-            Fill(icon.rectTransform, 5f, 5f, 5f, 5f);
-            var name = _kit.Text(row, "Name", "Item", 24f, T.Ink);
-            TopRow(name.rectTransform, 8f, 32f, 82f, 300f);
-            NoWrap(name);
-            var notes = _kit.Text(row, "Notes", "", 18f, T.Muted, body: true);
-            TopRow(notes.rectTransform, 40f, 26f, 82f, 230f);
-            NoWrap(notes);
-            var badge = Chip(row, "NewBadge", T.New, "NEW!", out _);
-            At(badge.rectTransform, new Vector2(1f, 1f), new Vector2(-226f, -10f), new Vector2(76f, 28f));
-            var baseValue = _kit.Text(row, "Base", "", 22f, T.Muted, TextAlignmentOptions.MidlineRight);
-            At(baseValue.rectTransform, new Vector2(1f, 0.5f), new Vector2(-124f, 0f), new Vector2(90f, 40f));
-            NoWrap(baseValue);
-            var total = _kit.Text(row, "Total", "0", 32f, T.Ink, TextAlignmentOptions.MidlineRight);
-            At(total.rectTransform, new Vector2(1f, 0.5f), new Vector2(-18f, 0f), new Vector2(110f, 46f));
-            NoWrap(total);
-            return Add<ReceiptLineView>(row,
-                ("_iconBackground", iconBackground),
-                ("_icon", icon),
-                ("_name", name),
-                ("_notes", notes),
-                ("_newBadge", badge.gameObject),
-                ("_baseValue", baseValue),
-                ("_total", total));
-        }
-
-        private static UpgradeCardView BuildUpgradeCard(RectTransform slot)
-        {
-            var card = _kit.Panel(slot, "Card").rectTransform;
-            Fill(card);
-            Caption(card, "Caption", "VAN UPGRADE", 18f, 30f, 36f);
-
-            var offer = Fill(Rect("Offer", card));
-            var levels = _kit.Text(offer, "Levels", "LV 1 > LV 2", 22f, T.Muted);
-            TopRow(levels.rectTransform, 62f, 30f, 36f, 36f);
-            var nextName = _kit.Text(offer, "NextName", "Longer box", 46f, T.Ink);
-            TopRow(nextName.rectTransform, 96f, 60f, 36f, 36f);
-            NoWrap(nextName);
-            var size = _kit.Text(offer, "Size", "", 28f, T.Ink, TextAlignmentOptions.TopLeft);
-            TopRow(size.rectTransform, 170f, 84f, 36f, 36f);
-            Caption(offer, "CapacityCaption", "CARGO SPACE: NOW VS UPGRADED", 15f, 262f, 36f);
-            var capacityArea = Rect("Capacity", offer);
-            TopRow(capacityArea, 294f, 28f, 36f, 36f);
-            var capacity = BuildBar(capacityArea, "Bar", new Color(0.78f, 0.93f, 0.84f), T.Info);
-            Fill((RectTransform)capacity.transform);
-
-            var priceRow = Rect("Price", offer);
-            TopRow(priceRow, 344f, 84f, 36f, 36f);
-            At(_kit.Icon(priceRow, "Coin", T.Coin).rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(72f, 72f));
-            var price = _kit.Text(priceRow, "Value", "0", 62f, T.Ink);
-            At(price.rectTransform, new Vector2(0f, 0.5f), new Vector2(88f, 0f), new Vector2(320f, 84f));
-            NoWrap(price);
-
-            var buy = _kit.Button(offer, "Buy", T.ButtonDepth, Color.white, "Buy upgrade", 34f, Color.white, out var buyLabel);
-            BottomRow((RectTransform)buy.transform, 84f, 104f, 32f, 32f);
-            var reason = _kit.Text(offer, "Reason", "", 21f, T.Muted, TextAlignmentOptions.Center, body: true);
-            BottomRow(reason.rectTransform, 30f, 50f, 24f, 24f);
-
-            var maxed = Fill(Rect("Maxed", card));
-            At(_kit.Icon(maxed, "Star", T.Star).rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 90f), new Vector2(170f, 170f));
-            var maxedText = _kit.Text(maxed, "Label", "Your van is fully upgraded!\nEvery trip pays more now.", 30f, T.Ink, TextAlignmentOptions.Center);
-            At(maxedText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -80f), new Vector2(420f, 140f));
-
-            var stamp = _kit.Rounded(card, "Stamp", T.Good).rectTransform;
-            At(stamp, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(400f, 110f));
-            var stampText = _kit.Text(stamp, "Label", "UPGRADED!", 52f, Color.white, TextAlignmentOptions.Center);
-            Fill(stampText.rectTransform, 10f, 10f, 0f, 4f);
-            NoWrap(stampText);
-
-            return Add<UpgradeCardView>(slot,
-                ("_card", card),
-                ("_offer", offer.gameObject),
-                ("_maxed", maxed.gameObject),
-                ("_levels", levels),
-                ("_nextName", nextName),
-                ("_size", size),
-                ("_capacityNow", capacity),
-                ("_price", price),
-                ("_buyButton", buy),
-                ("_buyImage", buy.GetComponent<Image>()),
-                ("_buyLabel", buyLabel),
-                ("_reason", reason),
-                ("_stamp", stamp));
-        }
-
         // ---------------------------------------------------------------- Catalogue
 
         private static CatalogueView BuildCatalogue(RectTransform root)
@@ -654,11 +504,8 @@ namespace AzulonTask.Editor.UI
             var title = _kit.Text(rect, "Title", "CATALOGUE", 54f, T.Ink);
             At(title.rectTransform, new Vector2(0f, 1f), new Vector2(48f, -30f), new Vector2(760f, 66f));
             NoWrap(title);
-            var subtitle = _kit.Text(rect, "Subtitle", "Every item a van can carry. Deliver one to add it to your collection.", 22f, T.Muted, body: true);
-            At(subtitle.rectTransform, new Vector2(0f, 1f), new Vector2(50f, -98f), new Vector2(1000f, 32f));
-            NoWrap(subtitle);
-
-            var progressLabel = _kit.Text(rect, "ProgressLabel", "0 / 0 delivered", 26f, T.Ink, TextAlignmentOptions.MidlineRight);
+            
+            var progressLabel = _kit.Text(rect, "ProgressLabel", "0 / 0", 26f, T.Ink, TextAlignmentOptions.MidlineRight);
             At(progressLabel.rectTransform, new Vector2(1f, 1f), new Vector2(-136f, -34f), new Vector2(520f, 36f));
             NoWrap(progressLabel);
             var progressArea = At(Rect("Progress", rect), new Vector2(1f, 1f), new Vector2(-136f, -82f), new Vector2(520f, 30f));

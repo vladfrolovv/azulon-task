@@ -65,10 +65,10 @@ namespace AzulonTask.World.Editor
             });
             Set(streetObject, "_asphalt", WorldLookBuilder.Lit("Street_Asphalt", new Color(0.3f, 0.31f, 0.35f), 0.05f));
             Set(streetObject, "_marking", WorldLookBuilder.Lit("Street_Marking", new Color(0.97f, 0.93f, 0.82f), 0.1f));
-            Set(streetObject, "_curb", WorldLookBuilder.Lit("Street_Curb", new Color(0.74f, 0.73f, 0.72f), 0.1f));
-            Set(streetObject, "_sidewalk", WorldLookBuilder.Lit("Street_Sidewalk", new Color(0.84f, 0.8f, 0.74f), 0.08f));
-            Set(streetObject, "_sidewalkAlt", WorldLookBuilder.Lit("Street_SidewalkAlt", new Color(0.8f, 0.76f, 0.7f), 0.08f));
-            Set(streetObject, "_yard", WorldLookBuilder.Lit("Street_Yard", new Color(0.86f, 0.72f, 0.58f), 0.08f));
+            Set(streetObject, "_curb", WorldLookBuilder.Lit("Street_Curb", new Color(0.7f, 0.69f, 0.68f), 0.1f));
+            Set(streetObject, "_sidewalk", WorldLookBuilder.Lit("Street_Sidewalk", new Color(0.79f, 0.75f, 0.69f), 0.08f));
+            Set(streetObject, "_sidewalkAlt", WorldLookBuilder.Lit("Street_SidewalkAlt", new Color(0.75f, 0.71f, 0.65f), 0.08f));
+            Set(streetObject, "_yard", WorldLookBuilder.Lit("Street_Yard", new Color(0.8f, 0.66f, 0.52f), 0.08f));
             Set(streetObject, "_ground", WorldLookBuilder.Lit("Street_Ground", new Color(0.56f, 0.66f, 0.45f), 0.02f));
             Set(streetObject, "_hedge", WorldLookBuilder.Lit("Street_Hedge", new Color(0.33f, 0.56f, 0.31f), 0.05f));
             Set(streetObject, "_soil", WorldLookBuilder.Lit("Street_Soil", new Color(0.38f, 0.28f, 0.21f), 0.02f));
@@ -91,11 +91,11 @@ namespace AzulonTask.World.Editor
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.transform.SetParent(root.transform, false);
             sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.9f, 0.76f);
-            sun.intensity = 1.55f;
+            sun.color = new Color(1f, 0.82f, 0.6f);
+            sun.intensity = 1.5f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.82f;
-            sun.transform.localRotation = Quaternion.Euler(44f, 148f, 0f);
+            sun.shadowStrength = 0.85f;
+            sun.transform.localRotation = Quaternion.Euler(46f, 136f, 0f);
             sun.gameObject.AddComponent<UniversalAdditionalLightData>();
 
             var atmosphere = new GameObject("Atmosphere").AddComponent<WorldAtmosphere>();

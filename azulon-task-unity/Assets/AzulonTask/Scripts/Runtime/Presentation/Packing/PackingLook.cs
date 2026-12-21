@@ -21,6 +21,8 @@ namespace AzulonTask.Packing
         public Material LabelBackdrop;
         [Tooltip("AzulonTask/Packing/Soft, Blob shape, for particles: landing dust.")]
         public Material Dust;
+        [Tooltip("AzulonTask/Packing/Outline: the edge around items that can be picked up.")]
+        public Shader Outline;
 
         [Header("Colours")]
         public Color Valid = new(0.35f, 1f, 0.55f, 1f);
@@ -29,6 +31,10 @@ namespace AzulonTask.Packing
         [Tooltip("Hover glow on a van item that can't be lifted because something rests on it.")]
         public Color Blocked = new(1f, 0.45f, 0.3f, 1f);
         public Color Grid = new(0.45f, 0.85f, 1f, 0.5f);
+        [Tooltip("Outline of pile items that can be picked up (alpha-blended, so it shows on a bright sidewalk).")]
+        public Color Pickable = new(1f, 0.6f, 0.15f, 0.85f);
+        [Tooltip("Free van cells on the floor (alpha-blended).")]
+        public Color FreeCell = new(0.8f, 0.96f, 1f, 0.3f);
 
         [Header("Feel")]
         [Tooltip("How far above the top of the cargo box a held item floats.")]
@@ -42,7 +48,11 @@ namespace AzulonTask.Packing
         [Tooltip("Lean in degrees per unit of speed.")]
         public float TiltPerSpeed = 5f;
         [Tooltip("How high a hovered item lifts.")]
-        public float HoverLift = 0.06f;
+        public float HoverLift = 0.1f;
+        [Tooltip("Outline width in pixels (at 1080p) of an item that can be picked up.")]
+        public float PickableOutlineWidth = 2.2f;
+        [Tooltip("Outline width in pixels (at 1080p) of the hovered item.")]
+        public float HoverOutlineWidth = 4.5f;
         [Tooltip("Seconds for a dropped item to fly into its spot.")]
         public float FlyTime = 0.18f;
         public float SquashAmount = 0.22f;

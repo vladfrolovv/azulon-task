@@ -51,3 +51,27 @@ Append-only, newest at the bottom. Format: `## [YYYY-MM-DD] <op> | <title>` plus
 ## [2026-12-21] update | UI: HUD coins now wait for the receipt (held before Depart); upgrade Buy button is blocked until the card refreshes
 - by: Claude Code (claude-opus-5-5)
 - pages: systems/ui.md
+
+## [2026-12-21] update | Game.unity built by GameSceneBuilder from the real config, world, packing view and UI; headless GameSceneCapture playtest
+- by: Claude Code (claude-opus-5-5)
+- pages: systems/architecture.md
+
+## [2026-12-21] update | Packing feel fixes from the Game.unity playtest: calm pile layout (no drop), interpolation only while dynamic (held item lag, items leaving the driving van), no freeze on hover (unloaded item hung in the air), pickable outline shader, ghost snaps, free-cell fill and landing-level band; PackingCaptureSteps drives the hand in the game playtest
+- by: Claude Code (claude-opus-5-5)
+- pages: systems/packing.md, reference/code-map.md
+## [2026-12-21] update | UI simplified: slim HUD with an Upgrade button that shows only when affordable, compact packing panel, small item tooltip docked away from the van, short result card instead of the receipt and upgrade screens, discovery-only toasts; playtest checks the tooltip never covers the van and runs on in-memory progress
+- by: Claude Code (claude-opus-5-5)
+- pages: systems/ui.md, systems/architecture.md, reference/code-map.md
+## [2026-12-21] update | World look: cargo box parts no longer overlap (posts, walls, lid, lining, stripes each own their space); warmer, softer lighting (sun 55/134, cooler ambient, lower albedos, post tuned, SSAO 0.7)
+- by: Claude Code (claude-opus-5-5)
+- pages: systems/world.md
+
+## [2026-12-21] update | Merged the packing-feel, ui-focus and world-look fixes into main; confetti template hidden at start (no stray white square)
+- by: Claude Code (claude-opus-5-5)
+- pages: systems/packing.md, systems/ui.md, systems/world.md
+
+## [2026-12-21] update | Packing round 2: hover picks the drawn model (ItemPicker, item FBX set readable), landing cell is the cell under the pointer (ray walked down through the box), held item floats at its landing level, grid only in Packing
+
+## [2026-12-21] update | UI round 2: item tooltip follows the pointer and picks a spot off the hovered item, the van, the panel and other items (rule line only while held); HUD, packing panel, result and toasts restyled as soft white pills with no captions; playtest checks tooltip vs hovered item and van at matching shot aspect
+
+## [2026-12-21] update | World round 2: rear tyres no longer cut into the cargo box (thin base + subframe between the wheels, capture checks wheels vs box at every upgrade size); golden, cosier light (lower warmer sun, warm bounce and haze, softer grading)

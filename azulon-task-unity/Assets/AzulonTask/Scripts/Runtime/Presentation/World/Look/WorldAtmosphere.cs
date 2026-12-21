@@ -14,13 +14,13 @@ namespace AzulonTask.World
         [SerializeField] private Material _skybox;
 
         [Header("Ambient (three-colour gradient)")]
-        [SerializeField] private Color _skyLight = new(0.66f, 0.74f, 0.86f);
-        [SerializeField] private Color _horizonLight = new(0.78f, 0.72f, 0.66f);
-        [SerializeField] private Color _groundLight = new(0.42f, 0.38f, 0.36f);
+        [SerializeField] private Color _skyLight = new(0.6f, 0.64f, 0.76f);
+        [SerializeField] private Color _horizonLight = new(0.74f, 0.66f, 0.58f);
+        [SerializeField] private Color _groundLight = new(0.5f, 0.4f, 0.32f);
 
         [Header("Fog")]
         [SerializeField] private bool _fog = true;
-        [SerializeField] private Color _fogColor = new(0.82f, 0.86f, 0.9f);
+        [SerializeField] private Color _fogColor = new(0.9f, 0.85f, 0.79f);
         [SerializeField] private float _fogStart = 35f;
         [SerializeField] private float _fogEnd = 140f;
 

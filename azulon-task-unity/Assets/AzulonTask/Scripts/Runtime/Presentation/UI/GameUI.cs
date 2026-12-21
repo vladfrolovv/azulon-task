@@ -77,6 +77,8 @@ namespace AzulonTask.UI
             {
                 _context.Stage.HoverChanged -= OnHoverChanged;
                 _context.Stage.PlacementRefused -= OnPlacementRefused;
+                _context.Stage.ItemGrabbed -= OnGrabbed;
+                _context.Stage.ItemReleased -= OnReleased;
             }
 
             _context = new UiContext(session, config, stage, _theme, _sounds, _animator, this);
@@ -102,6 +104,8 @@ namespace AzulonTask.UI
             {
                 stage.HoverChanged += OnHoverChanged;
                 stage.PlacementRefused += OnPlacementRefused;
+                stage.ItemGrabbed += OnGrabbed;
+                stage.ItemReleased += OnReleased;
             }
 
             // The session may already be past its first PhaseChanged (GameContext starts the house first).
@@ -113,6 +117,7 @@ namespace AzulonTask.UI
         {
             _toasts.Tick(deltaTime);
             _packing.Tick(deltaTime);
+            _itemCard.Tick(deltaTime);
             _animator.Tick(deltaTime);
         }
 
@@ -153,14 +158,16 @@ namespace AzulonTask.UI
                 _itemCard.Hide();
         }
 
-        private void OnPlacementRefused(string reason)
-        {
-            _toasts.Show("Can't go there", reason, _theme.Bad, _theme.IconCross, error: true);
-        }
+        private void OnGrabbed(ItemDefinition item) => _itemCard.SetHeld(true);
+
+        private void OnReleased(ItemDefinition item) => _itemCard.SetHeld(false);
+
+        // The packing view shows why a spot is refused, next to the item; the UI only adds the sound.
+        private void OnPlacementRefused(string reason) => _sounds?.Error();
 
         private void OnDiscovered(ItemDefinition item)
         {
-            _toasts.Show("New in catalogue!", item.DisplayName, _theme.Epic, item.Icon);
+            _toasts.Show("New item!", item.DisplayName, _theme.Epic, item.Icon);
         }
 
         private void HandleKeys()

@@ -330,11 +330,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: AzulonTask.Presentation::AzulonTask.World.WorldAtmosphere
   _sun: {fileID: 6177947202576801702}
   _skybox: {fileID: 2100000, guid: ddea38082fd204a958dd20a6746a1f17, type: 2}
-  _skyLight: {r: 0.66, g: 0.74, b: 0.86, a: 1}
-  _horizonLight: {r: 0.78, g: 0.72, b: 0.66, a: 1}
-  _groundLight: {r: 0.42, g: 0.38, b: 0.36, a: 1}
+  _skyLight: {r: 0.6, g: 0.64, b: 0.76, a: 1}
+  _horizonLight: {r: 0.74, g: 0.66, b: 0.58, a: 1}
+  _groundLight: {r: 0.5, g: 0.4, b: 0.32, a: 1}
   _fog: 1
-  _fogColor: {r: 0.82, g: 0.86, b: 0.9, a: 1}
+  _fogColor: {r: 0.9, g: 0.85, b: 0.79, a: 1}
   _fogStart: 35
   _fogEnd: 140
 --- !u!1 &6878163654320556323
@@ -401,7 +401,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6996307831010961919}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.10325558, y: 0.89126635, z: -0.36009496, w: 0.25556654}
+  m_LocalRotation: {x: 0.14637047, y: 0.85347724, z: -0.3622796, w: 0.34482723}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -418,8 +418,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
-  m_Color: {r: 1, g: 0.9, b: 0.76, a: 1}
-  m_Intensity: 1.55
+  m_Color: {r: 1, g: 0.82, b: 0.6, a: 1}
+  m_Intensity: 1.5
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -428,7 +428,7 @@ Light:
     m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.82
+    m_Strength: 0.85
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2

@@ -12,7 +12,8 @@ namespace AzulonTask.Packing
     /// </summary>
     public sealed class PackingHand
     {
-        private const float RayLength = 500f;
+        /// <summary>Ray march step through the cargo box, in cells.</summary>
+        private const float MarchStep = 0.05f;
 
         private readonly PackingView _view;
         private readonly PackingLook _look;
@@ -28,6 +29,8 @@ namespace AzulonTask.Packing
         private CargoGrid _others;
 
         private Vector3 _target;
+        private Ray _ray;
+        private Vector3 _pointCell;
         private Vector3 _centre;
         private Vector3 _velocity;
         private Quaternion _yaw;
@@ -50,6 +53,9 @@ namespace AzulonTask.Packing
         public PackingItem Held => _held;
         public PackingItem Hovered => _hovered;
         public bool IsHolding => _held != null;
+
+        /// <summary>The point (in cells) the pointer looks at inside the van, while an item is held over it.</summary>
+        public Vector3 PointedCell => _pointCell;
 
         /// <summary>The landing preview of the held item, when it is over the van.</summary>
         public bool TryGetPreview(out PlacementResult preview)
@@ -74,15 +80,8 @@ namespace AzulonTask.Packing
         /// <summary>Highlights the item under the pointer.</summary>
         public void Hover(Ray ray)
         {
-            PackingItem found = null;
-            if (Physics.Raycast(ray, out var hit, RayLength, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            {
-                found = hit.collider.GetComponentInParent<PackingItem>();
-                if (found != null && found.State != PackingItemState.Pile && found.State != PackingItemState.InVan)
-                    found = null;
-            }
-
-            SetHovered(found);
+            // Test the drawn model, not the cell-sized collider, so hover follows the item really under the pointer.
+            SetHovered(ItemPicker.Pick(ray, item => item.State is PackingItemState.Pile or PackingItemState.InVan));
         }
 
         public void ClearHover() => SetHovered(null);
@@ -137,6 +136,7 @@ namespace AzulonTask.Packing
         {
             if (_held == null)
                 return;
+            _ray = ray;
             if (CarryPlane().Raycast(ray, out var distance))
                 _target = ray.GetPoint(distance);
             UpdatePreview();
@@ -211,7 +211,9 @@ namespace AzulonTask.Packing
                 return;
 
             var bob = Vector3.up * (Mathf.Sin(Time.time * 3.2f) * 0.025f);
-            _centre = Vector3.SmoothDamp(_centre, HoldPoint() + bob, ref _velocity, _look.FollowTime, Mathf.Infinity, deltaTime);
+            // Over the van the item hangs over its landing cells, so it follows twice as tightly there.
+            var followTime = _overVan ? _look.FollowTime * 0.5f : _look.FollowTime;
+            _centre = Vector3.SmoothDamp(_centre, HoldPoint() + bob, ref _velocity, followTime, Mathf.Infinity, deltaTime);
             _yaw = Quaternion.Slerp(_yaw, TargetRotation(), Juice.Damp(16f, deltaTime));
 
             var flat = Vector3.ProjectOnPlane(_velocity, Vector3.up);
@@ -255,8 +257,9 @@ namespace AzulonTask.Packing
         }
 
         /// <summary>
-        /// Where the held item's footprint centre goes. Over the van it snaps over its landing cells and hangs just above
-        /// the box, so the item itself shows where it will go; elsewhere it follows the pointer freely.
+        /// Where the held item's footprint centre goes. Over the van it snaps onto its landing cells and floats just
+        /// above its landing level (not above the box top), so it sits right where the pointer is and where it will land;
+        /// elsewhere it follows the pointer on the carry plane.
         /// </summary>
         private Vector3 HoldPoint()
         {
@@ -264,8 +267,66 @@ namespace AzulonTask.Packing
                 return _target;
             var bay = Bay;
             var size = _preview.Size;
-            var centre = new Vector3(_column.x + size.x * 0.5f, Session.Cargo.Size.y + _look.HangHeight / bay.CellSize, _column.y + size.z * 0.5f);
+            var level = Mathf.Max(0, _preview.Origin.y);
+            var centre = new Vector3(_column.x + size.x * 0.5f, level + _look.HangHeight / bay.CellSize, _column.y + size.z * 0.5f);
             return bay.CellToWorld(centre);
+        }
+
+        /// <summary>
+        /// The cell surface the pointer really looks at inside the van: the ray is walked down through the box and
+        /// stops at the first floor or stack top it meets (in cell units). Picking the column from a plane above the box,
+        /// as before, put the cells up to two cells away from the cursor under a tilted camera.
+        /// </summary>
+        private bool TryPointIntoVan(CargoBay bay, CargoGrid cargo, out Vector3 cell)
+        {
+            cell = default;
+            var size = cargo.Size;
+            var origin = bay.Origin.InverseTransformPoint(_ray.origin) / bay.CellSize;
+            var direction = bay.Origin.InverseTransformVector(_ray.direction) / bay.CellSize;
+            if (direction.y >= -1e-4f)
+                return false;
+
+            var heights = ColumnHeights(cargo);
+            var start = Mathf.Max(0f, (size.y + 0.01f - origin.y) / direction.y);
+            var end = (0f - origin.y) / direction.y;
+            var step = MarchStep / direction.magnitude;
+            for (var t = start; t <= end + step; t += step)
+            {
+                var p = origin + direction * Mathf.Min(t, end);
+                var x = Mathf.FloorToInt(p.x);
+                var z = Mathf.FloorToInt(p.z);
+                if (x < 0 || z < 0 || x >= size.x || z >= size.z)
+                    continue;
+                if (p.y <= heights[x, z])
+                {
+                    cell = new Vector3(p.x, heights[x, z], p.z);
+                    return true;
+                }
+            }
+
+            // Missed every column: accept a point just past the floor's edge, like the old half-cell margin.
+            var floor = origin + direction * end;
+            cell = floor;
+            return floor.x >= -0.5f && floor.z >= -0.5f && floor.x <= size.x + 0.5f && floor.z <= size.z + 0.5f;
+        }
+
+        /// <summary>Top of each column (cells above the floor that are taken, counting from the highest one).</summary>
+        private static int[,] ColumnHeights(CargoGrid cargo)
+        {
+            var size = cargo.Size;
+            var heights = new int[size.x, size.z];
+            for (var x = 0; x < size.x; x++)
+            for (var z = 0; z < size.z; z++)
+            for (var y = size.y - 1; y >= 0; y--)
+            {
+                if (cargo.GetAt(new Vector3Int(x, y, z)) != null)
+                {
+                    heights[x, z] = y + 1;
+                    break;
+                }
+            }
+
+            return heights;
         }
 
         private void UpdateLabel()
@@ -280,7 +341,17 @@ namespace AzulonTask.Packing
         {
             var bay = Bay;
             var size = CargoGrid.RotatedSize(_held.Definition.Size, _rotated);
-            _overVan = bay != null && bay.TryGetColumn(_target, size, Session.Cargo.Size, out _column);
+            var cargo = _fromVan ? _others : Session.Cargo;
+            _overVan = bay != null && TryPointIntoVan(bay, cargo, out _pointCell);
+            if (_overVan)
+            {
+                // Centre the footprint on the cell under the pointer.
+                var cargoSize = cargo.Size;
+                _column = new Vector2Int(
+                    Mathf.Clamp(Mathf.RoundToInt(_pointCell.x - size.x * 0.5f), 0, Mathf.Max(0, cargoSize.x - size.x)),
+                    Mathf.Clamp(Mathf.RoundToInt(_pointCell.z - size.z * 0.5f), 0, Mathf.Max(0, cargoSize.z - size.z)));
+            }
+
             if (!_overVan)
             {
                 _ghost.Hide();
@@ -292,7 +363,7 @@ namespace AzulonTask.Packing
             _preview = _fromVan
                 ? _others.Evaluate(_held.Definition, _column, _rotated)
                 : Session.PreviewLoad(_held.Definition, _column, _rotated);
-            _ghost.Show(_held, bay, _preview);
+            _ghost.Show(_held, bay, _preview, Session.Cargo.Size);
             _held.Glow(true, _preview.IsValid ? _look.Valid : _look.Invalid);
         }
 

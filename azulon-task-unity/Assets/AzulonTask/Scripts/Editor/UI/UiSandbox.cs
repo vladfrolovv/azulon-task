@@ -130,7 +130,7 @@ namespace AzulonTask.Editor.UI
             Step(ui, 4f);
             Shot(ui, camera, "06_receipt_perfect_done");
 
-            ui.Receipt.GetComponentsInChildren<Button>(true).First(button => button.name == "Buy").onClick.Invoke();
+            ui.Hud.GetComponentsInChildren<Button>(true).First(button => button.name == "Buy").onClick.Invoke();
             Step(ui, 0.45f);
             Shot(ui, camera, "07_upgrade_bought");
             Step(ui, 3f);

@@ -29,8 +29,17 @@ namespace AzulonTask.Packing
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static PhysicsMaterial _furniture;
         private PackingLook _look;
+        private static readonly int WidthId = Shader.PropertyToID("_Width");
+        private static Material _outlineMaterial;
         private GameObject _glow;
+        private GameObject _outline;
         private MaterialPropertyBlock _glowColor;
+        private MaterialPropertyBlock _outlineBlock;
+        private bool _hovered;
+        private bool _glowOn;
+        private Color _glowTint;
+        private bool _pickable;
+        private float _appear = 1f;
 
         private float _lift;
         private float _liftTarget;
@@ -88,10 +97,44 @@ namespace AzulonTask.Packing
             SetPhysical(true);
         }
 
+        /// <summary>
+        /// Puts the item on the pile at rest: upright on the ground, no speed, asleep until something touches it.
+        /// New piles use this instead of a drop, so nothing tumbles or pushes its neighbours apart.
+        /// </summary>
+        public void SettleAt(Vector3 footprintCentre, Quaternion rotation)
+        {
+            PlaceAtFootprint(footprintCentre, rotation);
+            EnterPile();
+            _rigidbody.position = transform.position;
+            _rigidbody.rotation = transform.rotation;
+            _rigidbody.linearVelocity = Vector3.zero;
+            _rigidbody.angularVelocity = Vector3.zero;
+            _rigidbody.Sleep();
+            // Build the outline now, hidden, so the first Packing frame only switches it on.
+            if (_outline == null && OutlineMaterial(_look) != null)
+            {
+                _outline = CreateCopy(OutlineMaterial(_look), "Outline");
+                _outline.SetActive(false);
+            }
+        }
+
+        /// <summary>Grows the model in from small after <paramref name="delay"/> seconds (a new pile popping in).</summary>
+        public void Appear(float delay)
+        {
+            _appear = 0f;
+            ApplyVisual();
+            After(delay, () => Track(Tween.Run(0.32f, t =>
+            {
+                _appear = t;
+                ApplyVisual();
+            }, Ease.OutBack, this)));
+        }
+
         public void EnterHeld()
         {
             State = PackingItemState.Held;
             SetPhysical(false);
+            SetPickable(false);
             SetCollidersEnabled(false);
         }
 
@@ -99,6 +142,7 @@ namespace AzulonTask.Packing
         {
             State = PackingItemState.Flying;
             SetPhysical(false);
+            SetPickable(false);
             SetCollidersEnabled(false);
         }
 
@@ -106,6 +150,7 @@ namespace AzulonTask.Packing
         {
             State = PackingItemState.InVan;
             SetPhysical(false);
+            SetPickable(false);
             SetCollidersEnabled(true);
             transform.SetPositionAndRotation(pose.position, pose.rotation);
             ResetVisual();
@@ -120,6 +165,8 @@ namespace AzulonTask.Packing
             SetCollidersEnabled(false);
             transform.SetParent(van, true);
             ResetVisual();
+            _pickable = false;
+            _hovered = false;
             SetGlow(false, default);
         }
 
@@ -131,13 +178,26 @@ namespace AzulonTask.Packing
             _rigidbody.angularVelocity = spin;
         }
 
-        /// <summary>Hover feedback: a glow and a small lift. Pile items hold still while hovered.</summary>
+        /// <summary>
+        /// Hover feedback: a bright glow and a lift. The body is never frozen here: a falling item under the pointer
+        /// must keep falling (it used to hang in the air while hovered).
+        /// </summary>
         public void SetHovered(bool hovered, Color color, float lift)
         {
+            _hovered = hovered;
             SetGlow(hovered, color);
             _liftTarget = hovered ? lift : 0f;
-            if (State == PackingItemState.Pile)
-                _rigidbody.isKinematic = hovered;
+            if (hovered)
+                Pop(0.05f, 0.2f);
+        }
+
+        /// <summary>A faint steady glow that says "you can pick this up". Hover and hold glows draw over it.</summary>
+        public void SetPickable(bool pickable)
+        {
+            if (_pickable == pickable)
+                return;
+            _pickable = pickable;
+            RefreshGlow();
         }
 
         /// <summary>Tints the item with a glow (green or red while held over the van), or turns it off.</summary>
@@ -233,6 +293,7 @@ namespace AzulonTask.Packing
             }
 
             _lift = _liftTarget;
+            _appear = 1f;
             ApplyVisual();
         }
 
@@ -274,7 +335,9 @@ namespace AzulonTask.Packing
             _rigidbody.mass = 1f + definition.CellCount;
             _rigidbody.linearDamping = 0.05f;
             _rigidbody.angularDamping = 0.8f;
-            _rigidbody.interpolation = RigidbodyInterpolation.Interpolate;
+            _rigidbody.interpolation = RigidbodyInterpolation.None;
+            _rigidbody.maxDepenetrationVelocity = 1.5f;
+            _rigidbody.sleepThreshold = 0.02f;
             _rigidbody.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             SetPhysical(false);
         }
@@ -329,6 +392,9 @@ namespace AzulonTask.Packing
             if (dynamic)
                 SetCollidersEnabled(true);
             _rigidbody.isKinematic = !dynamic;
+            // Interpolation only while physics moves the item. On a kinematic body it keeps writing the old physics pose
+            // back to the transform, so a held item lags the pointer and a riding item stays behind the moving van.
+            _rigidbody.interpolation = dynamic ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
             if (dynamic)
                 _rigidbody.WakeUp();
         }
@@ -341,25 +407,63 @@ namespace AzulonTask.Packing
 
         private void SetGlow(bool on, Color color)
         {
-            if (on && _glow == null)
+            _glowOn = on;
+            _glowTint = color;
+            RefreshGlow();
+        }
+
+        /// <summary>
+        /// Two layers: the rim (a soft fill, on hover and while held) and the outline (a crisp edge that marks what can be
+        /// picked up: thin while idle, thick on hover). The outline is alpha-blended, so it reads on a bright sidewalk.
+        /// </summary>
+        private void RefreshGlow()
+        {
+            if (_glowOn && _look != null && _look.Rim != null)
             {
-                var material = _look ? _look.Rim : null;
-                if (material == null)
-                    return;
-                _glow = MeshCopy.Create(_model, material, _model.parent, "Glow");
-                _glow.transform.SetLocalPositionAndRotation(_model.localPosition, _model.localRotation);
-                _glow.transform.localScale = _model.localScale;
-                _glowColor = new MaterialPropertyBlock();
+                _glow ??= CreateCopy(_look.Rim, "Glow");
+                _glow.SetActive(true);
+                Tint(_glow, _glowColor ??= new MaterialPropertyBlock(), _glowTint, -1f);
+            }
+            else if (_glow != null)
+            {
+                _glow.SetActive(false);
             }
 
-            if (_glow == null)
-                return;
-            _glow.SetActive(on);
-            if (!on)
-                return;
-            _glowColor.SetColor(ColorId, color);
-            foreach (var renderer in _glow.GetComponentsInChildren<MeshRenderer>())
-                renderer.SetPropertyBlock(_glowColor);
+            var outlineWidth = _look == null ? 0f : _hovered ? _look.HoverOutlineWidth : _pickable ? _look.PickableOutlineWidth : 0f;
+            if (outlineWidth > 0f && OutlineMaterial(_look) != null)
+            {
+                _outline ??= CreateCopy(OutlineMaterial(_look), "Outline");
+                _outline.SetActive(true);
+                Tint(_outline, _outlineBlock ??= new MaterialPropertyBlock(), _hovered ? _glowTint : _look.Pickable, outlineWidth);
+            }
+            else if (_outline != null)
+            {
+                _outline.SetActive(false);
+            }
+        }
+
+        private GameObject CreateCopy(Material material, string name)
+        {
+            var copy = MeshCopy.Create(_model, material, _model.parent, name);
+            copy.transform.SetLocalPositionAndRotation(_model.localPosition, _model.localRotation);
+            copy.transform.localScale = _model.localScale;
+            return copy;
+        }
+
+        private static void Tint(GameObject copy, MaterialPropertyBlock block, Color color, float width)
+        {
+            block.SetColor(ColorId, color);
+            if (width >= 0f)
+                block.SetFloat(WidthId, width);
+            foreach (var renderer in copy.GetComponentsInChildren<MeshRenderer>())
+                renderer.SetPropertyBlock(block);
+        }
+
+        private static Material OutlineMaterial(PackingLook look)
+        {
+            if (_outlineMaterial == null && look != null && look.Outline != null)
+                _outlineMaterial = new Material(look.Outline) { name = "Outline (runtime)" };
+            return _outlineMaterial;
         }
 
         private void ResetVisual()
@@ -378,7 +482,7 @@ namespace AzulonTask.Packing
             var lift = _lift == 0f ? Vector3.zero : transform.InverseTransformDirection(Vector3.up) * _lift;
             _visual.localPosition = _footprintCentre + lift + _shake;
             _visual.localRotation = _lean;
-            _visual.localScale = _squash * _pop;
+            _visual.localScale = _squash * (_pop * _appear);
         }
 
         /// <summary>Destroys an object in Play mode and in editor tools alike.</summary>

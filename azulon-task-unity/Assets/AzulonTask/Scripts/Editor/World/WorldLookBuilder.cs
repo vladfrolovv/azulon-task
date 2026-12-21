@@ -60,8 +60,8 @@ namespace AzulonTask.World.Editor
             material.SetFloat("_SunSize", 0.035f);
             material.SetFloat("_SunSizeConvergence", 6f);
             material.SetFloat("_AtmosphereThickness", 0.75f);
-            material.SetColor("_SkyTint", new Color(0.55f, 0.66f, 0.82f));
-            material.SetColor("_GroundColor", new Color(0.72f, 0.74f, 0.75f));
+            material.SetColor("_SkyTint", new Color(0.6f, 0.66f, 0.78f));
+            material.SetColor("_GroundColor", new Color(0.78f, 0.72f, 0.66f));
             material.SetFloat("_Exposure", 1.25f);
             EditorUtility.SetDirty(material);
             return material;
@@ -135,26 +135,27 @@ namespace AzulonTask.World.Editor
             tonemapping.mode.Override(TonemappingMode.Neutral);
 
             var bloom = Add<Bloom>(profile);
-            bloom.threshold.Override(0.95f);
-            bloom.intensity.Override(0.35f);
+            bloom.threshold.Override(1.1f);
+            bloom.intensity.Override(0.3f);
             bloom.scatter.Override(0.65f);
             bloom.tint.Override(new Color(1f, 0.93f, 0.85f));
 
             var color = Add<ColorAdjustments>(profile);
-            color.postExposure.Override(0.15f);
-            color.contrast.Override(14f);
-            color.saturation.Override(16f);
+            color.postExposure.Override(0.05f);
+            color.contrast.Override(10f);
+            color.saturation.Override(14f);
+            color.colorFilter.Override(new Color(1f, 0.97f, 0.92f));
 
             var white = Add<WhiteBalance>(profile);
-            white.temperature.Override(7f);
-            white.tint.Override(2f);
+            white.temperature.Override(12f);
+            white.tint.Override(3f);
 
             var split = Add<ShadowsMidtonesHighlights>(profile);
-            split.shadows.Override(new Vector4(0.92f, 0.95f, 1.08f, 0f));
-            split.highlights.Override(new Vector4(1.04f, 1.0f, 0.95f, 0f));
+            split.shadows.Override(new Vector4(0.97f, 0.94f, 1.04f, 0.02f));
+            split.highlights.Override(new Vector4(1.06f, 1.0f, 0.9f, 0f));
 
             var vignette = Add<Vignette>(profile);
-            vignette.intensity.Override(0.24f);
+            vignette.intensity.Override(0.26f);
             vignette.smoothness.Override(0.45f);
             vignette.color.Override(new Color(0.18f, 0.12f, 0.1f));
 
