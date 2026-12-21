@@ -1,0 +1,21 @@
+{
+    "name": "AzulonTask.Editor",
+    "rootNamespace": "AzulonTask.Editor",
+    "references": [
+        "AzulonTask.Core",
+        "AzulonTask.Presentation",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
