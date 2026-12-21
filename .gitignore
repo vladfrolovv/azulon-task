@@ -149,3 +149,6 @@ wiki/.trash/
 
 # Personal agent settings
 .claude/settings.local.json
+
+# Raw art packs (unpacked Kenney zips), copied into Assets on demand
+/art-src/
