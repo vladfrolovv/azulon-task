@@ -1,0 +1,91 @@
+---
+title: Architecture
+type: system
+summary: "How the van packing game is built: the Core assembly (rules, no scene objects), the Presentation assembly (world, packing, UI views), the contracts between them, folders, and how to add items and behaviours."
+sources:
+  - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Session/GameSession.cs
+  - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/AzulonTask.Core.asmdef
+  - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/AzulonTask.Presentation.asmdef
+  - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/App
+  - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/CargoBay.cs
+updated: 2026-12-21
+status: current
+tags: [architecture, contracts]
+---
+
+# Architecture
+
+## Purpose
+
+Keep game rules apart from scene objects, so the rules can be tested and the views can change freely. The player-facing design is in [Van packing](../concepts/van-packing.md).
+
+## How it works
+
+```
+AzulonTask.Core          (plain C# + ScriptableObject data; no MonoBehaviours, no scene)
+  Items      ItemDefinition, ItemRule (+ Rules/), ItemCatalogue, Rarity, RuleOutcome
+  Cargo      CargoGrid (3D grid, drop-to-rest placement), PlacedItem, PlacementResult/Check/Query
+  Economy    Wallet, PayoutCalculator, DeliveryReceipt, PayoutSettings
+  Progress   ProgressData, CollectionLog, VanUpgradeTrack, IProgressStorage (+ JSON file, memory)
+  Session    GameSession (facade), GamePhase, GameConfig, PileGenerator, PileSettings, PileItem
+
+AzulonTask.Presentation  (MonoBehaviours; references Core, never the other way)
+  App        GameContext: creates the GameSession from GameConfig, starts the first house
+  World      CargoBay (grid ↔ world mapping), city, van, camera, delivery director
+  Packing    pile physics, grab / drag / drop, ghost preview, grid visuals
+  UI         HUD, catalogue, receipt, upgrade shop (uGUI + TextMeshPro)
+  Feel       Tween + Ease (our own; no DOTween), shared juice helpers
+
+AzulonTask.Editor        editor tools (content baking, scene building)
+AzulonTask.Tests.EditMode  NUnit tests of Core
+```
+
+Flow of one house (`GameSession.Phase`):
+
+| Phase | Who moves it on | What views do |
+| --- | --- | --- |
+| `Arriving` | `GameSession.StartHouse()` (first house: `GameContext.Start`; later: the UI "Next house" button) | World drives the van in, spawns the pile, opens the roof, then calls `BeginPacking()` |
+| `Packing` | `BeginPacking()` | Packing input is live; UI shows HUD and the Deliver button, which calls `Depart()` |
+| `Departing` | `Depart()` | Pay is credited and the cargo is cleared (`CargoGrid.Cleared`, not `ItemRemoved`). Packing view keeps the item visuals parented to the van; world closes the roof, drives off, then calls `CompleteDeparture()` |
+| `Summary` | `CompleteDeparture()` | UI shows the receipt count-up and the upgrade shop; "Next house" calls `StartHouse()` |
+
+## Key types and files
+
+- `GameSession` — the only object views talk to. Methods: `StartHouse`, `BeginPacking`, `PreviewLoad`, `TryLoad`, `TryUnload`, `TryMove`, `Depart`, `CompleteDeparture`, `TryBuyUpgrade`, `PreviewReceipt`. Events: `PhaseChanged`, `PileItemAdded/Removed`, `PileReset`, `Delivered`, `CargoUpgraded`; plus `Cargo.ItemPlaced/ItemRemoved/Cleared/Changed`, `Wallet.Changed`, `Collection.Discovered`.
+- `CargoGrid.Evaluate(item, column, rotated)` — where the item lands if dropped over a column (x, z) and whether it may stay, with a reason. Use it for the ghost preview every frame; it is cheap.
+- `CargoBay` — sits on the van. `Origin` is the bottom-left-back corner of cell (0,0,0); x = Origin.right, y = up, z = forward. `ItemPose(...)` gives the world pose of an item; `TryGetColumn(...)` turns a pointer hit into a grid column.
+- `GameContext` — scene entry point; views hold a serialized reference and read `Session` in `Start`.
+
+## Contracts and invariants
+
+- **Core never references Presentation or scene objects.** Enforced by the asmdef references.
+- **Item prefab contract:** pivot at the bottom-left-back corner of the unrotated footprint; the model spans `+X` (width), `+Y` (height), `+Z` (depth) and fits inside `Size × CargoBay.DefaultCellSize`. Prefab has a collider. Rotation is 90° around Y only.
+- **Views never change state directly.** They call `GameSession` and react to events.
+- Only `GameSession` changes phases; the world view only calls `BeginPacking` and `CompleteDeparture`.
+- Cargo can be resized (upgrade) only while empty, which holds in `Summary`.
+
+## Tunables
+
+All in assets under `Assets/AzulonTask/Content/`: items, rules, `ItemCatalogue`, `VanUpgradeTrack`, `PayoutSettings`, `PileSettings`, `GameConfig`. Numbers: [Van packing § Numbers](../concepts/van-packing.md#numbers).
+
+## How to add content
+
+- **New item:** Create > Azulon Task > Item, fill the fields, set its prefab and icon, add rules; it joins the catalogue automatically (catalogue collection tool) and appears in piles.
+- **New behaviour:** subclass `ItemRule`, override `CheckPlacement` (refuse a spot) and/or `Evaluate` (change pay), add `[CreateAssetMenu]`, create the asset, add it to items. No other code changes.
+
+## Folders
+
+- Code: `Assets/AzulonTask/Scripts/{Runtime/Core, Runtime/Presentation, Editor}`; tests: `Assets/AzulonTask/Tests/EditMode`.
+- Data: `Assets/AzulonTask/Content/{Items, Rules, Settings}`.
+- Art: `Assets/AzulonTask/Art/Kenney/{Furniture, Vehicles, City, Shop, Arcade, Icons}` (CC0, licences next to them). Raw packs are unpacked, gitignored, in `art-src/` of the main checkout.
+- Prefabs: `Assets/AzulonTask/Prefabs/{Items, World, UI}`.
+
+## Gotchas
+
+- Unity is often open on the main checkout; batch mode cannot open the same project. Run batch mode in a git worktree.
+- First import of a fresh checkout logs ShaderGraph `GUID` compile errors from the package cache; they are transient and the run still passes.
+
+## Related
+
+- [Van packing](../concepts/van-packing.md)
+- [Overview](../overview.md)

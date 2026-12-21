@@ -4,12 +4,24 @@
 Read this first, then open only the pages you need. Every page appears once with its one-line summary.
 Conventions: [SCHEMA.md](SCHEMA.md) · History: [log.md](log.md) · Glossary: [CONCEPTS.md](../CONCEPTS.md) · Agent rules: [CLAUDE.md](../CLAUDE.md)
 
-**4 pages**: 1 start here, 1 workflows, 1 reference
+**6 pages**: 1 start here, 1 concepts, 1 systems, 1 workflows, 1 reference
 
 ## Start here
 
 - [Azulon Task overview](overview.md) _(draft)_: One-screen map of Azulon Task: the game in five lines, its pillars and hard rules, and where the code and the wiki pages for each area live.
 - [Wiki schema and conventions](SCHEMA.md): How this LLM-maintained wiki is organised, how pages are written, and how agents ingest, query, sync and lint it.
+
+## Concepts
+
+Game-design rules and cross-cutting ideas: the *what* and *why*.
+
+- [Van packing (core concept)](concepts/van-packing.md): The game of the Azulon test task: a delivery van drives through a small city; at each house the player packs a pile of 3D furniture into the van's 3D cargo grid, gets paid per item and upgrades the van.
+
+## Systems
+
+One page per runtime subsystem: the *how*, with code links.
+
+- [Architecture](systems/architecture.md): How the van packing game is built: the Core assembly (rules, no scene objects), the Presentation assembly (world, packing, UI views), the contracts between them, folders, and how to add items and behaviours.
 
 ## Workflows
 
@@ -35,5 +47,11 @@ Which pages document which code (from each page's `sources`). Lookup: `python wi
 | `.compound-engineering/config.yaml` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |
 | `.githooks/pre-commit` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |
 | `.githooks/secret_scan.py` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core` | [Van packing (core concept)](concepts/van-packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/AzulonTask.Core.asmdef` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Session/GameSession.cs` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/App` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/AzulonTask.Presentation.asmdef` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/CargoBay.cs` | [Architecture](systems/architecture.md) |
 | `wiki/.obsidian` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |
 | `wiki/_tools/wiki.py` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |

@@ -29,18 +29,21 @@ Skills, templates and per-game values live in the Ignorant Games vault ([IGNORAN
 
 ## Project
 
-- Unity **6000.4.5f1** project in `azulon-task-unity/`. Render pipeline: URP 17.4.0. Input: Input System 1.19.0. UI framework: ? (uGUI 2.0.0 is installed).
-- Third-party code: none yet.
-- Flow (scenes, boot): one scene in the build, `Assets/Scenes/SampleScene.unity` (template). Details: `wiki/systems/`.
+- Unity **6000.4.5f1** project in `azulon-task-unity/`. Render pipeline: URP 17.4.0. Input: Input System 1.19.0. UI framework: uGUI 2.0.0 with TextMeshPro.
+- Third-party code: none (task rule: no third-party frameworks). Art: Kenney CC0 kits in `Assets/AzulonTask/Art/Kenney`.
+- Flow (scenes, boot): one game scene; `GameContext` creates `GameSession`. Details: `wiki/systems/architecture.md`.
 
 ## Layout
 
-- `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/<Feature>` → namespace `?.<Feature>`.
-- ?
+- `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/<Feature>` → namespace `AzulonTask.<Feature>` (assembly `AzulonTask.Core`, no scene objects).
+- `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/<Feature>` → namespace `AzulonTask.<Feature>` (assembly `AzulonTask.Presentation`).
+- Tests: `Assets/AzulonTask/Tests/EditMode`. Data: `Assets/AzulonTask/Content`.
 
 ## Hard rules
 
-- ? (each rule names its owning wiki page; skill `concept-design` checks concepts against them)
+- Core never references Presentation or scene objects ([architecture](wiki/systems/architecture.md)).
+- Views change game state only through `GameSession` ([architecture](wiki/systems/architecture.md)).
+- New items and behaviours are data plus one `ItemRule` subclass, never edits to core systems ([van packing](wiki/concepts/van-packing.md)).
 
 ## Secrets
 
