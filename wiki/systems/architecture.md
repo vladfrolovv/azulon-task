@@ -11,7 +11,7 @@ sources:
   - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/PackingStage.cs
   - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/Tween.cs
   - azulon-task-unity/Assets/AzulonTask/Scripts/Editor/Game
-updated: 2026-12-21
+updated: 2026-12-22
 status: current
 tags: [architecture, contracts]
 ---
@@ -54,7 +54,7 @@ Flow of one house (`GameSession.Phase`):
 
 ### Game scene
 
-`Assets/AzulonTask/Scenes/Game.unity` is the scene the player runs and the only scene in the build. Do not edit it by hand: menu **Azulon Task > Build Game Scene** (`GameSceneBuilder`) rebuilds it from `GameContext` with the real `Content/GameConfig`, one `PackingStage`, `World.prefab`, a `PackingView` and `GameUI.prefab`. The sandbox scenes (`Sandbox_World`, `Sandbox_Packing`, `Sandbox_UI`) stay for working on one view alone; their stand-in items live outside `Content` and never reach the real catalogue.
+`Assets/AzulonTask/Scenes/Gameplay.unity` is the scene the player runs and the only scene in the build. Do not edit it by hand: menu **Azulon Task > Build Game Scene** (`GameSceneBuilder`) rebuilds it from `GameContext` with the real `Content/GameConfig`, one `PackingStage`, `World.prefab`, a `PackingView` and `GameUI.prefab`. The sandbox scenes (`Sandbox_World`, `Sandbox_Packing`, `Sandbox_UI`) stay for working on one view alone; their stand-in items live outside `Content` and never reach the real catalogue.
 
 Headless playtest (no screen control needed): `GameSceneCapture` rebuilds the scene, turns off `GameContext._saveProgress` for the run (fresh start in memory; the player's save is never read or written), enters Play mode in batch, plays three houses through the real Deliver, Buy (HUD upgrade button) and Next house buttons, points at two pile items each house and fails if the item tooltip overlaps the hovered item or the projected cargo grid, saves PNGs with the UI to `Logs/Shots/Game`, and exits 1 on any error in the console. Run it on a copy of the project or a worktree when the Editor is open on the main checkout:
 
@@ -63,6 +63,12 @@ Unity -batchmode -projectPath <copy>/azulon-task-unity -executeMethod AzulonTask
 ```
 
 No `-quit` and no `-nographics` (it renders). The UI ticks on real time, so the script waits for buttons rather than for fixed game time.
+
+**Web build.** `WebBuild` (menu **Azulon Task > Build Web (WebGL)**, batch `-buildTarget WebGL -executeMethod AzulonTask.Editor.Game.WebBuild.Run -webOut <folder>`) rebuilds Gameplay.unity and builds WebGL with the PC quality look (soft shadows, SSAO, 4x MSAA) and a small download (about 12 MB): gzip with decompression fallback, because GitHub Pages sends no `Content-Encoding`. It changes project settings for the build only and puts them back afterwards. If Unity crashes in the middle, nothing is put back, so build in a copy and check git. Extra lights are off in the web build: a lamp added to the scene will not show there, because the extra-light shader code made a frame take 43 ms. `link.xml` keeps `CapsuleCollider`. The published copy lives in the `azulon-task-demo` repo (`play/Build`) and runs on the landing page itself.
+
+**Gameplay video.** `GameVideoCapture` (batch `-executeMethod AzulonTask.Editor.Game.GameVideoCapture.Run -videoOut <file.mp4>`, no `-quit`, no `-nographics`, only in a copy of the project) renders offline: `Time.captureFramerate` is 60 and each game frame is written exactly once, so the video cannot stutter however slow the rendering is. It switches `GameUI` off and calls its `Tick` with game time, so the UI and the game share one clock. A scripted player plays two houses at 3840x2160, shows one refused spot and buys two upgrades. `<video>.beats.txt` lists the frame number of every moment. Options: `-videoSeed`, `-videoLayout`, `-videoSeconds`, `-ffmpeg`. It reads private fields of `PackingHand` and `DeliveryDirector` by name, so a rename breaks it at run time.
+
+**Landing pictures.** `LandingRenders` (menu **Azulon Task > Content > Render Landing Pictures**, batch `-executeMethod AzulonTask.Editor.Content.LandingRenders.Render -landingOut <folder>`, needs `cwebp`) draws every item, the four van levels, a packed van and the "how an item is made" steps on transparency, plus `items.json`.
 
 ## Key types and files
 

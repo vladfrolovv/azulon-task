@@ -12,7 +12,7 @@ sources:
   - azulon-task-unity/Assets/AzulonTask/Scripts/Editor/Packing
   - azulon-task-unity/Assets/AzulonTask/Scripts/Editor/Game/PackingCaptureSteps.cs
   - azulon-task-unity/Assets/AzulonTask/Art/Materials/Packing
-updated: 2026-12-21
+updated: 2026-12-22
 status: current
 tags: [packing, interaction, feel]
 ---
@@ -103,7 +103,7 @@ All under `Scripts/Runtime/Presentation/Packing/` unless noted.
 - Input is read only in the `Packing` phase and not over uGUI (`EventSystem.IsPointerOverGameObject`). Leaving `Packing` puts a held item down (`Hand.Cancel`).
 - The view never changes game state except through `TryLoad`, `TryMove` and `TryUnload`.
 - The world-space label uses TextMesh Pro. It needs `Assets/TextMesh Pro` (TMP Essential Resources), which comes from the UI work. Without them the label stays off (one warning) and everything else works. `PackingSandboxBuilder.EnsureTmpEssentials` unpacks them in a fresh checkout. It reads the package file directly, because `AssetDatabase.ImportPackage` finishes too late in batch mode.
-- The label draws over everything (`ZTest Always`) and turns with the camera, so it reads level on screen.
+- The label is a solid red pill with bold text (`PackingLook.LabelFont`, `PackingLook.Refusal`, copied from `UiTheme` by `PackingSandboxBuilder.BuildLook`). Its size is a fraction of the screen height, it is moved inside the screen edges, and it draws over everything (`ZTest Always`). It is part of the 3D scene, so colour grading turns its white text slightly cream.
 
 ## Tunables
 

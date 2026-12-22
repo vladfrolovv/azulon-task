@@ -8,6 +8,7 @@ using AzulonTask.Items.Rules;
 using AzulonTask.Packing;
 using AzulonTask.Progress;
 using AzulonTask.Session;
+using AzulonTask.UI;
 using AzulonTask.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -211,6 +212,12 @@ namespace AzulonTask.Editor.Packing
                 material.SetFloat("_Softness", 1f);
             });
             look.Outline = Shader.Find("AzulonTask/Packing/Outline");
+            var theme = AssetDatabase.LoadAssetAtPath<UiTheme>(UI.UiAssetsBuilder.ThemePath);
+            if (theme != null)
+            {
+                look.LabelFont = theme.BodyFont;
+                look.Refusal = theme.Bad;
+            }
             EditorUtility.SetDirty(look);
             return look;
         }

@@ -303,7 +303,7 @@ namespace AzulonTask.Editor.UI
         {
             var host = Fill(Rect("ItemCard", root));
             var panel = Pill(host, "Card", 0.96f).rectTransform;
-            At(panel, Vector2.zero, Vector2.zero, new Vector2(300f, 100f), Vector2.zero);
+            At(panel, Vector2.zero, Vector2.zero, new Vector2(320f, 100f), Vector2.zero);
             var layout = Vertical(panel.gameObject, 6f, new RectOffset(12, 14, 12, 12));
             layout.childControlHeight = true;
             FitHeight(panel.gameObject);
@@ -326,12 +326,12 @@ namespace AzulonTask.Editor.UI
             name.fontSizeMin = 14f;
             name.fontSizeMax = 20f;
             var rarity = _kit.Text(header, "Rarity", "COMMON", 13f, T.Common);
-            At(rarity.rectTransform, new Vector2(0f, 0f), new Vector2(64f, 2f), new Vector2(90f, 22f));
+            At(rarity.rectTransform, new Vector2(0f, 0f), new Vector2(64f, 2f), new Vector2(98f, 22f)); // fits UNCOMMON
             rarity.characterSpacing = 2f;
             NoWrap(rarity);
-            At(_kit.Icon(header, "Coin", T.Coin).rectTransform, new Vector2(0f, 0f), new Vector2(150f, 4f), new Vector2(18f, 18f));
+            At(_kit.Icon(header, "Coin", T.Coin).rectTransform, new Vector2(0f, 0f), new Vector2(166f, 4f), new Vector2(18f, 18f));
             var value = _kit.Text(header, "Value", "0", 17f, T.Ink);
-            At(value.rectTransform, new Vector2(0f, 0f), new Vector2(172f, 2f), new Vector2(60f, 22f));
+            At(value.rectTransform, new Vector2(0f, 0f), new Vector2(188f, 2f), new Vector2(46f, 22f));
             NoWrap(value);
             var size = _kit.Text(header, "Size", "1x1x1", 15f, T.Muted, TextAlignmentOptions.MidlineRight);
             At(size.rectTransform, new Vector2(1f, 0f), new Vector2(0f, 2f), new Vector2(64f, 22f));
@@ -347,10 +347,8 @@ namespace AzulonTask.Editor.UI
             var chip = BuildRuleChip(rules);
             var rulesRow = rules.gameObject;
 
+            // Wraps; the card grows to show the whole line.
             var line = _kit.Text(panel, "Line", "", 14f, T.Muted, body: true);
-            Size(line, -1f, 20f);
-            line.textWrappingMode = TextWrappingModes.NoWrap;
-            line.overflowMode = TextOverflowModes.Ellipsis;
 
             return Add<ItemCardView>(host,
                 ("_panel", panel),
@@ -457,8 +455,9 @@ namespace AzulonTask.Editor.UI
             NoWrap(bannerText);
             bannerText.outlineWidth = 0.15f;
             bannerText.outlineColor = new Color32(0, 0, 0, 60);
-            At(_kit.Icon(banner, "StarLeft", T.Star).rectTransform, new Vector2(0f, 0.5f), new Vector2(10f, 2f), new Vector2(40f, 40f));
-            At(_kit.Icon(banner, "StarRight", T.Star).rectTransform, new Vector2(1f, 0.5f), new Vector2(-10f, 2f), new Vector2(40f, 40f));
+            // The stars hang off the ends of the banner, clear of the text.
+            At(_kit.Icon(banner, "StarLeft", T.Star).rectTransform, new Vector2(0f, 0.5f), new Vector2(-30f, 2f), new Vector2(40f, 40f));
+            At(_kit.Icon(banner, "StarRight", T.Star).rectTransform, new Vector2(1f, 0.5f), new Vector2(30f, 2f), new Vector2(40f, 40f));
 
             var best = _kit.Text(panel, "Best", "New best!", 22f, T.Perfect, TextAlignmentOptions.Center);
             TopRow(best.rectTransform, 246f, 30f, 24f, 24f);

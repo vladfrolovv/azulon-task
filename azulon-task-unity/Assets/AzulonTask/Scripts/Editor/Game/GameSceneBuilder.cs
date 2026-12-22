@@ -14,13 +14,13 @@ using UnityEngine;
 namespace AzulonTask.Editor.Game
 {
     /// <summary>
-    /// Builds Game.unity, the scene the player runs: GameContext with the real GameConfig, one PackingStage,
+    /// Builds Gameplay.unity, the scene the player runs: GameContext with the real GameConfig, one PackingStage,
     /// the World prefab (street, van, camera, director), the packing view and the GameUI prefab.
     /// Makes it the only scene in the build. The prefabs and assets must already exist (their own builders make them).
     /// </summary>
     public static class GameSceneBuilder
     {
-        public const string ScenePath = "Assets/AzulonTask/Scenes/Game.unity";
+        public const string ScenePath = "Assets/AzulonTask/Scenes/Gameplay.unity";
         public const string WorldPrefabPath = "Assets/AzulonTask/Prefabs/World/World.prefab";
 
         [MenuItem("Azulon Task/Build Game Scene")]

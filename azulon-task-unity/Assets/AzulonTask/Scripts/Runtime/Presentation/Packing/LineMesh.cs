@@ -23,18 +23,37 @@ namespace AzulonTask.Packing
             Quad(a - along - side, b + along - side, b + along + side, a - along + side, color);
         }
 
-        /// <summary>A quad with corners in order; UV (0,0) (1,0) (1,1) (0,1).</summary>
-        public void Quad(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, Color color)
+        /// <summary>
+        /// A bar with round ends around the origin, facing -Z. For the Soft shader's Blob shape: each end takes half
+        /// of the blob, and the middle stretches the blob's centre line.
+        /// </summary>
+        public void Pill(float width, float height, Color color)
+        {
+            var end = width * 0.5f;
+            var middle = Mathf.Max(0f, end - height * 0.5f);
+            Slice(-end, -middle, 0f, 0.5f);
+            Slice(-middle, middle, 0.5f, 0.5f);
+            Slice(middle, end, 0.5f, 1f);
+
+            void Slice(float left, float right, float u0, float u1)
+            {
+                var y = height * 0.5f;
+                Quad(new Vector3(left, -y), new Vector3(right, -y), new Vector3(right, y), new Vector3(left, y), color, u0, u1);
+            }
+        }
+
+        /// <summary>A quad with corners in order; UV (u0,0) (u1,0) (u1,1) (u0,1).</summary>
+        public void Quad(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, Color color, float u0 = 0f, float u1 = 1f)
         {
             var start = _vertices.Count;
             _vertices.Add(p0);
             _vertices.Add(p1);
             _vertices.Add(p2);
             _vertices.Add(p3);
-            _uvs.Add(new Vector2(0f, 0f));
-            _uvs.Add(new Vector2(1f, 0f));
-            _uvs.Add(new Vector2(1f, 1f));
-            _uvs.Add(new Vector2(0f, 1f));
+            _uvs.Add(new Vector2(u0, 0f));
+            _uvs.Add(new Vector2(u1, 0f));
+            _uvs.Add(new Vector2(u1, 1f));
+            _uvs.Add(new Vector2(u0, 1f));
             for (var i = 0; i < 4; i++)
                 _colors.Add(color);
             _triangles.Add(start);

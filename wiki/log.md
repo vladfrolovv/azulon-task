@@ -75,3 +75,23 @@ Append-only, newest at the bottom. Format: `## [YYYY-MM-DD] <op> | <title>` plus
 ## [2026-12-21] update | UI round 2: item tooltip follows the pointer and picks a spot off the hovered item, the van, the panel and other items (rule line only while held); HUD, packing panel, result and toasts restyled as soft white pills with no captions; playtest checks tooltip vs hovered item and van at matching shot aspect
 
 ## [2026-12-21] update | World round 2: rear tyres no longer cut into the cargo box (thin base + subframe between the wheels, capture checks wheels vs box at every upgrade size); golden, cosier light (lower warmer sun, warm bounce and haze, softer grading)
+
+## [2026-12-21] update | WebBuild (WebGL for GitHub Pages) and GameVideoCapture (scripted gameplay video piped to ffmpeg); README written
+- by: Claude Code (claude-opus-5-5)
+- pages: systems/architecture.md
+
+## [2026-12-22] update | Web build with PC look and small download, offline 60 fps video recorder, landing picture renderer
+- by: Claude Code (claude-opus-5-6)
+- pages: systems/architecture.md
+
+## [2026-12-22] update | Fixed tooltip rarity and coin overlap, cut-off rule line and banner stars over text
+- by: Claude Code (claude-opus-5-6)
+- pages: systems/ui.md
+
+## [2026-12-22] update | Refusal label is a clean red pill at a constant screen size; ui_bar sprite redrawn as an even bar
+- by: Claude Code (claude-opus-5-6)
+- pages: systems/packing.md,wiki/systems/ui.md
+
+## [2026-12-22] update | Scene renamed from Game.unity to Gameplay.unity; GameSceneBuilder, README and pages follow the new name
+- by: claude (claude-opus-5-6)
+- pages: systems/architecture.md,systems/ui.md

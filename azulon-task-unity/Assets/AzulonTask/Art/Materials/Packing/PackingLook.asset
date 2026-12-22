@@ -20,6 +20,8 @@ MonoBehaviour:
   LabelBackdrop: {fileID: 2100000, guid: 504dfe616636743c38a0adcbacdaa7ab, type: 2}
   Dust: {fileID: 2100000, guid: f5e43538989c1498e8fbafc62232a610, type: 2}
   Outline: {fileID: 4800000, guid: 4b7e2c91d5a84f0e9c3a61f2e8d7b5a3, type: 3}
+  LabelFont: {fileID: 11400000, guid: e4b13625d4120430098a74636d75a474, type: 2}
+  Refusal: {r: 0.9098039, g: 0.2627451, b: 0.30980393, a: 1}
   Valid: {r: 0.35, g: 1, b: 0.55, a: 1}
   Invalid: {r: 1, g: 0.32, b: 0.3, a: 1}
   Hover: {r: 1, g: 0.85, b: 0.35, a: 1}

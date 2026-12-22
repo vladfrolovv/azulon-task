@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 namespace AzulonTask.Packing
@@ -17,12 +18,18 @@ namespace AzulonTask.Packing
         public Material CellFill;
         [Tooltip("AzulonTask/Packing/Soft, Blob shape: ground marker under a held item.")]
         public Material Shadow;
-        [Tooltip("AzulonTask/Packing/Soft, Blob shape with a firm edge: the dark pill behind labels.")]
+        [Tooltip("AzulonTask/Packing/Soft, Blob shape, drawn over everything: the pill behind labels.")]
         public Material LabelBackdrop;
         [Tooltip("AzulonTask/Packing/Soft, Blob shape, for particles: landing dust.")]
         public Material Dust;
         [Tooltip("AzulonTask/Packing/Outline: the edge around items that can be picked up.")]
         public Shader Outline;
+
+        [Header("Label")]
+        [Tooltip("The UI theme's body font.")]
+        public TMP_FontAsset LabelFont;
+        [Tooltip("The pill behind a refusal reason: the UI theme's red.")]
+        public Color Refusal = new(0.91f, 0.263f, 0.31f, 1f);
 
         [Header("Colours")]
         public Color Valid = new(0.35f, 1f, 0.55f, 1f);

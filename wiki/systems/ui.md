@@ -8,7 +8,7 @@ sources:
   - azulon-task-unity/Assets/AzulonTask/Prefabs/UI/GameUI.prefab
   - azulon-task-unity/Assets/AzulonTask/Art/UI/UiTheme.asset
   - azulon-task-unity/Assets/AzulonTask/Scenes/Sandbox_UI.unity
-updated: 2026-12-21
+updated: 2026-12-22
 status: current
 tags: [ui, hud, catalogue, feedback]
 ---
@@ -34,9 +34,9 @@ One prefab, `Prefabs/UI/GameUI.prefab`, holds the whole UI. Drop it in a scene a
 | --- | --- | --- | --- |
 | HUD (`HudView`), top edge, pills 64 high | always | coins pill (coin and count-up, `+N` float); van pill with a yellow `LV n` chip and the van name; the green **Upgrade** pill (object `Buy`: arrow, coin, price) only when `CanBuyUpgrade` is true and the pay has finished counting; catalogue pill at top-right with a star, `found / total` and a thin bar | `Wallet.Changed`, `PhaseChanged`, `CargoUpgraded`, `Collection.Discovered` |
 | Packing panel (`PackingPanelView`), bottom-right pill, 340×218 | `Packing` | value of the load if delivered now (`PreviewReceipt().Total`) with the fill percent beside it, a thin fill bar with Tight and Perfect marks, one coloured line of text ("Fill 80% for +15%", "Tight +15%", "Perfect +50%") with a faint "R rotate", the Deliver button | `Cargo.Changed` (refreshed once per frame) |
-| Item tooltip (`ItemCardView`), beside the pointer, 300 wide | `Packing`, while an item is hovered or held | icon (NEW tag on it if never delivered), name, rarity, value, size, small rule chips (`RuleChipView`); the first rule's one-line description only while the item is held | `PackingStage.HoverChanged`, `ItemGrabbed`, `ItemReleased` |
+| Item tooltip (`ItemCardView`), beside the pointer, 320 wide | `Packing`, while an item is hovered or held | icon (NEW tag on it if never delivered), name, rarity, value, size, small rule chips (`RuleChipView`); the first rule's description (it wraps, and the card grows) only while the item is held | `PackingStage.HoverChanged`, `ItemGrabbed`, `ItemReleased` |
 | Toasts (`ToastView`), top-right | on a discovery | "New item!" with the item name and icon | `Collection.Discovered` |
-| Result (`ReceiptView`), top-centre card, no backdrop | `Summary` after a delivery | "House N delivered", the total counting up, a stamped grade banner ("Perfect load +50%", confetti on Perfect), "New best!" only on a record, then **Next house** | `GameSession.LastReceipt` |
+| Result (`ReceiptView`), top-centre card, no backdrop | `Summary` after a delivery | "House N delivered", the total counting up, a stamped grade banner ("Perfect load +50%", stars hang off its ends, confetti on Perfect), "New best!" only on a record, then **Next house** | `GameSession.LastReceipt` |
 | Catalogue (`CatalogueView`) | HUD button, `C` or `Tab` (`Esc` closes) | every item in `GameSession.Catalogue`, common to epic: icon, name, rarity, value, size, rules, delivered count; items not delivered show a dark silhouette; `found / total`; a detail panel (`ItemDetailsView`) for the selected item | opened on demand |
 
 Phase routing (`GameUI.OnPhaseChanged`): the packing panel shows only in `Packing`; the tooltip hides outside it; the result opens in `Summary` only if a delivery happened in this visit (the first `Summary`, before any house, shows nothing); any other phase closes it.
@@ -90,6 +90,7 @@ Phase routing (`GameUI.OnPhaseChanged`): the packing panel shows only in `Packin
 
 ## Gotchas
 
+- Rebuilding `GameUI.prefab` gives some objects new file ids, and `Scenes/Gameplay.unity` refers to one of them. Rebuild the scene too, or keep the old ids.
 - Batch mode has no Play mode: `Start`/`Update` do not run. The sandbox calls `GameUI.Bind` and `GameUI.Tick` itself and switches the canvas to Screen Space Camera so it renders into a RenderTexture.
 - `EditorSceneManager.NewScene` unloads in-memory assets with no references, so the sandbox builds its config after creating the scene. The saved scene therefore has no config on its `GameContext`; it is a screenshot stage, not a playable scene.
 - `AssetDatabase.ImportPackage` does not finish inside a `-quit` batch run, so TMP Essential Resources were extracted from the uGUI package directly (same files and GUIDs).

@@ -332,7 +332,7 @@ namespace AzulonTask.Packing
         private void UpdateLabel()
         {
             if (_overVan && !_preview.IsValid)
-                _label.Show(_preview.Reason, TopOf(_held, _centre), _look.Invalid);
+                _label.Show(_preview.Reason, TopOf(_held, _centre), _look.Refusal);
             else if (_overVan)
                 _label.Hide();
         }
@@ -429,7 +429,7 @@ namespace AzulonTask.Packing
         private void Refuse(string reason, Vector3 at)
         {
             Stage.RaisePlacementRefused(reason);
-            _label.Flash(reason, at, _look.Invalid, Time.time);
+            _label.Flash(reason, at, _look.Refusal, Time.time);
         }
 
         private void EndHold()

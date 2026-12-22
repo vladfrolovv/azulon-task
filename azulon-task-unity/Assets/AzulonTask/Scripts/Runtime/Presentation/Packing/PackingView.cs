@@ -180,7 +180,7 @@ namespace AzulonTask.Packing
         {
             if (Hand != null)
                 return;
-            _label = new PlacementLabel(transform, _look.LabelBackdrop) { Camera = _stage.Camera };
+            _label = new PlacementLabel(transform, _look.LabelBackdrop) { Camera = _stage.Camera, Font = _look.LabelFont };
             var ghost = new PlacementGhost(transform, _look);
             var marker = new GroundMarker(transform, _look);
             var dust = DustPuff.Create(transform, _look.Dust);

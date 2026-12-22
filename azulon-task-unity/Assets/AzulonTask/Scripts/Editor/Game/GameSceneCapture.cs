@@ -15,7 +15,7 @@ using Object = UnityEngine.Object;
 namespace AzulonTask.Editor.Game
 {
     /// <summary>
-    /// Headless playtest of Game.unity: builds the scene, enters Play mode and plays three houses the way a player would
+    /// Headless playtest of Gameplay.unity: builds the scene, enters Play mode and plays three houses the way a player would
     /// (load items through GameSession, press the real Deliver, Buy and Next house buttons). Saves PNGs with the UI to
     /// Logs/Shots/Game and fails on any error or exception in the console.
     /// Run (no -quit, no -nographics): Unity -batchmode -projectPath ... -executeMethod AzulonTask.Editor.Game.GameSceneCapture.Run
