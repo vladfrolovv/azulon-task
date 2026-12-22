@@ -1,5 +1,3 @@
-// Unlit soft shapes: glowing grid lines (UV.y across the line) and round blobs (shadow marker, dust).
-// Colour comes from the material and the vertex colour.
 Shader "AzulonTask/Packing/Soft"
 {
     Properties
@@ -45,7 +43,6 @@ Shader "AzulonTask/Packing/Soft"
             {
                 half shape = 1;
                 #if defined(_SHAPE_LINE)
-                    // Bright core across the line, soft falloff to its edges.
                     half across = abs(input.uv.y * 2 - 1);
                     shape = 1 - smoothstep(1 - _Softness, 1, across);
                 #elif defined(_SHAPE_BLOB)

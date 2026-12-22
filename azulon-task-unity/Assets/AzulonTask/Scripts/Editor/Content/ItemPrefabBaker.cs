@@ -6,11 +6,6 @@ using UnityEngine;
 
 namespace AzulonTask.Editor.Content
 {
-    /// <summary>
-    /// Builds item prefabs from models, following the item prefab contract:
-    /// the root pivot sits at the bottom-left-back corner of the footprint, the model is a child centred in the footprint,
-    /// and a box collider on the root matches the footprint, slightly inset. No Rigidbody: the packing view adds physics.
-    /// </summary>
     public static class ItemPrefabBaker
     {
         private const string ModelChildName = "Model";
@@ -57,18 +52,14 @@ namespace AzulonTask.Editor.Content
             return false;
         }
 
-        /// <summary>
-        /// Makes a new item asset for a model: size measured from the model, icon found by file name, prefab baked.
-        /// Name, description, rarity and value are left for the designer to fill in.
-        /// </summary>
-        public static ItemDefinition CreateItem(GameObject model, string id, ItemBakeSettings settings, float scaleMultiplier = 1f, float yaw = 0f)
+        public static ItemModel CreateItem(GameObject model, string id, ItemBakeSettings settings, float scaleMultiplier = 1f, float yaw = 0f)
         {
             ContentPaths.EnsureFolder(ContentPaths.Items);
             var path = $"{ContentPaths.Items}/{id}.asset";
-            var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
+            var item = AssetDatabase.LoadAssetAtPath<ItemModel>(path);
             if (item == null)
             {
-                item = ScriptableObject.CreateInstance<ItemDefinition>();
+                item = ScriptableObject.CreateInstance<ItemModel>();
                 AssetDatabase.CreateAsset(item, path);
             }
 
@@ -79,7 +70,6 @@ namespace AzulonTask.Editor.Content
             return item;
         }
 
-        /// <summary>Size of the model's renderers in world units at the given scale.</summary>
         public static Vector3 MeasureModel(GameObject model, float scale, float yaw = 0f)
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
@@ -90,21 +80,19 @@ namespace AzulonTask.Editor.Content
             return size;
         }
 
-        /// <summary>Cells needed for a size in world units. A model may poke out of a cell by the tolerance.</summary>
         public static Vector3Int Footprint(Vector3 worldSize, float tolerance)
         {
-            var cells = worldSize / CargoBay.DefaultCellSize;
+            var cells = worldSize / CargoBayView.DefaultCellSize;
             return new Vector3Int(
                 Mathf.Max(1, Mathf.CeilToInt(cells.x - tolerance)),
                 Mathf.Max(1, Mathf.CeilToInt(cells.y - tolerance)),
                 Mathf.Max(1, Mathf.CeilToInt(cells.z - tolerance)));
         }
 
-        /// <summary>Builds (or rebuilds) the prefab for one recipe and links it to the item. Keeps the prefab's GUID.</summary>
         public static GameObject Bake(ItemBakeSettings settings, ItemBakeSettings.Recipe recipe)
         {
             var item = recipe.Item;
-            var footprint = (Vector3)item.Size * CargoBay.DefaultCellSize;
+            var footprint = (Vector3)item.Size * CargoBayView.DefaultCellSize;
 
             var root = new GameObject(item.Id);
             var model = (GameObject)PrefabUtility.InstantiatePrefab(recipe.Model);
@@ -113,7 +101,6 @@ namespace AzulonTask.Editor.Content
             model.transform.localScale *= settings.ScaleFor(recipe);
             model.transform.localRotation = Quaternion.Euler(0f, recipe.Yaw, 0f) * model.transform.localRotation;
 
-            // Shrink the model if it is larger than its footprint (a size set smaller than the model needs).
             var bounds = RendererBounds(model);
             var fit = Mathf.Min(1f, footprint.x / bounds.size.x, footprint.y / bounds.size.y, footprint.z / bounds.size.z);
             if (fit < 1f)
@@ -122,7 +109,6 @@ namespace AzulonTask.Editor.Content
                 bounds = RendererBounds(model);
             }
 
-            // Kenney pivots sit at corners or centres depending on the kit, so place the model by its measured bounds.
             var target = new Vector3(footprint.x * 0.5f, 0f, footprint.z * 0.5f);
             var offset = new Vector3(target.x - bounds.center.x, -bounds.min.y, target.z - bounds.center.z);
             model.transform.localPosition += offset;
@@ -140,7 +126,6 @@ namespace AzulonTask.Editor.Content
             return prefab;
         }
 
-        /// <summary>World-space bounds of every renderer under a transform.</summary>
         public static Bounds RendererBounds(GameObject go)
         {
             var renderers = go.GetComponentsInChildren<Renderer>();
@@ -153,7 +138,6 @@ namespace AzulonTask.Editor.Content
             return bounds;
         }
 
-        /// <summary>Finds an icon sprite with the same file name as the model under the icons folder.</summary>
         public static Sprite FindIcon(GameObject model)
         {
             var name = Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(model));

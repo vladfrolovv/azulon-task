@@ -6,10 +6,6 @@ using UnityEngine.Rendering.Universal;
 
 namespace AzulonTask.World.Editor
 {
-    /// <summary>
-    /// Builds World.prefab: the endless street, the van, the sun, sky and fog, post-processing, the camera rig and the
-    /// delivery director. A scene needs this prefab plus a GameContext and a PackingStage.
-    /// </summary>
     internal static class WorldPrefabBuilder
     {
         private static readonly string[] Houses =
@@ -48,8 +44,7 @@ namespace AzulonTask.World.Editor
         {
             var root = new GameObject("World");
 
-            // Street.
-            var street = new GameObject("Street").AddComponent<StreetGenerator>();
+            var street = new GameObject("Street").AddComponent<StreetView>();
             street.transform.SetParent(root.transform, false);
             var streetObject = new SerializedObject(street);
             SetArray(streetObject, "_houses", Houses.Select(h => Model($"City/building-{h}")).ToArray());
@@ -83,11 +78,9 @@ namespace AzulonTask.World.Editor
             Set(streetObject, "_lampGlow", WorldLookBuilder.Lit("Street_LampGlow", new Color(1f, 0.9f, 0.7f), 0.5f, null, new Color(1.6f, 1.25f, 0.8f)));
             streetObject.ApplyModifiedPropertiesWithoutUndo();
 
-            // Van, facing down the street (+X).
             var van = (GameObject)PrefabUtility.InstantiatePrefab(vanPrefab, root.transform);
             van.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
 
-            // Sun, sky, fog, post-processing.
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.transform.SetParent(root.transform, false);
             sun.type = LightType.Directional;
@@ -98,7 +91,7 @@ namespace AzulonTask.World.Editor
             sun.transform.localRotation = Quaternion.Euler(46f, 136f, 0f);
             sun.gameObject.AddComponent<UniversalAdditionalLightData>();
 
-            var atmosphere = new GameObject("Atmosphere").AddComponent<WorldAtmosphere>();
+            var atmosphere = new GameObject("Atmosphere").AddComponent<AtmosphereView>();
             atmosphere.transform.SetParent(root.transform, false);
             var atmosphereObject = new SerializedObject(atmosphere);
             Set(atmosphereObject, "_sun", sun);
@@ -111,8 +104,7 @@ namespace AzulonTask.World.Editor
             volume.priority = 10f;
             volume.sharedProfile = WorldLookBuilder.VolumeProfile();
 
-            // Camera rig.
-            var rig = new GameObject("Camera Rig").AddComponent<CameraRig>();
+            var rig = new GameObject("Camera Rig").AddComponent<CameraRigView>();
             rig.transform.SetParent(root.transform, false);
             var camera = new GameObject("Main Camera").AddComponent<Camera>();
             camera.transform.SetParent(rig.transform, false);
@@ -130,11 +122,10 @@ namespace AzulonTask.World.Editor
             Set(rigObject, "_camera", camera);
             rigObject.ApplyModifiedPropertiesWithoutUndo();
 
-            // Director.
-            var director = new GameObject("Delivery Director").AddComponent<DeliveryDirector>();
+            var director = new GameObject("Delivery Director").AddComponent<DeliveryController>();
             director.transform.SetParent(root.transform, false);
             var directorObject = new SerializedObject(director);
-            Set(directorObject, "_van", van.GetComponent<DeliveryVan>());
+            Set(directorObject, "_van", van.GetComponent<DeliveryVanView>());
             Set(directorObject, "_street", street);
             Set(directorObject, "_cameraRig", rig);
             directorObject.ApplyModifiedPropertiesWithoutUndo();

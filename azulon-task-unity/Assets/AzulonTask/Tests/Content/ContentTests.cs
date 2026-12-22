@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using AzulonTask.Items;
 using AzulonTask.Items.Rules;
-using AzulonTask.Session;
+using AzulonTask.Game;
 using AzulonTask.World;
 using NUnit.Framework;
 using UnityEditor;
@@ -9,24 +9,21 @@ using UnityEngine;
 
 namespace AzulonTask.Tests.Content
 {
-    /// <summary>Checks the real content assets: every item is complete, fits the starter van and has a prefab that follows the contract.</summary>
     public sealed class ContentTests
     {
         private const string GameConfigPath = "Assets/AzulonTask/Content/GameConfig.asset";
         private const float Epsilon = 0.01f;
 
-        // Only the shipped content: sandbox scenes keep their own stand-in items and rules.
         private static readonly string[] ContentFolders = { "Assets/AzulonTask/Content" };
 
         private static GameConfig Config => AssetDatabase.LoadAssetAtPath<GameConfig>(GameConfigPath);
 
-        private static IEnumerable<ItemDefinition> AllItems()
+        private static IEnumerable<ItemModel> AllItems()
         {
-            foreach (var guid in AssetDatabase.FindAssets("t:" + nameof(ItemDefinition), ContentFolders))
-                yield return AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+            foreach (var guid in AssetDatabase.FindAssets("t:" + nameof(ItemModel), ContentFolders))
+                yield return AssetDatabase.LoadAssetAtPath<ItemModel>(AssetDatabase.GUIDToAssetPath(guid));
         }
 
-        /// <summary>True when the display name was filled in, not just falling back to the asset name.</summary>
         private static bool HasDisplayName(Object asset)
         {
             return !string.IsNullOrWhiteSpace(new SerializedObject(asset).FindProperty("_displayName").stringValue);
@@ -47,7 +44,7 @@ namespace AzulonTask.Tests.Content
         public void Catalogue_holds_every_item_asset_once()
         {
             var catalogue = Config.Catalogue.Items;
-            var all = new List<ItemDefinition>(AllItems());
+            var all = new List<ItemModel>(AllItems());
             Assert.Greater(all.Count, 30);
             Assert.AreEqual(all.Count, catalogue.Count, "Run Azulon Task > Content > Collect Items Into Catalogue");
             foreach (var item in all)
@@ -93,7 +90,7 @@ namespace AzulonTask.Tests.Content
         {
             foreach (var item in AllItems())
             {
-                var footprint = (Vector3)item.Size * CargoBay.DefaultCellSize;
+                var footprint = (Vector3)item.Size * CargoBayView.DefaultCellSize;
                 var root = item.Prefab;
                 Assert.IsNull(root.GetComponent<Rigidbody>(), $"{item.name}: the packing view adds physics, not the prefab");
 
@@ -113,7 +110,7 @@ namespace AzulonTask.Tests.Content
         {
             foreach (var item in AllItems())
             {
-                var footprint = new Bounds((Vector3)item.Size * (CargoBay.DefaultCellSize * 0.5f), (Vector3)item.Size * CargoBay.DefaultCellSize);
+                var footprint = new Bounds((Vector3)item.Size * (CargoBayView.DefaultCellSize * 0.5f), (Vector3)item.Size * CargoBayView.DefaultCellSize);
                 footprint.Expand(Epsilon * 2f);
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(item.Prefab);
                 try

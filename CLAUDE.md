@@ -31,18 +31,19 @@ Skills, templates and per-game values live in the Ignorant Games vault ([IGNORAN
 
 - Unity **6000.4.5f1** project in `azulon-task-unity/`. Render pipeline: URP 17.4.0. Input: Input System 1.19.0. UI framework: uGUI 2.0.0 with TextMeshPro.
 - Third-party code: none (task rule: no third-party frameworks). Art: Kenney CC0 kits in `Assets/AzulonTask/Art/Kenney`.
-- Flow (scenes, boot): one game scene; `GameContext` creates `GameSession`. Details: `wiki/systems/architecture.md`.
+- Flow (scenes, boot): one game scene; `GameController` creates `GameModel`. Details: `wiki/systems/architecture.md`.
 
 ## Layout
 
-- `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/<Feature>` → namespace `AzulonTask.<Feature>` (assembly `AzulonTask.Core`, no scene objects).
-- `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/<Feature>` → namespace `AzulonTask.<Feature>` (assembly `AzulonTask.Presentation`).
+- `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/<Feature>` → namespace `AzulonTask.<Feature>` (assembly `AzulonTask.Models`, no scene objects).
+- `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/{Controllers,Views}/<Feature>` → namespace `AzulonTask.<Feature>` (assembly `AzulonTask.Presentation`).
 - Tests: `Assets/AzulonTask/Tests/EditMode`. Data: `Assets/AzulonTask/Content`.
 
 ## Hard rules
 
-- Core never references Presentation or scene objects ([architecture](wiki/systems/architecture.md)).
-- Views change game state only through `GameSession` ([architecture](wiki/systems/architecture.md)).
+- Models never reference views, controllers or scene objects ([architecture](wiki/systems/architecture.md)).
+- Views change game state only through `GameModel` ([architecture](wiki/systems/architecture.md)).
+- Class names end in `Model`, `View` or `Controller` by role, and code has no comments ([architecture](wiki/systems/architecture.md)).
 - New items and behaviours are data plus one `ItemRule` subclass, never edits to core systems ([van packing](wiki/concepts/van-packing.md)).
 
 ## Secrets

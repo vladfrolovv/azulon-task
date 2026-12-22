@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using AzulonTask.App;
 using AzulonTask.Packing;
-using AzulonTask.Session;
+using AzulonTask.Game;
 using AzulonTask.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -14,12 +14,6 @@ using Object = UnityEngine.Object;
 
 namespace AzulonTask.Editor.Game
 {
-    /// <summary>
-    /// Headless playtest of Gameplay.unity: builds the scene, enters Play mode and plays three houses the way a player would
-    /// (load items through GameSession, press the real Deliver, Buy and Next house buttons). Saves PNGs with the UI to
-    /// Logs/Shots/Game and fails on any error or exception in the console.
-    /// Run (no -quit, no -nographics): Unity -batchmode -projectPath ... -executeMethod AzulonTask.Editor.Game.GameSceneCapture.Run
-    /// </summary>
     [InitializeOnLoad]
     internal static class GameSceneCapture
     {
@@ -31,11 +25,11 @@ namespace AzulonTask.Editor.Game
         private static float _waitUntil;
         private static Func<bool> _waitFor;
         private static float _waitForDeadline;
-        private static GameSession _session;
+        private static GameModel _model;
         private static Camera _camera;
         private static Canvas _canvas;
-        private static PackingStage _stage;
-        private static global::AzulonTask.UI.GameUI _ui;
+        private static PackingStageView _stage;
+        private static global::AzulonTask.UI.GameUiController _ui;
         private static int _failures;
         private static int _shot;
 
@@ -51,9 +45,7 @@ namespace AzulonTask.Editor.Game
         {
             GameSceneBuilder.Build();
             EditorSceneManager.OpenScene(GameSceneBuilder.ScenePath);
-            // Play from a fresh start, in memory only: the run must not read or overwrite the player's saved progress.
-            // The scene is not saved, so this lasts only for this run.
-            var context = new SerializedObject(Object.FindAnyObjectByType<GameContext>());
+            var context = new SerializedObject(Object.FindAnyObjectByType<GameController>());
             context.FindProperty("_saveProgress").boolValue = false;
             context.ApplyModifiedPropertiesWithoutUndo();
             SessionState.SetBool(ActiveKey, true);
@@ -72,7 +64,6 @@ namespace AzulonTask.Editor.Game
 
         private static void OnLog(string message, string stackTrace, LogType type)
         {
-            // Unity's own search indexer can throw at batch start-up; that is not the game.
             if (stackTrace.Contains("UnityEditor.Search"))
                 return;
             if (type is LogType.Error or LogType.Exception or LogType.Assert && !message.StartsWith("PLAYTEST"))
@@ -145,18 +136,17 @@ namespace AzulonTask.Editor.Game
 
         private static IEnumerator Script()
         {
-            // No captureFramerate: the UI ticks on real (unscaled) time, so game time must not run ahead of it.
             ShaderUtil.allowAsyncCompilation = false;
             Directory.CreateDirectory(ShotsDir);
             yield return null;
 
-            _session = Object.FindAnyObjectByType<GameContext>().Session;
-            _stage = Object.FindAnyObjectByType<PackingStage>();
+            _model = Object.FindAnyObjectByType<GameController>().Model;
+            _stage = Object.FindAnyObjectByType<PackingStageView>();
             _camera = _stage.Camera;
-            _ui = Object.FindAnyObjectByType<global::AzulonTask.UI.GameUI>();
+            _ui = Object.FindAnyObjectByType<global::AzulonTask.UI.GameUiController>();
             _canvas = _ui.GetComponent<Canvas>();
-            _session.PhaseChanged += phase => Debug.Log($"PLAYTEST phase {phase} t={Time.time:F1} house {_session.HouseNumber}");
-            _session.Delivered += receipt => Debug.Log($"PLAYTEST delivered {receipt.Lines.Count} items for {receipt.Total}");
+            _model.PhaseChanged += phase => Debug.Log($"PLAYTEST phase {phase} t={Time.time:F1} house {_model.HouseNumber}");
+            _model.Delivered += receipt => Debug.Log($"PLAYTEST delivered {receipt.Lines.Count} items for {receipt.Total}");
 
             PackingCaptureSteps.WatchFrames();
             yield return 1f;
@@ -164,10 +154,9 @@ namespace AzulonTask.Editor.Game
 
             for (var house = 1; house <= 3; house++)
             {
-                yield return (Func<bool>)(() => _session.Phase == GamePhase.Packing);
+                yield return (Func<bool>)(() => _model.Phase == GamePhase.Packing);
                 yield return 1.5f;
                 Shot($"house{house}_pile");
-                // Packing checks (PackingCaptureSteps): pile calm, start-up frame, hand interaction.
                 PackingCaptureSteps.LogFrames($"house{house} start");
                 PackingCaptureSteps.LogPile($"house{house} pile");
                 if (house == 1)
@@ -178,7 +167,7 @@ namespace AzulonTask.Editor.Game
                 }
 
                 var loaded = LoadSome(house == 1 ? 4 : 8);
-                Debug.Log($"PLAYTEST house {house}: pile {_session.Pile.Count}, loaded {loaded}, cargo {_session.Cargo.Items.Count}");
+                Debug.Log($"PLAYTEST house {house}: pile {_model.Pile.Count}, loaded {loaded}, cargo {_model.Cargo.Items.Count}");
                 yield return 1.5f;
                 Shot($"house{house}_loaded");
                 if (house == 1)
@@ -188,8 +177,6 @@ namespace AzulonTask.Editor.Game
                         yield return stack.Current;
                 }
 
-                // Point at pile items (the one with the most rules, then the one nearest the panel) as a player would:
-                // the tooltip must never cover the hovered item or the van.
                 var hoverShot = 0;
                 foreach (var target in HoverTargets())
                 {
@@ -212,28 +199,27 @@ namespace AzulonTask.Editor.Game
                 PackingCaptureSteps.LogRide($"house{house} driving");
                 if (house == 1)
                     Shot($"house{house}_driving");
-                yield return (Func<bool>)(() => _session.Phase == GamePhase.Summary);
+                yield return (Func<bool>)(() => _model.Phase == GamePhase.Summary);
                 yield return Shown("NextHouse");
                 yield return 0.5f;
                 Shot($"house{house}_receipt");
 
                 if (house == 2)
                 {
-                    if (!_session.HasNextUpgrade)
+                    if (!_model.HasNextUpgrade)
                     {
                         Debug.LogWarning("PLAYTEST van is already fully upgraded (saved progress); skipping Buy");
                     }
                     else
                     {
-                        // The HUD shows the Buy button only when the next level is affordable.
-                        _session.Wallet.Add(_session.NextUpgrade.Price + 100);
-                        var before = _session.Cargo.Size;
+                        _model.Wallet.Add(_model.NextUpgrade.Price + 100);
+                        var before = _model.Cargo.Size;
                         yield return Shown("Buy");
                         Shot("house2_upgrade_offer");
                         Press("Buy");
                         yield return 1.5f;
-                        Debug.Log($"PLAYTEST upgrade {before} -> {_session.Cargo.Size}");
-                        if (_session.Cargo.Size == before)
+                        Debug.Log($"PLAYTEST upgrade {before} -> {_model.Cargo.Size}");
+                        if (_model.Cargo.Size == before)
                         {
                             Debug.LogError("PLAYTEST upgrade did not change the van");
                             _failures++;
@@ -253,24 +239,23 @@ namespace AzulonTask.Editor.Game
                 }
             }
 
-            Debug.Log($"PLAYTEST done: houses {_session.HousesDelivered}, coins {_session.Wallet.Coins}");
+            Debug.Log($"PLAYTEST done: houses {_model.HousesDelivered}, coins {_model.Wallet.Coins}");
         }
 
-        private static List<PackingItem> HoverTargets()
+        private static List<PackingItemView> HoverTargets()
         {
-            var pile = new List<PackingItem>();
-            foreach (var item in Object.FindObjectsByType<PackingItem>(FindObjectsSortMode.None))
+            var pile = new List<PackingItemView>();
+            foreach (var item in Object.FindObjectsByType<PackingItemView>(FindObjectsSortMode.None))
             {
                 if (item.State == PackingItemState.Pile && _camera.WorldToViewportPoint(item.FootprintCentre).z > 0f)
                     pile.Add(item);
             }
 
-            var targets = new List<PackingItem>();
+            var targets = new List<PackingItemView>();
             if (pile.Count == 0)
                 return targets;
             pile.Sort((a, b) => b.Definition.Rules.Count.CompareTo(a.Definition.Rules.Count));
             targets.Add(pile[0]);
-            // The one closest to the bottom-right corner, where the packing panel sits.
             var corner = new Vector2(Screen.width, 0f);
             pile.Sort((a, b) => Vector2.Distance(_camera.WorldToScreenPoint(a.FootprintCentre), corner)
                 .CompareTo(Vector2.Distance(_camera.WorldToScreenPoint(b.FootprintCentre), corner)));
@@ -279,8 +264,7 @@ namespace AzulonTask.Editor.Game
             return targets;
         }
 
-        /// <summary>Fails if the tooltip rect overlaps the hovered item's screen bounds or the projected cargo grid.</summary>
-        private static void CheckTooltipClear(PackingItem target)
+        private static void CheckTooltipClear(PackingItemView target)
         {
             var card = _ui.ItemCard.Panel;
             if (!card.gameObject.activeInHierarchy)
@@ -291,7 +275,7 @@ namespace AzulonTask.Editor.Game
             }
 
             var corners = new Vector3[4];
-            card.GetWorldCorners(corners); // overlay canvas: world space is screen pixels
+            card.GetWorldCorners(corners);
             var cardRect = Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
 
             var renderers = target.GetComponentsInChildren<Renderer>();
@@ -299,7 +283,7 @@ namespace AzulonTask.Editor.Game
             foreach (var renderer in renderers)
                 bounds.Encapsulate(renderer.bounds);
             var itemRect = ScreenRect(bounds.min, bounds.max, false);
-            var vanRect = ScreenRect(Vector3.zero, _session.Cargo.Size, true);
+            var vanRect = ScreenRect(Vector3.zero, _model.Cargo.Size, true);
 
             Debug.Log($"PLAYTEST tooltip {cardRect} item {target.Definition.Id} {itemRect} van {vanRect} screen {Screen.width}x{Screen.height}");
             if (cardRect.Overlaps(itemRect))
@@ -315,7 +299,6 @@ namespace AzulonTask.Editor.Game
             }
         }
 
-        /// <summary>Screen rect of a box: world corners, or cargo cells when <paramref name="cells"/> is set.</summary>
         private static Rect ScreenRect(Vector3 min, Vector3 max, bool cells)
         {
             var lo = new Vector2(float.MaxValue, float.MaxValue);
@@ -332,7 +315,6 @@ namespace AzulonTask.Editor.Game
             return Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y);
         }
 
-        /// <summary>Waits until a button with this name is active and interactable (the receipt shows it after its count-up).</summary>
         private static Func<bool> Shown(string name) => () => Find(name) != null;
 
         private static Button Find(string name)
@@ -349,7 +331,7 @@ namespace AzulonTask.Editor.Game
         private static int LoadSome(int count)
         {
             var loaded = 0;
-            foreach (var item in new List<PileItem>(_session.Pile))
+            foreach (var item in new List<PileItemModel>(_model.Pile))
             {
                 if (loaded >= count)
                     break;
@@ -360,27 +342,26 @@ namespace AzulonTask.Editor.Game
             return loaded;
         }
 
-        private static bool TryLoadAnywhere(PileItem item)
+        private static bool TryLoadAnywhere(PileItemModel item)
         {
-            var size = _session.Cargo.Size;
+            var size = _model.Cargo.Size;
             foreach (var rotated in new[] { false, true })
             for (var z = 0; z < size.z; z++)
             for (var x = 0; x < size.x; x++)
             {
-                if (_session.TryLoad(item, new Vector2Int(x, z), rotated, out _))
+                if (_model.TryLoad(item, new Vector2Int(x, z), rotated, out _))
                     return true;
             }
 
             return false;
         }
 
-        /// <summary>Clicks the first active, interactable button with this object name, as a player would.</summary>
         private static void Press(string name)
         {
             var button = Find(name);
             if (button == null)
             {
-                Debug.LogError($"PLAYTEST no active button {name} (phase {_session.Phase})");
+                Debug.LogError($"PLAYTEST no active button {name} (phase {_model.Phase})");
                 return;
             }
 
@@ -388,11 +369,9 @@ namespace AzulonTask.Editor.Game
             Debug.Log($"PLAYTEST pressed {name}");
         }
 
-        /// <summary>Renders the game camera with the UI on top into a PNG.</summary>
         private static void Shot(string name)
         {
             var (mode, worldCamera, distance) = (_canvas.renderMode, _canvas.worldCamera, _canvas.planeDistance);
-            // Same aspect as the play-mode screen, so a shot shows exactly the layout the tooltip checks measured.
             var height = Mathf.RoundToInt(1600f * Screen.height / Mathf.Max(1, Screen.width));
             var target = new RenderTexture(1600, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             _camera.targetTexture = target;

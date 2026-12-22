@@ -7,7 +7,7 @@ using AzulonTask.Cargo;
 using AzulonTask.Items;
 using AzulonTask.Items.Rules;
 using AzulonTask.Progress;
-using AzulonTask.Session;
+using AzulonTask.Game;
 using AzulonTask.UI;
 using AzulonTask.World;
 using UnityEditor;
@@ -19,11 +19,6 @@ using Object = UnityEngine.Object;
 
 namespace AzulonTask.Editor.UI
 {
-    /// <summary>
-    /// The UI sandbox: a scene with a <see cref="GameContext"/>, a <see cref="PackingStage"/> and the GameUI prefab,
-    /// plus a temporary game config built in code (Kenney icons). Drives a session through every phase without
-    /// Play mode and saves screenshots to <c>Logs/Shots/</c> (git-ignored; Unity wipes Temp on quit).
-    /// </summary>
     public static class UiSandbox
     {
         public const string ScenePath = "Assets/AzulonTask/Scenes/Sandbox_UI.unity";
@@ -39,36 +34,31 @@ namespace AzulonTask.Editor.UI
                          throw new FileNotFoundException(GameUiPrefabBuilder.PrefabPath);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var camera = BuildBackdrop();
-            var context = new GameObject("GameContext").AddComponent<GameContext>();
+            var context = new GameObject("GameContext").AddComponent<GameController>();
             var serialized = new SerializedObject(context);
             serialized.FindProperty("_saveProgress").boolValue = false;
             serialized.FindProperty("_seed").intValue = 7;
             serialized.ApplyModifiedPropertiesWithoutUndo();
-            var stage = new GameObject("PackingStage").AddComponent<PackingStage>();
+            var stage = new GameObject("PackingStage").AddComponent<PackingStageView>();
             UiKit.Set(stage, "_camera", camera);
-            var ui = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, scene)).GetComponent<GameUI>();
+            var ui = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, scene)).GetComponent<GameUiController>();
             ui.SetSceneReferences(context, stage);
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath)!);
             EditorSceneManager.SaveScene(scene, ScenePath);
 
-            // The saved scene stays clean; the config and session below live only for the screenshots.
-            // (Built after NewScene, which unloads unreferenced in-memory assets.)
             var config = BuildConfig(out var items);
             Capture(ui, stage, camera, config, items);
         }
 
-        // ---------------------------------------------------------------- Screenshot script
-
-        private static void Capture(GameUI ui, PackingStage stage, Camera camera, GameConfig config, Dictionary<string, ItemDefinition> items)
+        private static void Capture(GameUiController ui, PackingStageView stage, Camera camera, GameConfig config, Dictionary<string, ItemModel> items)
         {
             Directory.CreateDirectory(ShotsDir);
             var storage = new MemoryProgressStorage();
             storage.Save(Progress(items));
-            var (session, seed) = FindPerfectSeed(config, storage);
+            var (model, seed) = FindPerfectSeed(config, storage);
             Debug.Log($"[UI] Sandbox seed {seed} packs a perfect load");
             storage.Save(Progress(items));
-            session = new GameSession(config, storage, seed);
-            // Render the canvas through the camera for the whole run, so positions (confetti origins) match the shots.
+            model = new GameModel(config, storage, seed);
             var target = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             camera.targetTexture = target;
             var canvas = ui.GetComponent<Canvas>();
@@ -81,19 +71,19 @@ namespace AzulonTask.Editor.UI
             Canvas.ForceUpdateCanvases();
             camera.Render();
 
-            ui.Bind(session, config, stage);
+            ui.Bind(model, config, stage);
             Step(ui, 0.5f);
 
-            session.StartHouse();
+            model.StartHouse();
             Step(ui, 0.3f);
-            session.BeginPacking();
+            model.BeginPacking();
             Step(ui, 0.6f);
 
-            var plan = PackPlan(config, session, seed);
+            var plan = PackPlan(config, model, seed);
             var loaded = 0;
             foreach (var (pileItem, column, rotated) in plan.Take(6))
             {
-                session.TryLoad(pileItem, column, rotated, out _);
+                model.TryLoad(pileItem, column, rotated, out _);
                 loaded++;
                 Step(ui, 0.25f);
             }
@@ -111,7 +101,7 @@ namespace AzulonTask.Editor.UI
             stage.RaiseHoverChanged(null);
             foreach (var (pileItem, column, rotated) in plan.Skip(loaded))
             {
-                session.TryLoad(pileItem, column, rotated, out _);
+                model.TryLoad(pileItem, column, rotated, out _);
                 Step(ui, 0.2f);
             }
 
@@ -119,10 +109,10 @@ namespace AzulonTask.Editor.UI
             Shot(ui, camera, "03_packing_perfect");
             Step(ui, 3f);
 
-            session.Depart();
-            Step(ui, 2.6f); // the van drives off; discovery toasts play
-            session.CompleteDeparture();
-            var lines = session.LastReceipt.Lines.Count;
+            model.Depart();
+            Step(ui, 2.6f);
+            model.CompleteDeparture();
+            var lines = model.LastReceipt.Lines.Count;
             Step(ui, 0.45f + lines * 0.32f * 0.6f);
             Shot(ui, camera, "04_receipt_lines");
             Step(ui, lines * 0.32f * 0.4f + 0.25f + 0.9f + 0.45f);
@@ -141,22 +131,21 @@ namespace AzulonTask.Editor.UI
             ui.Catalogue.Select(items["sofa"]);
             Step(ui, 0.4f);
             Shot(ui, camera, "09_catalogue");
-            ui.Catalogue.Select(items.Values.First(item => !session.Collection.IsDiscovered(item)));
+            ui.Catalogue.Select(items.Values.First(item => !model.Collection.IsDiscovered(item)));
             Step(ui, 0.4f);
             Shot(ui, camera, "10_catalogue_undelivered");
             ui.ToggleCatalogue();
             Step(ui, 0.5f);
 
-            session.StartHouse();
+            model.StartHouse();
             Step(ui, 0.3f);
-            session.BeginPacking();
+            model.BeginPacking();
             Step(ui, 1f);
             Shot(ui, camera, "11_next_house_empty");
 
-            // A small, loose load with too few coins: no grade banner, and the upgrade shows why it is locked.
             var poorStorage = new MemoryProgressStorage();
-            poorStorage.Save(new ProgressData { Coins = 5, HousesDelivered = 1, BestDelivery = 400 });
-            var poor = new GameSession(config, poorStorage, seed);
+            poorStorage.Save(new ProgressModel { Coins = 5, HousesDelivered = 1, BestDelivery = 400 });
+            var poor = new GameModel(config, poorStorage, seed);
             ui.Bind(poor, config, stage);
             poor.StartHouse();
             poor.BeginPacking();
@@ -175,28 +164,27 @@ namespace AzulonTask.Editor.UI
             Object.DestroyImmediate(target);
         }
 
-        private static (GameSession session, int seed) FindPerfectSeed(GameConfig config, MemoryProgressStorage storage)
+        private static (GameModel model, int seed) FindPerfectSeed(GameConfig config, MemoryProgressStorage storage)
         {
             for (var seed = 1; seed < 400; seed++)
             {
-                var session = new GameSession(config, storage, seed);
-                session.StartHouse();
-                session.BeginPacking();
-                foreach (var (item, column, rotated) in PackPlan(config, session, seed))
-                    session.TryLoad(item, column, rotated, out _);
-                var fragileCrushed = session.PreviewReceipt().Lines.Any(line => line.Outcomes.Any(o => o.Mood == OutcomeMood.Bad));
-                if (session.Cargo.IsFull && fragileCrushed)
-                    return (session, seed);
+                var model = new GameModel(config, storage, seed);
+                model.StartHouse();
+                model.BeginPacking();
+                foreach (var (item, column, rotated) in PackPlan(config, model, seed))
+                    model.TryLoad(item, column, rotated, out _);
+                var fragileCrushed = model.PreviewReceipt().Lines.Any(line => line.Outcomes.Any(o => o.Mood == OutcomeMood.Bad));
+                if (model.Cargo.IsFull && fragileCrushed)
+                    return (model, seed);
             }
 
             throw new InvalidOperationException("No seed packs a perfect load with the sandbox items");
         }
 
-        /// <summary>A greedy packing plan: heavy and big items first, each at the lowest free spot. Uses a scratch session.</summary>
-        private static List<(PileItem item, Vector2Int column, bool rotated)> PackPlan(GameConfig config, GameSession live, int seed)
+        private static List<(PileItemModel item, Vector2Int column, bool rotated)> PackPlan(GameConfig config, GameModel live, int seed)
         {
-            var scratch = new CargoGrid(live.Cargo.Size);
-            var plan = new List<(PileItem, Vector2Int, bool)>();
+            var scratch = new CargoModel(live.Cargo.Size);
+            var plan = new List<(PileItemModel, Vector2Int, bool)>();
             var ordered = live.Pile
                 .OrderByDescending(item => item.Definition.Rules.Any(rule => rule is HeavyRule))
                 .ThenByDescending(item => item.Definition.CellCount)
@@ -224,13 +212,13 @@ namespace AzulonTask.Editor.UI
             return plan;
         }
 
-        private static void Step(GameUI ui, float seconds)
+        private static void Step(GameUiController ui, float seconds)
         {
             for (var time = 0f; time < seconds; time += Frame)
                 ui.Tick(Frame);
         }
 
-        private static void Shot(GameUI ui, Camera camera, string name)
+        private static void Shot(GameUiController ui, Camera camera, string name)
         {
             var canvas = ui.GetComponent<Canvas>();
             var texture = camera.targetTexture;
@@ -255,8 +243,6 @@ namespace AzulonTask.Editor.UI
             Object.DestroyImmediate(image);
             Debug.Log($"[UI] Shot {name} (canvas size {canvasSize})");
         }
-
-        // ---------------------------------------------------------------- Backdrop (a hint of the game world)
 
         private static Camera BuildBackdrop()
         {
@@ -301,28 +287,26 @@ namespace AzulonTask.Editor.UI
             instance.transform.localScale = Vector3.one * scale;
         }
 
-        // ---------------------------------------------------------------- Temporary content
-
-        private static ProgressData Progress(Dictionary<string, ItemDefinition> items)
+        private static ProgressModel Progress(Dictionary<string, ItemModel> items)
         {
-            var data = new ProgressData { Coins = 140, HousesDelivered = 3, BestDelivery = 210 };
+            var data = new ProgressModel { Coins = 140, HousesDelivered = 3, BestDelivery = 210 };
             foreach (var (id, count) in new[] { ("chair", 4), ("side-table", 3), ("box", 5), ("desk", 1), ("coffee-table", 2), ("sofa", 1), ("lamp", 2), ("bed", 1), ("plant", 2) })
-                data.Collection.Add(new CollectionEntry { ItemId = items[id].Id, Delivered = count });
+                data.Collection.Add(new CollectionEntryModel { ItemId = items[id].Id, Delivered = count });
             return data;
         }
 
-        private static GameConfig BuildConfig(out Dictionary<string, ItemDefinition> items)
+        private static GameConfig BuildConfig(out Dictionary<string, ItemModel> items)
         {
             var heavy = Rule<HeavyRule>("Heavy", "Must stand on the van floor.");
             var fragile = Rule<FragileRule>("Fragile", "+25% if nothing rests on it. Crushed (no pay) if something does.");
             var livingRoom = SetBonusRule.Create("Living room", 0.5f);
             Describe(livingRoom, "Living room set", "+50% when the sofa, coffee table and TV travel together.");
 
-            var made = new Dictionary<string, ItemDefinition>();
+            var made = new Dictionary<string, ItemModel>();
             items = made;
             void Add(string id, string name, string icon, Vector3Int size, int value, Rarity rarity, string description, params ItemRule[] rules)
             {
-                var item = ItemDefinition.Create(id, size, value, rarity, rules);
+                var item = ItemModel.Create(id, size, value, rarity, rules);
                 var serialized = new SerializedObject(item);
                 serialized.FindProperty("_displayName").stringValue = name;
                 serialized.FindProperty("_description").stringValue = description;
@@ -353,7 +337,7 @@ namespace AzulonTask.Editor.UI
             Add("bear", "Teddy bear", "bear", new Vector3Int(1, 1, 1), 90, Rarity.Epic, "Someone's oldest friend. Priceless.");
 
             livingRoom.SetMembers(new[] { items["sofa"], items["coffee-table"], items["tv"] });
-            var catalogue = ItemCatalogue.Create(items.Values.ToArray());
+            var catalogue = CatalogueModel.Create(items.Values.ToArray());
             return GameConfig.Create(catalogue);
         }
 

@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace AzulonTask.World.Editor
 {
-    /// <summary>Renders a camera into a PNG under Logs/Shots, for checking the look from batch mode.</summary>
     internal static class WorldShots
     {
         public const string Folder = "Logs/Shots";

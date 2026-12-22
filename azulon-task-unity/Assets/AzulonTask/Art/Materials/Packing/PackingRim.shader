@@ -1,4 +1,3 @@
-// Additive fresnel glow drawn over an item when the pointer is on it. Drawn on a copy of the item's meshes.
 Shader "AzulonTask/Packing/Rim"
 {
     Properties

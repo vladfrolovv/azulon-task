@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using AzulonTask.Packing;
-using AzulonTask.Session;
+using AzulonTask.Game;
 using AzulonTask.World;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,18 +11,11 @@ using Object = UnityEngine.Object;
 
 namespace AzulonTask.Editor.Game
 {
-    /// <summary>
-    /// Packing part of the headless playtest (<see cref="GameSceneCapture"/>): drives the real <see cref="PackingHand"/>
-    /// with camera rays (hover, drag over the van, drop, take out again) and logs numbers that prove the packing feel:
-    /// how calm a new pile is, the worst frame while it spawns, whether an unloaded item falls at once under a still
-    /// pointer, and whether loaded items stay put in the van while it drives. All lines start with "PLAYTEST packing".
-    /// </summary>
     internal static class PackingCaptureSteps
     {
         private static float _worstFrame;
-        private static readonly Dictionary<PackingItem, Vector3> RideStart = new();
+        private static readonly Dictionary<PackingItemView, Vector3> RideStart = new();
 
-        /// <summary>Starts recording the worst frame time (call right before a new pile spawns).</summary>
         public static void WatchFrames()
         {
             _worstFrame = 0f;
@@ -43,7 +36,7 @@ namespace AzulonTask.Editor.Game
         {
             _worstFrame = Mathf.Max(_worstFrame, Time.unscaledDeltaTime);
             var view = Object.FindAnyObjectByType<PackingView>();
-            if (view != null && view.Session != null && view.Session.Phase != GamePhase.Packing && GridShown(view))
+            if (view != null && view.Model != null && view.Model.Phase != GamePhase.Packing && GridShown(view))
                 _gridOutsidePacking += Time.unscaledDeltaTime;
         }
 
@@ -53,7 +46,6 @@ namespace AzulonTask.Editor.Game
             return grid != null && grid.enabled && grid.gameObject.activeInHierarchy;
         }
 
-        /// <summary>Logs how calm the pile is: fastest item, and pairs of items whose colliders overlap.</summary>
         public static void LogPile(string label)
         {
             var view = Object.FindAnyObjectByType<PackingView>();
@@ -82,18 +74,16 @@ namespace AzulonTask.Editor.Game
             Debug.Log($"PLAYTEST packing {label}: {pile.Count} items, fastest {fastest:F2} m/s, overlapping pairs {overlaps}, farthest {spread:F2} m from the pile centre (radius {view.Pile.Radius:F1}), off screen {offScreen}, in the right quarter {underPanel}");
         }
 
-        /// <summary>Hover, drag over the van, drop in, take out again with a still pointer. Shots on the way.</summary>
         public static IEnumerator Interact(Camera camera, Action<string> shot)
         {
             var view = Object.FindAnyObjectByType<PackingView>();
-            var stage = Object.FindAnyObjectByType<PackingStage>();
-            var session = view.Session;
-            var hand = view.Hand;
+            var stage = Object.FindAnyObjectByType<PackingStageView>();
+            var model = view.Model;
+            var controller = view.Controller;
             view.ReadInput = false;
 
             ProbeScreenCentre(camera);
 
-            // Hover a mid-sized pile item.
             var target = view.Items.Where(item => item.State == PackingItemState.Pile)
                 .OrderBy(item => Mathf.Abs(item.Definition.CellCount - 2)).FirstOrDefault();
             if (target == null)
@@ -103,61 +93,57 @@ namespace AzulonTask.Editor.Game
             }
 
             var onItem = RayTo(camera, target.FootprintCentre + Vector3.up * 0.15f);
-            hand.Hover(onItem);
+            controller.Hover(onItem);
             yield return 0.4f;
-            Debug.Log($"PLAYTEST packing hover {target.Definition.Id}: hovered={hand.Hovered == target}");
+            Debug.Log($"PLAYTEST packing hover {target.Definition.Id}: hovered={controller.Hovered == target}");
             shot("packing_hover");
 
-            // Grab and hold it over the van: the ghost and the lit cells must sit on the cells under the pointer.
-            if (!hand.Press(onItem))
+            if (!controller.Press(onItem))
                 Debug.LogError("PLAYTEST packing: press did not grab");
             var bay = stage.CargoBay;
-            var size = session.Cargo.Size;
+            var size = model.Cargo.Size;
             var aim = bay.CellToWorld(new Vector3(1f, size.y, size.z * 0.5f));
             for (var i = 0; i < 20; i++)
             {
-                hand.Point(RayTo(camera, aim));
+                controller.Point(RayTo(camera, aim));
                 yield return null;
             }
 
             var ghost = view.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Placement Ghost");
-            hand.TryGetPreview(out var before);
-            // Jump the pointer to another column and read the ghost in the same frame: it must already be there.
-            hand.Point(RayTo(camera, bay.CellToWorld(new Vector3(size.x - 1f, size.y, size.z - 1.5f))));
-            hand.TryGetPreview(out var preview);
+            controller.TryGetPreview(out var before);
+            controller.Point(RayTo(camera, bay.CellToWorld(new Vector3(size.x - 1f, size.y, size.z - 1.5f))));
+            controller.TryGetPreview(out var preview);
             var expected = bay.ItemPose(preview).position;
             var ghostError = ghost != null ? Vector3.Distance(ghost.position, expected) : -1f;
             Debug.Log($"PLAYTEST packing preview {target.Definition.Id}: column {before.Origin} -> {preview.Origin}, valid {preview.IsValid}, ghost off its new cells in the same frame by {ghostError:F3} m");
             yield return 0.3f;
             shot("packing_drag_over_van");
 
-            hand.Release();
+            controller.Release();
             yield return 0.8f;
             Debug.Log($"PLAYTEST packing drop: {target.Definition.Id} is {target.State}");
             shot("packing_dropped_in_van");
 
-            // Take it out again and let go beside the van with the pointer held still on the item.
             if (target.State == PackingItemState.InVan)
             {
-                hand.Press(RayTo(camera, target.FootprintCentre + Vector3.up * 0.1f));
+                controller.Press(RayTo(camera, target.FootprintCentre + Vector3.up * 0.1f));
                 var outside = view.Pile.Centre + Vector3.up * 1.2f;
                 var ray = RayTo(camera, outside);
                 for (var i = 0; i < 40; i++)
                 {
-                    hand.Point(ray);
+                    controller.Point(ray);
                     yield return null;
                 }
 
-                hand.Release();
+                controller.Release();
                 var heights = new List<string> { $"{Height(target):F2}" };
                 var start = Time.time;
                 var next = 0.2f;
                 var everHovered = false;
                 while (Time.time - start < 1.6f)
                 {
-                    // A real pointer stays on the item it just let go of: aim at it every frame, so it is hovered all the way down.
-                    hand.Point(RayTo(camera, target.FootprintCentre + Vector3.up * 0.1f));
-                    everHovered |= hand.Hovered == target;
+                    controller.Point(RayTo(camera, target.FootprintCentre + Vector3.up * 0.1f));
+                    everHovered |= controller.Hovered == target;
                     if (Time.time - start >= next)
                     {
                         heights.Add($"{Height(target):F2}");
@@ -168,7 +154,7 @@ namespace AzulonTask.Editor.Game
                 }
 
                 Debug.Log($"PLAYTEST packing unload under a still pointer: state {target.State}, kinematic {target.Rigidbody.isKinematic}, hovered during the fall {everHovered}, height above ground every 0.2 s: {string.Join(" ", heights)} m");
-                hand.ClearHover();
+                controller.ClearHover();
             }
 
             var pick = HoverPick(camera, shot);
@@ -180,14 +166,10 @@ namespace AzulonTask.Editor.Game
             view.ReadInput = true;
         }
 
-        /// <summary>
-        /// Samples screen points over the pile. Counts the points where the old pick (nearest cell-sized collider) names
-        /// another item than the drawn model, hovers one such point and checks the hand chose the drawn item.
-        /// </summary>
         private static IEnumerator HoverPick(Camera camera, Action<string> shot)
         {
             var view = Object.FindAnyObjectByType<PackingView>();
-            var hand = view.Hand;
+            var controller = view.Controller;
             var pile = view.Items.Where(i => i.State == PackingItemState.Pile).ToList();
             var min = new Vector2(float.MaxValue, float.MaxValue);
             var max = new Vector2(float.MinValue, float.MinValue);
@@ -206,9 +188,9 @@ namespace AzulonTask.Editor.Game
             {
                 var ray = camera.ScreenPointToRay(new Vector2(x, y));
                 samples++;
-                PackingItem old = null;
+                PackingItemView old = null;
                 if (Physics.Raycast(ray, out var hit, 500f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                    old = hit.collider.GetComponentInParent<PackingItem>();
+                    old = hit.collider.GetComponentInParent<PackingItemView>();
                 var drawn = ItemPicker.Pick(ray, i => i.State == PackingItemState.Pile);
                 if (drawn != null)
                     onItems++;
@@ -222,33 +204,29 @@ namespace AzulonTask.Editor.Game
                     }
                 }
 
-                hand.Hover(ray);
-                if (hand.Hovered == drawn)
+                controller.Hover(ray);
+                if (controller.Hovered == drawn)
                     handRight++;
             }
 
-            hand.ClearHover();
+            controller.ClearHover();
             Debug.Log($"PLAYTEST packing hover pick: {samples} points, {onItems} on a drawn item, {mismatches} where the cell box picked another item (or empty box space), hand hovered the drawn item at {handRight}/{samples}");
             if (example != null)
             {
-                hand.Hover(camera.ScreenPointToRay(example.Value));
+                controller.Hover(camera.ScreenPointToRay(example.Value));
                 yield return 0.3f;
-                Debug.Log($"PLAYTEST packing hover pick example at {example.Value}: {exampleText}, hand hovers {hand.Hovered?.Definition.Id}");
+                Debug.Log($"PLAYTEST packing hover pick example at {example.Value}: {exampleText}, hand hovers {controller.Hovered?.Definition.Id}");
                 shot("packing_hover_pick");
-                hand.ClearHover();
+                controller.ClearHover();
             }
         }
 
-        /// <summary>
-        /// Holds a one-cell item and points straight at single cells of the van (floor or stack top). The landing column
-        /// must be the cell under the pointer. Also counts what the old pick (column under the carry plane) would give.
-        /// </summary>
         private static IEnumerator PointerCells(Camera camera, Action<string> shot)
         {
             var view = Object.FindAnyObjectByType<PackingView>();
-            var hand = view.Hand;
+            var controller = view.Controller;
             var bay = view.Stage.CargoBay;
-            var session = view.Session;
+            var model = view.Model;
             var item = view.Items.FirstOrDefault(i => i.State == PackingItemState.Pile && i.Definition.CellCount == 1);
             if (item == null)
             {
@@ -256,14 +234,14 @@ namespace AzulonTask.Editor.Game
                 yield break;
             }
 
-            hand.Press(RayTo(camera, item.FootprintCentre + Vector3.up * 0.05f));
-            if (hand.Held != item)
+            controller.Press(RayTo(camera, item.FootprintCentre + Vector3.up * 0.05f));
+            if (controller.Held != item)
             {
                 Debug.LogError("PLAYTEST packing pointer cells: could not grab");
                 yield break;
             }
 
-            var size = session.Cargo.Size;
+            var size = model.Cargo.Size;
             var carryHeight = size.y * bay.CellSize + view.Look.CarryHeight;
             int tried = 0, matched = 0, oldMatched = 0;
             for (var x = 0; x < size.x; x++)
@@ -272,7 +250,7 @@ namespace AzulonTask.Editor.Game
                 var top = 0;
                 for (var yy = size.y - 1; yy >= 0; yy--)
                 {
-                    if (session.Cargo.GetAt(new Vector3Int(x, yy, z)) != null)
+                    if (model.Cargo.GetAt(new Vector3Int(x, yy, z)) != null)
                     {
                         top = yy + 1;
                         break;
@@ -280,9 +258,9 @@ namespace AzulonTask.Editor.Game
                 }
 
                 var ray = RayTo(camera, bay.CellToWorld(new Vector3(x + 0.5f, top, z + 0.5f)));
-                hand.Point(ray);
+                controller.Point(ray);
                 tried++;
-                if (hand.TryGetPreview(out var preview) && preview.Origin.x == x && preview.Origin.z == z)
+                if (controller.TryGetPreview(out var preview) && preview.Origin.x == x && preview.Origin.z == z)
                     matched++;
                 var plane = new Plane(bay.Origin.up, bay.Origin.position + bay.Origin.up * carryHeight);
                 if (plane.Raycast(ray, out var distance) && bay.TryGetColumn(ray.GetPoint(distance), Vector3Int.one, size, out var oldColumn) && oldColumn == new Vector2Int(x, z))
@@ -291,35 +269,29 @@ namespace AzulonTask.Editor.Game
 
             Debug.Log($"PLAYTEST packing pointer cells: landing cell = cell under the pointer at {matched}/{tried}; the old carry-plane pick got {oldMatched}/{tried}");
 
-            // A shot with the pointer on the far corner cell; the item must hang right over it.
             var corner = bay.CellToWorld(new Vector3(size.x - 0.5f, 0f, size.z - 0.5f));
             for (var i = 0; i < 25; i++)
             {
-                hand.Point(RayTo(camera, corner));
+                controller.Point(RayTo(camera, corner));
                 yield return null;
             }
 
-            hand.TryGetPreview(out var shown);
+            controller.TryGetPreview(out var shown);
             Debug.Log($"PLAYTEST packing pointer cells shot: pointer on cell ({size.x - 1}, {size.z - 1}), landing column {shown.Origin}, held item centre {bay.Origin.InverseTransformPoint(item.FootprintCentre) / bay.CellSize} (cells)");
             yield return 0.3f;
             shot("packing_pointer_cell");
-            hand.Release();
+            controller.Release();
             yield return 0.8f;
         }
 
-        /// <summary>Remembers where every loaded item sits inside the van (call right after Deliver).</summary>
-        private static PackingItem _control;
+        private static PackingItemView _control;
 
-        /// <summary>
-        /// Remembers where every loaded item sits inside the van (call right after Deliver). With
-        /// <paramref name="control"/>, one item gets the old setting (interpolation on its kinematic body) to show the cause.
-        /// </summary>
         public static void RecordRide(bool control = false)
         {
             RideStart.Clear();
             _control = null;
-            var bay = Object.FindAnyObjectByType<PackingStage>().CargoBay;
-            foreach (var item in Object.FindObjectsByType<PackingItem>(FindObjectsSortMode.None))
+            var bay = Object.FindAnyObjectByType<PackingStageView>().CargoBay;
+            foreach (var item in Object.FindObjectsByType<PackingItemView>(FindObjectsSortMode.None))
             {
                 if (item.State == PackingItemState.Riding)
                     RideStart[item] = bay.Origin.InverseTransformPoint(item.transform.position);
@@ -332,10 +304,9 @@ namespace AzulonTask.Editor.Game
             }
         }
 
-        /// <summary>Logs how far the loaded items drifted from their spots in the van while it drives.</summary>
         public static void LogRide(string label)
         {
-            var bay = Object.FindAnyObjectByType<PackingStage>().CargoBay;
+            var bay = Object.FindAnyObjectByType<PackingStageView>().CargoBay;
             var worst = 0f;
             var control = -1f;
             foreach (var pair in RideStart)
@@ -354,38 +325,36 @@ namespace AzulonTask.Editor.Game
             Debug.Log($"PLAYTEST packing {label}: grid shown {gridShown}, {RideStart.Count} items riding, worst drift from their van spot {worst:F3} m{controlText}");
         }
 
-        /// <summary>Holds a pile item over a column that already has an item in it (landing on top), shoots, then lets go.</summary>
         public static IEnumerator StackPreview(Camera camera, Action<string> shot)
         {
             var view = Object.FindAnyObjectByType<PackingView>();
             var bay = view.Stage.CargoBay;
-            var session = view.Session;
-            var hand = view.Hand;
-            var below = session.Cargo.Items.FirstOrDefault();
+            var model = view.Model;
+            var controller = view.Controller;
+            var below = model.Cargo.Items.FirstOrDefault();
             var item = view.Items.FirstOrDefault(i => i.State == PackingItemState.Pile && i.Definition.Size.x * i.Definition.Size.z == 1);
             if (below == null || item == null)
                 yield break;
 
             view.ReadInput = false;
-            hand.Press(RayTo(camera, item.FootprintCentre + Vector3.up * 0.1f));
-            var size = session.Cargo.Size;
+            controller.Press(RayTo(camera, item.FootprintCentre + Vector3.up * 0.1f));
+            var size = model.Cargo.Size;
             var aim = bay.CellToWorld(new Vector3(below.Origin.x + 0.5f, size.y, below.Origin.z + 0.5f));
             for (var i = 0; i < 20; i++)
             {
-                hand.Point(RayTo(camera, aim));
+                controller.Point(RayTo(camera, aim));
                 yield return null;
             }
 
-            hand.TryGetPreview(out var preview);
+            controller.TryGetPreview(out var preview);
             Debug.Log($"PLAYTEST packing stack preview {item.Definition.Id} over {below.Definition.Id}: lands at level {preview.Origin.y}, valid {preview.IsValid}, reason '{preview.Reason}'");
             yield return 0.3f;
             shot("packing_stack_preview");
-            hand.Release();
+            controller.Release();
             yield return 1f;
             view.ReadInput = true;
         }
 
-        /// <summary>Times the work of spawning and laying out a new pile (call right after pressing Next house).</summary>
         public static void TimePileSpawn(System.Diagnostics.Stopwatch click)
         {
             var view = Object.FindAnyObjectByType<PackingView>();
@@ -394,7 +363,6 @@ namespace AzulonTask.Editor.Game
             Debug.Log($"PLAYTEST packing pile spawn: Next house click {click.ElapsedMilliseconds} ms, laying out the pile {layout.ElapsedMilliseconds} ms");
         }
 
-        /// <summary>Names every UI graphic and renderer drawn at the screen centre (the "white square" hunt).</summary>
         private static void ProbeScreenCentre(Camera camera)
         {
             var centre = new Vector2(camera.pixelWidth * 0.5f, camera.pixelHeight * 0.5f);
@@ -423,13 +391,12 @@ namespace AzulonTask.Editor.Game
             }
         }
 
-        /// <summary>Height of the item's lowest point above the ground under it.</summary>
-        private static float Height(PackingItem item)
+        private static float Height(PackingItemView item)
         {
             var bottom = item.GetComponentsInChildren<Collider>().Select(c => c.bounds.min.y).DefaultIfEmpty(item.transform.position.y).Min();
             var origin = item.FootprintCentre + Vector3.up * 0.01f;
             var hits = Physics.RaycastAll(new Vector3(origin.x, bottom + 0.05f, origin.z), Vector3.down, 20f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            var ground = hits.Where(hit => hit.collider.GetComponentInParent<PackingItem>() == null).Select(hit => hit.point.y).DefaultIfEmpty(bottom).Max();
+            var ground = hits.Where(hit => hit.collider.GetComponentInParent<PackingItemView>() == null).Select(hit => hit.point.y).DefaultIfEmpty(bottom).Max();
             return bottom - ground;
         }
 

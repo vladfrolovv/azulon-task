@@ -1,5 +1,3 @@
-// See-through copy of an item that shows where it will land. A depth pre-pass keeps overlapping parts clean,
-// and a fresnel rim makes the silhouette readable on any background.
 Shader "AzulonTask/Packing/Ghost"
 {
     Properties

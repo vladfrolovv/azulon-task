@@ -3,7 +3,7 @@ title: Van packing (core concept)
 type: concept
 summary: "The game of the Azulon test task: a delivery van drives through a small city; at each house the player packs a pile of 3D furniture into the van's 3D cargo grid, gets paid per item and upgrades the van."
 sources:
-  - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core
+  - azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models
 updated: 2026-12-21
 status: current
 tags: [concept, inventory, gamification]
@@ -56,8 +56,8 @@ Defaults live in the data assets; the "Where" column names the source.
 
 | What | Default | Where |
 | --- | --- | --- |
-| Cell size in the world | 0.5 units | `CargoBay.DefaultCellSize` |
-| Van levels (cells x·y·z, price) | 3·2·4 free; 3·2·5 for 250; 3·3·5 for 700; 4·3·6 for 1600 | `VanUpgradeTrack` asset |
+| Cell size in the world | 0.5 units | `CargoBayView.DefaultCellSize` |
+| Van levels (cells x·y·z, price) | 3·2·4 free; 3·2·5 for 250; 3·3·5 for 700; 4·3·6 for 1600 | `VanUpgradeTrack` asset (`VanUpgradeModel`) |
 | Pile volume | 1.5 × van volume, at most 48 items (about 18 for the starter van) | `PileSettings` asset |
 | Pile rarity weights (per item) | Common 30, Uncommon 20, Rare 14, Epic 6; +2 × rarity per house | `PileSettings` asset |
 | Items | 35, from 1 to 8 cells; values in [Add an item](../workflows/add-an-item.md#starter-content) | `Content/Items/` |
@@ -66,7 +66,7 @@ Defaults live in the data assets; the "Where" column names the source.
 
 ## How it is implemented
 
-See [Architecture](../systems/architecture.md). Game rules are plain C# in `AzulonTask.Core` (no scene objects). The world, packing and UI are views in `AzulonTask.Presentation`; they call `GameSession` and listen to its events.
+See [Architecture](../systems/architecture.md). Game rules are plain C# in `AzulonTask.Models` (no scene objects). The world, packing and UI are views in `AzulonTask.Presentation`; they call `GameModel` and listen to its events.
 
 ## Design intent
 

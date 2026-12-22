@@ -3,17 +3,12 @@ using AzulonTask.Economy;
 using AzulonTask.Items;
 using AzulonTask.Items.Rules;
 using AzulonTask.Progress;
-using AzulonTask.Session;
+using AzulonTask.Game;
 using UnityEditor;
 using UnityEngine;
 
 namespace AzulonTask.Editor.Content
 {
-    /// <summary>
-    /// One-time bootstrap of the starter content: items, rules, sets and config assets.
-    /// It only creates assets that are missing, so after the first run the assets are the source of truth:
-    /// edit them in the inspector, not here. New items do not need this file (see wiki/workflows/add-an-item.md).
-    /// </summary>
     public static class StarterContentSeed
     {
         private const string Furniture = "Assets/AzulonTask/Art/Kenney/Furniture/";
@@ -45,10 +40,8 @@ namespace AzulonTask.Editor.Content
             }
         }
 
-        // Value per cell: commons about 8-15, uncommons about 15-25, rares 30-55 (small and dense), epics 45-60 but bulky.
         private static readonly Seed[] Items =
         {
-            // Common
             new("cardboard-box", Furniture + "cardboardBoxClosed.fbx", "Mystery Box", Rarity.Common, 8, Tag.None,
                 "Taped shut and labelled \"misc\". Nobody remembers what is inside, and nobody dares to check."),
             new("chair", Furniture + "chair.fbx", "Kitchen Chair", Rarity.Common, 10, Tag.None,
@@ -78,7 +71,6 @@ namespace AzulonTask.Editor.Content
             new("bookcase", Furniture + "bookcaseClosedWide.fbx", "Wide Bookcase", Rarity.Common, 36, Tag.Heavy,
                 "Closed doors hide a library of cookbooks nobody has opened."),
 
-            // Uncommon
             new("microwave", Furniture + "kitchenMicrowave.fbx", "Microwave", Rarity.Uncommon, 22, Tag.Fragile,
                 "Pings like a tiny celebration every time the soup is ready."),
             new("toilet", Furniture + "toilet.fbx", "Toilet", Rarity.Uncommon, 20, Tag.Heavy,
@@ -106,7 +98,6 @@ namespace AzulonTask.Editor.Content
             new("bed-double", Furniture + "bedDouble.fbx", "Double Bed", Rarity.Uncommon, 96, Tag.None,
                 "Big, soft and impossible to steer around corners."),
 
-            // Rare: small and dense in value
             new("teddy-bear", Furniture + "bear.fbx", "Antique Teddy", Rarity.Rare, 55, Tag.None,
                 "Missing one eye, loved twice as hard. Worth a small fortune to the right person."),
             new("tv-flat", Furniture + "televisionModern.fbx", "Flat-Screen TV", Rarity.Rare, 80, Tag.Fragile,
@@ -118,7 +109,6 @@ namespace AzulonTask.Editor.Content
             new("fridge-large", Furniture + "kitchenFridgeLarge.fbx", "Double Fridge", Rarity.Rare, 120, Tag.Heavy,
                 "Two doors, an ice maker and the weight of a grand piano."),
 
-            // Epic: very valuable, very bulky
             new("arcade-machine", Arcade + "arcade-machine.fbx", "Arcade Cabinet", Rarity.Epic, 220, Tag.Heavy,
                 "The high score from 1989 still stands. Someone wants it back badly.", yaw: 180f),
             new("pinball", Arcade + "pinball.fbx", "Pinball Machine", Rarity.Epic, 240, Tag.Heavy,
@@ -170,7 +160,7 @@ namespace AzulonTask.Editor.Content
                 ItemAssetEditing.SetText(fragile, "Fragile", "Pays +25% if it arrives with nothing on top. Put something on it and it breaks: no pay.");
 
             var settings = ItemBakeSettings.LoadOrCreate();
-            var byId = new Dictionary<string, ItemDefinition>();
+            var byId = new Dictionary<string, ItemModel>();
             foreach (var seed in Items)
                 byId[seed.Id] = CreateItemIfMissing(seed, settings, heavy, fragile);
 
@@ -181,10 +171,10 @@ namespace AzulonTask.Editor.Content
             AssetDatabase.SaveAssets();
         }
 
-        private static ItemDefinition CreateItemIfMissing(Seed seed, ItemBakeSettings settings, ItemRule heavy, ItemRule fragile)
+        private static ItemModel CreateItemIfMissing(Seed seed, ItemBakeSettings settings, ItemRule heavy, ItemRule fragile)
         {
             var path = $"{ContentPaths.Items}/{seed.Id}.asset";
-            var existing = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
+            var existing = AssetDatabase.LoadAssetAtPath<ItemModel>(path);
             if (existing != null)
                 return existing;
 
@@ -205,13 +195,13 @@ namespace AzulonTask.Editor.Content
             return item;
         }
 
-        private static void CreateSetIfMissing(SetSeed set, Dictionary<string, ItemDefinition> items)
+        private static void CreateSetIfMissing(SetSeed set, Dictionary<string, ItemModel> items)
         {
             var rule = LoadOrCreate<SetBonusRule>($"{ContentPaths.Rules}/{set.File}.asset", out var isNew);
             if (!isNew)
                 return;
 
-            var members = new List<ItemDefinition>();
+            var members = new List<ItemModel>();
             foreach (var id in set.Members)
             {
                 if (items.TryGetValue(id, out var member) && member != null)
@@ -224,9 +214,9 @@ namespace AzulonTask.Editor.Content
                 ItemAssetEditing.AddRule(member, rule);
         }
 
-        private static void CreateConfigIfMissing(ItemCatalogue catalogue)
+        private static void CreateConfigIfMissing(CatalogueModel catalogue)
         {
-            var upgrades = LoadOrCreate<VanUpgradeTrack>($"{ContentPaths.Settings}/VanUpgradeTrack.asset", out var upgradesAreNew);
+            var upgrades = LoadOrCreate<VanUpgradeModel>($"{ContentPaths.Settings}/VanUpgradeTrack.asset", out var upgradesAreNew);
             if (upgradesAreNew)
                 TuneUpgradePrices(upgrades);
             var payout = LoadOrCreate<PayoutSettings>($"{ContentPaths.Settings}/PayoutSettings.asset", out _);
@@ -246,11 +236,6 @@ namespace AzulonTask.Editor.Content
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        /// <summary>
-        /// Pick weights are per item, and commons outnumber the rest, so they get a lower weight than the code default.
-        /// The cap on items is high enough that the pile holds more than the van at every van level
-        /// (the generator stops at 1.5 vans of cells first, so the starter pile stays about 17 items).
-        /// </summary>
         private static void TunePile(PileSettings pile)
         {
             var so = new SerializedObject(pile);
@@ -263,11 +248,7 @@ namespace AzulonTask.Editor.Content
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        /// <summary>
-        /// A starter van load pays about 300-450 coins, so the first upgrade comes after one or two houses
-        /// and the moving truck after about six.
-        /// </summary>
-        private static void TuneUpgradePrices(VanUpgradeTrack track)
+        private static void TuneUpgradePrices(VanUpgradeModel track)
         {
             var so = new SerializedObject(track);
             var levels = so.FindProperty("_levels");

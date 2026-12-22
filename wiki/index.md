@@ -21,10 +21,10 @@ Game-design rules and cross-cutting ideas: the *what* and *why*.
 
 One page per runtime subsystem: the *how*, with code links.
 
-- [Architecture](systems/architecture.md): How the van packing game is built: the Core assembly (rules, no scene objects), the Presentation assembly (world, packing, UI views), the contracts between them, folders, and how to add items and behaviours.
+- [Architecture](systems/architecture.md): How the van packing game is built: the Models assembly (rules, no scene objects), the Presentation assembly (controllers and views), the contracts between them, folders, and how to add items and behaviours.
 - [Packing view](systems/packing.md): How items move between the physical pile and the van's 3D grid: pile physics, hover, grab and drag, the landing ghost, drop effects, the grid lines, delivery, and the packing sandbox.
 - [UI (HUD, packing panel, result, catalogue)](systems/ui.md): One GameUI prefab: soft-pill HUD with an upgrade button, compact packing panel, a small pointer tooltip that never covers the hovered item or the van, short result card, discovery toasts and the catalogue.
-- [World view (street, van, camera, look)](systems/world.md): The world side of the game: the endless street, the delivery van with its cargo box, the DeliveryDirector that plays each phase, the camera rig and shots, and the sky, light and post-processing.
+- [World view (street, van, camera, look)](systems/world.md): The world side of the game: the endless street, the delivery van with its cargo box, the DeliveryController that plays each phase, the camera rig and shots, and the sky, light and post-processing.
 
 ## Workflows
 
@@ -63,26 +63,28 @@ Which pages document which code (from each page's `sources`). Lookup: `python wi
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Editor/Packing` | [Packing view](systems/packing.md) |
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Editor/UI` | [UI (HUD, packing panel, result, catalogue)](systems/ui.md) |
 | `azulon-task-unity/Assets/AzulonTask/Scripts/Editor/World` | [World view (street, van, camera, look)](systems/world.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core` | [Van packing (core concept)](concepts/van-packing.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/AzulonTask.Core.asmdef` | [Architecture](systems/architecture.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Session/GameSession.cs` | [Architecture](systems/architecture.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/App` | [Architecture](systems/architecture.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/AzulonTask.Presentation.asmdef` | [Architecture](systems/architecture.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/Billboard.cs` | [Packing view](systems/packing.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/CameraNudge.cs` | [Packing view](systems/packing.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/DustPuff.cs` | [Packing view](systems/packing.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/Juice.cs` | [Packing view](systems/packing.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/MeshCopy.cs` | [Packing view](systems/packing.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/Tween.cs` | [Architecture](systems/architecture.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing` | [Packing view](systems/packing.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI` | [UI (HUD, packing panel, result, catalogue)](systems/ui.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Camera` | [World view (street, van, camera, look)](systems/world.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/CargoBay.cs` | [Architecture](systems/architecture.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Director` | [World view (street, van, camera, look)](systems/world.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Look` | [World view (street, van, camera, look)](systems/world.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/PackingStage.cs` | [Architecture](systems/architecture.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Street` | [World view (street, van, camera, look)](systems/world.md) |
-| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Van` | [World view (street, van, camera, look)](systems/world.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/AzulonTask.Presentation.asmdef` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Controllers/App` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Controllers/Packing` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Controllers/UI` | [UI (HUD, packing panel, result, catalogue)](systems/ui.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Controllers/World` | [World view (street, van, camera, look)](systems/world.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models` | [Van packing (core concept)](concepts/van-packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/AzulonTask.Models.asmdef` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Game/GameModel.cs` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Feel/BillboardView.cs` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Feel/CameraNudgeView.cs` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Feel/DustPuffView.cs` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Feel/Juice.cs` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Feel/MeshCopy.cs` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Feel/Tween.cs` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Packing` | [Packing view](systems/packing.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI` | [UI (HUD, packing panel, result, catalogue)](systems/ui.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Camera` | [World view (street, van, camera, look)](systems/world.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/CargoBayView.cs` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Look` | [World view (street, van, camera, look)](systems/world.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/PackingStageView.cs` | [Architecture](systems/architecture.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Street` | [World view (street, van, camera, look)](systems/world.md) |
+| `azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Van` | [World view (street, van, camera, look)](systems/world.md) |
 | `azulon-task-unity/Assets/AzulonTask/Tests/Content` | [Add an item or a behaviour](workflows/add-an-item.md) |
 | `wiki/.obsidian` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |
 | `wiki/_tools/wiki.py` | [Onboarding a machine for agents and the repo](workflows/onboarding.md) |

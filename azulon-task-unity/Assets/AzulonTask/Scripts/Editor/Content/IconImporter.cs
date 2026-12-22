@@ -2,7 +2,6 @@ using UnityEditor;
 
 namespace AzulonTask.Editor.Content
 {
-    /// <summary>Imports every PNG under the item icons folder as a UI sprite, including icons added later.</summary>
     public sealed class IconImporter : AssetPostprocessor
     {
         private void OnPreprocessTexture()

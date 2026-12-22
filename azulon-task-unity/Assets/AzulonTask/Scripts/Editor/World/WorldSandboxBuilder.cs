@@ -1,19 +1,14 @@
 using AzulonTask.App;
 using AzulonTask.Items;
-using AzulonTask.Session;
+using AzulonTask.Game;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace AzulonTask.World.Editor
 {
-    /// <summary>
-    /// Builds Sandbox_World.unity: GameContext with a small temporary config, a PackingStage and the World prefab,
-    /// so the full phase loop runs without the real content or the packing view.
-    /// </summary>
     internal static class WorldSandboxBuilder
     {
-        /// <summary>Temporary items: id, size in cells, value, rarity. The real catalogue comes from the content work.</summary>
         public static readonly (string Id, Vector3Int Size, int Value, Rarity Rarity)[] Items =
         {
             ("Cardboard box", new Vector3Int(1, 1, 1), 8, Rarity.Common),
@@ -32,20 +27,19 @@ namespace AzulonTask.World.Editor
             WorldPrefabBuilder.BuildAll();
             BuildConfig();
 
-            // A new scene unloads unused assets, so load the config after it.
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var config = AssetDatabase.LoadAssetAtPath<GameConfig>(WorldPaths.SandboxConfig);
-            var context = new GameObject("Game Context").AddComponent<GameContext>();
+            var context = new GameObject("Game Context").AddComponent<GameController>();
             var contextObject = new SerializedObject(context);
             contextObject.FindProperty("_config").objectReferenceValue = config;
             contextObject.FindProperty("_saveProgress").boolValue = false;
             contextObject.FindProperty("_seed").intValue = 7;
             contextObject.ApplyModifiedPropertiesWithoutUndo();
 
-            var stage = new GameObject("Packing Stage").AddComponent<PackingStage>();
+            var stage = new GameObject("Packing Stage").AddComponent<PackingStageView>();
 
             var world = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(WorldPaths.WorldPrefab));
-            var director = world.GetComponentInChildren<DeliveryDirector>();
+            var director = world.GetComponentInChildren<DeliveryController>();
             var directorObject = new SerializedObject(director);
             directorObject.FindProperty("_context").objectReferenceValue = context;
             directorObject.FindProperty("_stage").objectReferenceValue = stage;
@@ -55,18 +49,18 @@ namespace AzulonTask.World.Editor
             stageObject.FindProperty("_camera").objectReferenceValue = world.GetComponentInChildren<Camera>();
             stageObject.ApplyModifiedPropertiesWithoutUndo();
 
-            world.GetComponentInChildren<WorldAtmosphere>().Apply();
+            world.GetComponentInChildren<AtmosphereView>().Apply();
             EditorSceneManager.SaveScene(scene, WorldPaths.SandboxScene);
         }
 
         private static void BuildConfig()
         {
             AssetDatabase.DeleteAsset(WorldPaths.SandboxConfig);
-            var definitions = new ItemDefinition[Items.Length];
+            var definitions = new ItemModel[Items.Length];
             for (var i = 0; i < Items.Length; i++)
-                definitions[i] = ItemDefinition.Create(Items[i].Id, Items[i].Size, Items[i].Value, Items[i].Rarity);
+                definitions[i] = ItemModel.Create(Items[i].Id, Items[i].Size, Items[i].Value, Items[i].Rarity);
 
-            var catalogue = ItemCatalogue.Create(definitions);
+            var catalogue = CatalogueModel.Create(definitions);
             catalogue.name = "Sandbox Catalogue";
             var config = GameConfig.Create(catalogue);
             config.name = "SandboxGameConfig";

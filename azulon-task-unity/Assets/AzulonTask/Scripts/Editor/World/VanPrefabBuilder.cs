@@ -4,19 +4,12 @@ using UnityEngine;
 
 namespace AzulonTask.World.Editor
 {
-    /// <summary>
-    /// Builds Van.prefab: the Kenney flatbed with a cargo box on the bed, a body pivot that leans and squashes,
-    /// wheels outside the body, and an exhaust.
-    /// </summary>
     internal static class VanPrefabBuilder
     {
         private const float ModelScale = 1.25f;
-        // Measured on delivery-flat.fbx (unscaled): bed top y = 0.5, cab back at z = 0.44, wheel radius 0.3.
         private const float BedTop = 0.5f;
         private const float CabBack = 0.42f;
         private const float WheelRadius = 0.3f;
-        // The box floor sits above the wheel tops (0.75 m). A thin base sits just above the tyres and a subframe
-        // between the rear wheels (inner faces at x = ±0.47 m) fills the gap down to the bed.
         private const float BedGap = 0.25f;
         private const float FloorThickness = 0.3f;
 
@@ -29,7 +22,7 @@ namespace AzulonTask.World.Editor
             var stripe = WorldLookBuilder.Lit("Van_BoxStripe", new Color(0.95f, 0.62f, 0.2f), 0.3f);
 
             var root = new GameObject("Van");
-            var van = root.AddComponent<DeliveryVan>();
+            var van = root.AddComponent<DeliveryVanView>();
 
             var wheelsRoot = new GameObject("Wheels").transform;
             wheelsRoot.SetParent(root.transform, false);
@@ -53,12 +46,11 @@ namespace AzulonTask.World.Editor
             foreach (var wheel in wheels)
                 wheel.SetParent(wheelsRoot, true);
 
-            // Cargo box on the bed, front wall against the cab.
             var boxRoot = new GameObject("Cargo Box").transform;
             boxRoot.SetParent(body, false);
             boxRoot.localPosition = new Vector3(0f, BedTop * ModelScale + BedGap, CabBack * ModelScale);
-            var box = boxRoot.gameObject.AddComponent<VanCargoBox>();
-            var bay = boxRoot.gameObject.AddComponent<CargoBay>();
+            var box = boxRoot.gameObject.AddComponent<VanCargoBoxView>();
+            var bay = boxRoot.gameObject.AddComponent<CargoBayView>();
             var origin = new GameObject("Origin").transform;
             origin.SetParent(boxRoot, false);
 
@@ -93,14 +85,13 @@ namespace AzulonTask.World.Editor
             SetArray(boxObject.FindProperty("_posts"), posts);
             SetArray(boxObject.FindProperty("_stripes"), stripes);
             boxObject.FindProperty("_floorThickness").floatValue = FloorThickness;
-            // The tailgate folds down flat while packing; shut, it would hide half the floor from the packing camera.
             boxObject.FindProperty("_tailgateOpenAngle").floatValue = 90f;
             boxObject.ApplyModifiedPropertiesWithoutUndo();
 
             var bayObject = new SerializedObject(bay);
             bayObject.FindProperty("_origin").objectReferenceValue = origin;
             bayObject.ApplyModifiedPropertiesWithoutUndo();
-            box.SetCells(new Vector3Int(3, 2, 4), CargoBay.DefaultCellSize);
+            box.SetCells(new Vector3Int(3, 2, 4), CargoBayView.DefaultCellSize);
 
             var exhaust = Exhaust(root.transform, new Vector3(-0.55f, 0.32f, -1.62f * ModelScale));
 

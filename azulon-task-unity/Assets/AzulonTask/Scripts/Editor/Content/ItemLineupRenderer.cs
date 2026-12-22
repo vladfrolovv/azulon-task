@@ -10,10 +10,6 @@ using Object = UnityEngine.Object;
 
 namespace AzulonTask.Editor.Content
 {
-    /// <summary>
-    /// Renders every item prefab side by side on a cell-grid floor next to the delivery van, plus a fully packed starter van,
-    /// and saves PNGs. Used to check scale, pivots and sizes by eye. Opens a new empty scene.
-    /// </summary>
     public static class ItemLineupRenderer
     {
         private const string VanModel = "Assets/AzulonTask/Art/Kenney/Vehicles/delivery-flat.fbx";
@@ -47,7 +43,6 @@ namespace AzulonTask.Editor.Content
             camera.backgroundColor = new Color(0.62f, 0.78f, 0.92f);
             camera.fieldOfView = 45f;
 
-            // The first frame after scene setup comes out flat (lighting not ready yet), so render one throw-away frame.
             var centre = lineupBounds.center + new Vector3(-1.5f, 0f, 0f);
             Shoot(camera, centre + new Vector3(0f, 6f, -7f), centre, null, "warm-up");
             Shoot(camera, centre + new Vector3(0f, 7.5f, -8f), centre + new Vector3(0f, 0f, -0.4f), dir, "lineup-overview");
@@ -65,8 +60,7 @@ namespace AzulonTask.Editor.Content
             Debug.Log($"[Content] Lineup shots saved to {dir}");
         }
 
-        /// <summary>Glass, screens and mixed materials up close, away from the lineup.</summary>
-        private static void ShootCloseUp(Camera camera, List<ItemDefinition> items, string dir)
+        private static void ShootCloseUp(Camera camera, List<ItemModel> items, string dir)
         {
             string[] ids = { "gacha-machine", "claw-machine", "pinball", "arcade-machine", "washer", "side-table", "toilet", "flower-display" };
             const float row = -9f;
@@ -78,7 +72,7 @@ namespace AzulonTask.Editor.Content
                     continue;
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(item.Prefab);
                 instance.transform.position = new Vector3(x, 0f, row);
-                x += item.Size.x * CargoBay.DefaultCellSize + 0.3f;
+                x += item.Size.x * CargoBayView.DefaultCellSize + 0.3f;
             }
 
             var middle = new Vector3(x * 0.5f, 0.45f, row + 0.4f);
@@ -94,13 +88,12 @@ namespace AzulonTask.Editor.Content
                     return args[i + 1];
             }
 
-            // Temp/ is wiped when Unity quits, so keep shots in the git-ignored Logs/ folder.
             return Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs", "Shots"));
         }
 
-        private static Bounds PlaceLineup(List<ItemDefinition> items)
+        private static Bounds PlaceLineup(List<ItemModel> items)
         {
-            var cell = CargoBay.DefaultCellSize;
+            var cell = CargoBayView.DefaultCellSize;
             var x = 0f;
             var z = 0f;
             var rowDepth = 0f;
@@ -128,10 +121,9 @@ namespace AzulonTask.Editor.Content
             return bounds;
         }
 
-        /// <summary>Packs a full starter van (3x2x4 cells) through <see cref="CargoBay.ItemPose(Vector3Int, Vector3Int, bool)"/>, one item turned.</summary>
-        private static void PackVan(GameObject van, List<ItemDefinition> items)
+        private static void PackVan(GameObject van, List<ItemModel> items)
         {
-            var bay = new GameObject("CargoBay").AddComponent<CargoBay>();
+            var bay = new GameObject("CargoBay").AddComponent<CargoBayView>();
             bay.transform.position = van.transform.position + new Vector3(-0.75f, BedHeight(van), -1.65f);
 
             var load = new (string id, int x, int y, int z, bool rotated)[]
@@ -155,7 +147,6 @@ namespace AzulonTask.Editor.Content
             }
         }
 
-        /// <summary>Height of the van's flat bed, found by a ray cast down onto its meshes.</summary>
         private static float BedHeight(GameObject van)
         {
             var colliders = new List<MeshCollider>();
@@ -195,7 +186,7 @@ namespace AzulonTask.Editor.Content
             var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             var texture = GridTexture();
             material.SetTexture("_BaseMap", texture);
-            material.SetTextureScale("_BaseMap", Vector2.one * (30f / CargoBay.DefaultCellSize));
+            material.SetTextureScale("_BaseMap", Vector2.one * (30f / CargoBayView.DefaultCellSize));
             material.SetTextureOffset("_BaseMap", Vector2.zero);
             material.SetFloat("_Smoothness", 0.1f);
             floor.GetComponent<Renderer>().sharedMaterial = material;
@@ -217,7 +208,6 @@ namespace AzulonTask.Editor.Content
             return texture;
         }
 
-        /// <summary>A thin tinted slab on the floor showing the item's footprint.</summary>
         private static void AddFootprintMarker(Transform parent, Vector3 size)
         {
             var marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -231,7 +221,7 @@ namespace AzulonTask.Editor.Content
             marker.GetComponent<Renderer>().sharedMaterial = material;
         }
 
-        private static void AddLabel(Transform parent, ItemDefinition item, Vector3 size)
+        private static void AddLabel(Transform parent, ItemModel item, Vector3 size)
         {
             var label = new GameObject("Label").AddComponent<TextMesh>();
             label.transform.SetParent(parent, false);

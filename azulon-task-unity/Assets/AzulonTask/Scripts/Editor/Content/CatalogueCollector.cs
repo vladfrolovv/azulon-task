@@ -5,10 +5,6 @@ using UnityEngine;
 
 namespace AzulonTask.Editor.Content
 {
-    /// <summary>
-    /// Fills the <see cref="ItemCatalogue"/> with every <see cref="ItemDefinition"/> in the project,
-    /// so a new item asset needs no wiring. Runs by menu and on its own when item assets are added or removed.
-    /// </summary>
     public sealed class CatalogueCollector : AssetPostprocessor
     {
         public const string CataloguePath = ContentPaths.Settings + "/ItemCatalogue.asset";
@@ -16,13 +12,13 @@ namespace AzulonTask.Editor.Content
         private static bool _queued;
 
         [MenuItem("Azulon Task/Content/Collect Items Into Catalogue")]
-        public static ItemCatalogue Collect()
+        public static CatalogueModel Collect()
         {
-            var catalogue = AssetDatabase.LoadAssetAtPath<ItemCatalogue>(CataloguePath);
+            var catalogue = AssetDatabase.LoadAssetAtPath<CatalogueModel>(CataloguePath);
             if (catalogue == null)
             {
                 ContentPaths.EnsureFolder(ContentPaths.Settings);
-                catalogue = ScriptableObject.CreateInstance<ItemCatalogue>();
+                catalogue = ScriptableObject.CreateInstance<CatalogueModel>();
                 AssetDatabase.CreateAsset(catalogue, CataloguePath);
             }
 
@@ -37,13 +33,12 @@ namespace AzulonTask.Editor.Content
             return catalogue;
         }
 
-        /// <summary>Every item asset in the content folder, ordered by rarity, then by name. Sandbox stand-ins elsewhere are left out.</summary>
-        public static List<ItemDefinition> FindAllItems()
+        public static List<ItemModel> FindAllItems()
         {
-            var items = new List<ItemDefinition>();
-            foreach (var guid in AssetDatabase.FindAssets("t:" + nameof(ItemDefinition), new[] { ContentPaths.Content }))
+            var items = new List<ItemModel>();
+            foreach (var guid in AssetDatabase.FindAssets("t:" + nameof(ItemModel), new[] { ContentPaths.Content }))
             {
-                var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                var item = AssetDatabase.LoadAssetAtPath<ItemModel>(AssetDatabase.GUIDToAssetPath(guid));
                 if (item != null)
                     items.Add(item);
             }
@@ -59,12 +54,11 @@ namespace AzulonTask.Editor.Content
             if (_queued || !(TouchesItems(imported) || TouchesItems(deleted) || TouchesItems(moved)))
                 return;
 
-            // Collect after the import finishes; loading assets inside the callback is not safe.
             _queued = true;
             EditorApplication.delayCall += () =>
             {
                 _queued = false;
-                if (AssetDatabase.LoadAssetAtPath<ItemCatalogue>(CataloguePath) != null)
+                if (AssetDatabase.LoadAssetAtPath<CatalogueModel>(CataloguePath) != null)
                     Collect();
             };
         }
@@ -80,7 +74,7 @@ namespace AzulonTask.Editor.Content
             return false;
         }
 
-        private static bool SameList(IReadOnlyList<ItemDefinition> a, List<ItemDefinition> b)
+        private static bool SameList(IReadOnlyList<ItemModel> a, List<ItemModel> b)
         {
             if (a.Count != b.Count)
                 return false;

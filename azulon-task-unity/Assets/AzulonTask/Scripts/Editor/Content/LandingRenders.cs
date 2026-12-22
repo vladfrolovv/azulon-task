@@ -16,12 +16,6 @@ using Object = UnityEngine.Object;
 
 namespace AzulonTask.Editor.Content
 {
-    /// <summary>
-    /// Renders the transparent pictures of the landing page: every item, the van at each level, a packed van and the
-    /// "how an item is made" steps. Uses the game's own sun, ambient light and grading (World.prefab).
-    /// Batch: -executeMethod AzulonTask.Editor.Content.LandingRenders.Render -landingOut folder [-landingOnly items,van,packed,schema].
-    /// Each picture is drawn on black and on white at 4x size; the difference is an exact alpha, glass included, so edges have no halo.
-    /// </summary>
     public static class LandingRenders
     {
         private const string WorldPrefab = "Assets/AzulonTask/Prefabs/World/World.prefab";
@@ -32,14 +26,12 @@ namespace AzulonTask.Editor.Content
         private const int ItemPixels = 512;
         private const int PackedLevel = 2;
 
-        /// <summary>Lifts the picture so sunlit white comes out near white; the tone mapping stops well short of it.</summary>
         private static readonly Vector3 Lift = new(1.06f, 1.075f, 1.24f);
 
         private static readonly Quaternion ItemView = Quaternion.Euler(24f, 32f, 0f);
         private static readonly Quaternion VanView = Quaternion.Euler(16f, 232f, 0f);
         private static readonly Quaternion PackedView = Quaternion.Euler(30f, 52f, 0f);
 
-        /// <summary>A high roof van loaded in this order: item, column x, column z, turned. Turned items face the camera side; the load steps down towards it.</summary>
         private static readonly (string id, int x, int z, bool rotated)[] PackedLoad =
         {
             ("washer", 2, 4, true), ("bookcase", 2, 2, true), ("arcade-machine", 1, 1, true), ("fridge-large", 2, 0, true),
@@ -90,7 +82,6 @@ namespace AzulonTask.Editor.Content
             }
         }
 
-        /// <summary>The game's light, sky and grading with nothing in front of the camera. Screen effects that would leak into the alpha are off.</summary>
         private static void SetUpStage(Object[] screenEffects)
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -104,7 +95,6 @@ namespace AzulonTask.Editor.Content
                     Object.DestroyImmediate(part.gameObject);
             }
 
-            // On the street everything is tinted by one another; items shown alone need slightly cleaner whites to read the same.
             RenderSettings.fog = false;
             RenderSettings.ambientSkyColor = new Color(0.54f, 0.56f, 0.64f);
             RenderSettings.ambientEquatorColor = new Color(0.55f, 0.51f, 0.48f);
@@ -121,12 +111,10 @@ namespace AzulonTask.Editor.Content
             cameraData.FindProperty("m_Dithering").boolValue = true;
             cameraData.ApplyModifiedPropertiesWithoutUndo();
 
-            // A copy of the pipeline asset with one sharp shadow map that hugs the subject.
             var pipeline = Object.Instantiate(QualitySettings.renderPipeline ? QualitySettings.renderPipeline : GraphicsSettings.defaultRenderPipeline);
             _pipeline = new SerializedObject(pipeline);
             _pipeline.FindProperty("m_MainLightShadowmapResolution").intValue = 4096;
             _pipeline.FindProperty("m_ShadowCascadeCount").intValue = 1;
-            // Full colour precision: the game's cheaper settings show pink and green bands on big flat faces.
             _pipeline.FindProperty("m_ColorGradingMode").intValue = 1;
             _pipeline.FindProperty("m_HDRColorBufferPrecision").intValue = 1;
             _pipeline.FindProperty("m_ColorGradingLutSize").intValue = 65;
@@ -135,7 +123,6 @@ namespace AzulonTask.Editor.Content
             QualitySettings.renderPipeline = pipeline;
         }
 
-        /// <summary>A copy of the renderer whose ambient occlusion takes more samples: flat faces show rings without them.</summary>
         private static Object RendererWithFineOcclusion()
         {
             var renderer = Object.Instantiate(_pipeline.FindProperty("m_RendererDataList").GetArrayElementAtIndex(0).objectReferenceValue);
@@ -150,8 +137,6 @@ namespace AzulonTask.Editor.Content
             occlusion.ApplyModifiedPropertiesWithoutUndo();
             return renderer;
         }
-
-        // ---------------------------------------------------------------- pictures
 
         [Serializable]
         private sealed class ItemSheet
@@ -175,7 +160,7 @@ namespace AzulonTask.Editor.Content
             public double[] box;
         }
 
-        private static void RenderItems(List<ItemDefinition> items, string folder)
+        private static void RenderItems(List<ItemModel> items, string folder)
         {
             var sheet = new ItemSheet();
             AimSun(ItemView, -12f);
@@ -198,8 +183,7 @@ namespace AzulonTask.Editor.Content
             File.WriteAllText(Path.Combine(folder, "items.json"), JsonUtility.ToJson(sheet, true));
         }
 
-        /// <summary>Three steps with one camera: the bare model, the model in its cells, the finished item.</summary>
-        private static void RenderSchema(ItemDefinition item, string folder)
+        private static void RenderSchema(ItemModel item, string folder)
         {
             const int pixels = 768;
             AimSun(ItemView, -12f);
@@ -237,18 +221,17 @@ namespace AzulonTask.Editor.Content
             Object.DestroyImmediate(van.gameObject);
         }
 
-        private static void RenderPackedVan(List<ItemDefinition> items, string folder)
+        private static void RenderPackedVan(List<ItemModel> items, string folder)
         {
             const int width = 1800;
             const int height = 1150;
             var van = CreateVan();
             var size = FindTrack().Levels[PackedLevel].Size;
             SetLevel(van, size, 0f);
-            // A cutaway: without the roof, the tailgate, the near wall and its rear post all tiers of the load show.
             foreach (var part in van.CargoBox.GetComponentsInChildren<Renderer>())
                 part.gameObject.SetActive(part.name is not ("Lid" or "Lid Lining" or "Tailgate" or "Wall Left" or "Stripe Left" or "Post 2"));
 
-            var cargo = new CargoGrid(size);
+            var cargo = new CargoModel(size);
             foreach (var (id, x, z, rotated) in PackedLoad)
             {
                 var placement = cargo.Evaluate(items.Find(item => item.Id == id), new Vector2Int(x, z), rotated);
@@ -274,10 +257,6 @@ namespace AzulonTask.Editor.Content
             Object.DestroyImmediate(van.gameObject);
         }
 
-        /// <summary>
-        /// Models are a little smaller than their cells, so in a still picture a stacked item seems to float.
-        /// Lowers it straight down until its mesh touches the meshes below. The load itself stays as the grid placed it.
-        /// </summary>
         private static void Settle(GameObject item, PlacementResult placement)
         {
             const int steps = 40;
@@ -320,21 +299,18 @@ namespace AzulonTask.Editor.Content
             Debug.Log($"[Content] {placement.Item.Id} settled by {drop:0.000}");
         }
 
-        // ---------------------------------------------------------------- subjects
-
-        private static DeliveryVan CreateVan()
+        private static DeliveryVanView CreateVan()
         {
-            var van = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(VanPrefab)).GetComponent<DeliveryVan>();
+            var van = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(VanPrefab)).GetComponent<DeliveryVanView>();
             foreach (var particles in van.GetComponentsInChildren<ParticleSystem>())
                 particles.gameObject.SetActive(false);
             return van;
         }
 
-        private static void SetLevel(DeliveryVan van, Vector3Int cells, float openness)
+        private static void SetLevel(DeliveryVanView van, Vector3Int cells, float openness)
         {
-            van.CargoBox.SetCells(cells, CargoBay.DefaultCellSize);
+            van.CargoBox.SetCells(cells, CargoBayView.DefaultCellSize);
             van.CargoBox.SetOpenness(openness);
-            // Rear posts reach down to the flatbed; on longer boxes there is no bed below, so they end with the box.
             foreach (var post in van.CargoBox.GetComponentsInChildren<Transform>().Where(part => part.name is "Post 2" or "Post 3"))
             {
                 const float underside = -0.11f;
@@ -344,13 +320,12 @@ namespace AzulonTask.Editor.Content
             }
         }
 
-        private static VanUpgradeTrack FindTrack() =>
-            AssetDatabase.LoadAssetAtPath<VanUpgradeTrack>(ContentPaths.Settings + "/VanUpgradeTrack.asset");
+        private static VanUpgradeModel FindTrack() =>
+            AssetDatabase.LoadAssetAtPath<VanUpgradeModel>(ContentPaths.Settings + "/VanUpgradeTrack.asset");
 
-        /// <summary>See-through cells with solid edges around an item of the given size.</summary>
         private static GameObject CreateCellBox(Vector3Int size)
         {
-            const float cell = CargoBay.DefaultCellSize;
+            const float cell = CargoBayView.DefaultCellSize;
             const float bar = 0.008f;
             var root = new GameObject("Cells");
             var glass = Transparent(new Color(0.35f, 0.72f, 0.95f, 0.1f));
@@ -363,7 +338,6 @@ namespace AzulonTask.Editor.Content
                 for (var i = 0; i <= size[u]; i++)
                 for (var j = 0; j <= size[v]; j++)
                 {
-                    // Only lines on the outside of the box; lines inside would cut through the item.
                     if (i > 0 && i < size[u] && j > 0 && j < size[v])
                         continue;
                     var centre = extent * 0.5f;
@@ -379,7 +353,6 @@ namespace AzulonTask.Editor.Content
             return root;
         }
 
-        /// <summary>Draws thin dark lines along the folds of every mesh, so the clay model reads as geometry.</summary>
         private static void AddFoldLines(GameObject model)
         {
             var ink = Transparent(new Color(0.24f, 0.27f, 0.36f, 0.9f));
@@ -395,7 +368,6 @@ namespace AzulonTask.Editor.Content
                     var normal = Vector3.Cross(Corner(1) - Corner(0), Corner(2) - Corner(0)).normalized;
                     var (a, b) = (Corner(i % 3), Corner(i % 3 + 1));
                     var (keyA, keyB) = (Vector3Int.RoundToInt(a * 5000f), Vector3Int.RoundToInt(b * 5000f));
-                    // The neighbour triangle walks the shared edge the other way.
                     if (edges.TryGetValue((keyB, keyA), out var other))
                         edges[(keyB, keyA)] = (a, b, normal, Vector3.Angle(other.normal, normal) > 25f);
                     else
@@ -445,13 +417,9 @@ namespace AzulonTask.Editor.Content
             return material;
         }
 
-        // ---------------------------------------------------------------- camera
-
-        /// <summary>Turns the sun relative to the camera, so three visible sides get three different tones.</summary>
         private static void AimSun(Quaternion view, float turn, float elevation = 55f) =>
             _sun.transform.rotation = Quaternion.Euler(elevation, view.eulerAngles.y + turn, 0f);
 
-        /// <summary>Moves the camera along the view until the subject is centred and fills the frame.</summary>
         private static Bounds Fit(GameObject subject, Quaternion view, int width, int height, float fill)
         {
             var points = new List<Vector3>();
@@ -496,20 +464,17 @@ namespace AzulonTask.Editor.Content
             return bounds;
         }
 
-        /// <summary>How many world units the picture's height covers at a point.</summary>
         private static float FrameHeightAt(Vector3 point)
         {
             var depth = Vector3.Dot(point - _camera.transform.position, _camera.transform.forward);
             return 2f * depth * Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
         }
 
-        /// <summary>Renders the frame with an exact alpha and saves it. Returns the visible box as fractions: left, top, width, height.</summary>
         private static double[] Shoot(int width, int height, string path)
         {
             var black = Capture(Color.black, width, height);
             var white = Capture(Color.white, width, height);
 
-            // Both backgrounds went through the grading, so read them from the empty corner.
             var dark = ToVector(black[0]);
             var range = ToVector(white[0]) - dark;
             var pixels = new Color[width * height];
@@ -527,7 +492,7 @@ namespace AzulonTask.Editor.Content
                     var lost = white[i].g - onBlack.g;
                     if (lost >= range.y - 2f)
                         continue;
-                    var a = lost <= 2 ? 1f : 1f - lost / range.y; // Dithering moves a colour by a step or two.
+                    var a = lost <= 2 ? 1f : 1f - lost / range.y;
                     alpha += a;
                     sum.x += onBlack.r - dark.x * (1f - a);
                     sum.y += onBlack.g - dark.y * (1f - a);
@@ -553,7 +518,7 @@ namespace AzulonTask.Editor.Content
             _camera.backgroundColor = background;
             var target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             _camera.targetTexture = target;
-            _camera.Render(); // The first frame after a change can come out with old lighting.
+            _camera.Render();
             _camera.Render();
             RenderTexture.active = target;
             var image = new Texture2D(width, height, TextureFormat.RGBA32, false);
@@ -584,7 +549,6 @@ namespace AzulonTask.Editor.Content
             return new[] { Round((float)left / width), Round(1f - (float)top / height), Round((float)(right - left) / width), Round((float)(top - bottom) / height) };
         }
 
-        /// <summary>Gives the clear pixels around the subject its edge colour, so lossy compression has no dark rim to smear inwards.</summary>
         private static void SpreadEdgeColour(Color[] pixels, int width, int height)
         {
             var known = pixels.Select(pixel => pixel.a > 0f).ToArray();
@@ -633,8 +597,6 @@ namespace AzulonTask.Editor.Content
             if (process.ExitCode == 0)
                 File.Delete(path + ".png");
         }
-
-        // ---------------------------------------------------------------- helpers
 
         private static double Round(double value) => Math.Round(value, 3);
 

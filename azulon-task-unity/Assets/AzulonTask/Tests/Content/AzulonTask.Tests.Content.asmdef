@@ -2,7 +2,7 @@
     "name": "AzulonTask.Tests.Content",
     "rootNamespace": "AzulonTask.Tests.Content",
     "references": [
-        "AzulonTask.Core",
+        "AzulonTask.Models",
         "AzulonTask.Presentation",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

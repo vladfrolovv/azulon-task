@@ -25,7 +25,7 @@ Items and behaviours are data. Adding one needs no change to the game code. This
    - measures the model and works out its size in cells,
    - creates `Content/Items/<model name>.asset` with that size and the matching icon,
    - bakes `Prefabs/Items/<id>.prefab` and links it,
-   - adds the item to the `ItemCatalogue`.
+   - adds the item to the `CatalogueModel`.
 3. **Fill in the asset** in the Inspector: display name, description, rarity, value, rules (drag `Content/Rules/Heavy` or `Fragile` into the list).
 4. **Press Play.** The item can now show up in piles. It appears in the catalogue screen too.
 
@@ -35,7 +35,7 @@ Delete an item? Delete its asset. The catalogue updates itself.
 
 ## Add a new behaviour
 
-1. Write one class in `Scripts/Runtime/Core/Items/Rules/`:
+1. Write one class in `Scripts/Runtime/Models/Items/Rules/`:
 
    ```csharp
    [CreateAssetMenu(menuName = "Azulon Task/Rules/Back Wall", fileName = "BackWallRule")]
@@ -60,7 +60,7 @@ All tools are in `Scripts/Editor/Content/` and under the menu **Azulon Task > Co
 | --- | --- |
 | Create Item From Selected Model | New item asset, prefab and icon from a model (see above). |
 | Rebake All Item Prefabs | Rebuilds every item prefab from `ItemBakeSettings`. Prefab GUIDs stay the same. |
-| Collect Items Into Catalogue | Puts every `ItemDefinition` under `Assets/AzulonTask/Content` into `Content/Settings/ItemCatalogue`. Sandbox stand-in items in other folders stay out. Also runs on its own when item assets change. |
+| Collect Items Into Catalogue | Puts every `ItemModel` under `Assets/AzulonTask/Content` into `Content/Settings/ItemCatalogue`. Sandbox stand-in items in other folders stay out. Also runs on its own when item assets change. |
 | Reimport Item Icons As Sprites | Makes every PNG under `Art/Kenney/Icons` a sprite. |
 | Create Missing Starter Content | Creates the starter items, rules, sets and config assets. Skips any that exist, so it never overwrites your edits. |
 | Log Balance Report | Logs every item's cells and value per cell, and what the pile generator makes for each van level. |

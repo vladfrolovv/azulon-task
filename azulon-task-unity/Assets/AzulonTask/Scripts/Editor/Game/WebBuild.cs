@@ -10,12 +10,6 @@ using Object = UnityEngine.Object;
 
 namespace AzulonTask.Editor.Game
 {
-    /// <summary>
-    /// Builds the game for the web (WebGL), ready for a static host such as GitHub Pages.
-    /// The web player gets the PC look (soft shadows, SSAO, full resolution) plus 4x MSAA, and a small download.
-    /// Every project setting it needs is changed for the build only and put back afterwards.
-    /// Batch: Unity -batchmode -buildTarget WebGL -executeMethod AzulonTask.Editor.Game.WebBuild.Run -webOut &lt;folder&gt;
-    /// </summary>
     public static class WebBuild
     {
         private const string DefaultOut = "Builds/Web";
@@ -27,7 +21,6 @@ namespace AzulonTask.Editor.Game
         [MenuItem("Azulon Task/Build Web (WebGL)")]
         public static void BuildFromMenu() => Build(DefaultOut);
 
-        /// <summary>Batch entry point; reads the output folder from -webOut and exits with 0 or 1.</summary>
         public static void Run()
         {
             var output = DefaultOut;
@@ -101,14 +94,12 @@ namespace AzulonTask.Editor.Game
             PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SplashScreen.showUnityLogo = false;
 
-            // GitHub Pages sends no Content-Encoding header, so compressed files must unpack in the page.
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.template = "APPLICATION:Minimal";
             PlayerSettings.WebGL.nameFilesAsHashes = false;
             PlayerSettings.WebGL.dataCaching = true;
 
-            // Small download: strip what the game never calls and compile for size.
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.None;
             PlayerSettings.WebGL.wasm2023 = true;
             PlayerSettings.stripEngineCode = true;
@@ -117,7 +108,6 @@ namespace AzulonTask.Editor.Game
             CodeOptimization = "DiskSizeLTO";
         }
 
-        /// <summary>Makes one quality level the web default and leaves the others, with their shader variants, out.</summary>
         private static void UseOnlyQualityLevel(int level)
         {
             for (var i = 0; i < QualitySettings.names.Length; i++)
@@ -144,11 +134,8 @@ namespace AzulonTask.Editor.Game
         {
             var asset = new SerializedObject(pipeline);
             asset.FindProperty("m_MSAA").intValue = MsaaSamples;
-            // No material reads these copies; skipping them saves full-screen passes.
             asset.FindProperty("m_RequireOpaqueTexture").boolValue = false;
             asset.FindProperty("m_RequireDepthTexture").boolValue = false;
-            // One sun and no lamps. The unused lamp-shadow code made the lit shader so big that a frame on a
-            // high-density screen took 43 ms instead of 9 ms. For the same reason: plain Forward, not Forward+.
             asset.FindProperty("m_AdditionalLightsRenderingMode").intValue = 0;
             asset.FindProperty("m_AdditionalLightShadowsSupported").boolValue = false;
             asset.ApplyModifiedPropertiesWithoutUndo();
@@ -160,7 +147,6 @@ namespace AzulonTask.Editor.Game
             data.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        /// <summary>The game uses no film grain, but the ten noise textures would add over 2 MB that cannot be compressed.</summary>
         private static Object CopyWithoutFilmGrain(Object postProcessData)
         {
             AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(postProcessData), TempPostProcessPath);
@@ -175,7 +161,6 @@ namespace AzulonTask.Editor.Game
 
         private static Object LoadProjectSettings(string path) => AssetDatabase.LoadAllAssetsAtPath(path)[0];
 
-        /// <summary>Emscripten optimisation mode. Its API lives in the web module, which may not be installed, so no direct reference.</summary>
         private static string CodeOptimization
         {
             get => CodeOptimizationProperty?.GetValue(null).ToString();
@@ -190,7 +175,6 @@ namespace AzulonTask.Editor.Game
         private static System.Reflection.PropertyInfo CodeOptimizationProperty =>
             Type.GetType("UnityEditor.WebGL.UserBuildSettings, UnityEditor.WebGL.Extensions")?.GetProperty("codeOptimization");
 
-        /// <summary>Remembers serialized objects and writes the remembered state back on request.</summary>
         private sealed class SettingsBackup
         {
             private readonly List<(Object target, string json)> _states = new();

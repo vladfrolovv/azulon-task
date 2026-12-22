@@ -3,13 +3,12 @@ using System.Linq;
 using System.Text;
 using AzulonTask.Items;
 using AzulonTask.Items.Rules;
-using AzulonTask.Session;
+using AzulonTask.Game;
 using UnityEditor;
 using UnityEngine;
 
 namespace AzulonTask.Editor.Content
 {
-    /// <summary>Logs a table of every item (cells, value per cell) and what the pile generator makes from them over many houses.</summary>
     public static class ContentBalanceReport
     {
         private const int Runs = 300;

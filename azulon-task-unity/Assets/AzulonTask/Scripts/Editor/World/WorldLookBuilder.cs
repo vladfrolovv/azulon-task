@@ -6,7 +6,6 @@ using UnityEngine.Rendering.Universal;
 
 namespace AzulonTask.World.Editor
 {
-    /// <summary>Creates the world's materials, sky, exhaust puff texture and post-processing profile.</summary>
     internal static class WorldLookBuilder
     {
         private const string LitShader = "Universal Render Pipeline/Lit";
@@ -67,7 +66,6 @@ namespace AzulonTask.World.Editor
             return material;
         }
 
-        /// <summary>A soft round puff with transparent edges, for the exhaust.</summary>
         public static Material Puff()
         {
             var texturePath = $"{WorldPaths.Materials}/ExhaustPuff.png";
@@ -114,7 +112,6 @@ namespace AzulonTask.World.Editor
             return material;
         }
 
-        /// <summary>Warm, soft grading: gentle bloom, a touch of contrast and saturation, a light vignette.</summary>
         public static VolumeProfile VolumeProfile()
         {
             var path = $"{WorldPaths.Rendering}/WorldVolumeProfile.asset";

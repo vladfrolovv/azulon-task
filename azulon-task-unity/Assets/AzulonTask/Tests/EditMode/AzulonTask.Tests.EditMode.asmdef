@@ -2,7 +2,7 @@
     "name": "AzulonTask.Tests.EditMode",
     "rootNamespace": "AzulonTask.Tests",
     "references": [
-        "AzulonTask.Core",
+        "AzulonTask.Models",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

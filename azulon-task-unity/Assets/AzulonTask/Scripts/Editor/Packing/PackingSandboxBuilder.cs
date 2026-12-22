@@ -7,7 +7,7 @@ using AzulonTask.Items;
 using AzulonTask.Items.Rules;
 using AzulonTask.Packing;
 using AzulonTask.Progress;
-using AzulonTask.Session;
+using AzulonTask.Game;
 using AzulonTask.UI;
 using AzulonTask.World;
 using UnityEditor;
@@ -18,10 +18,6 @@ using UnityEngine.SceneManagement;
 
 namespace AzulonTask.Editor.Packing
 {
-    /// <summary>
-    /// Builds the packing look (materials) and the packing sandbox: a placeholder van, a pile spot, sandbox items made
-    /// from Kenney furniture, and the scene. Run from the menu or with -executeMethod. Safe to run again.
-    /// </summary>
     public static class PackingSandboxBuilder
     {
         public const string ScenePath = "Assets/AzulonTask/Scenes/Sandbox_Packing.unity";
@@ -30,7 +26,6 @@ namespace AzulonTask.Editor.Packing
         private const string SandboxFolder = "Assets/AzulonTask/Prefabs/Packing/Sandbox";
         private const string FurnitureFolder = "Assets/AzulonTask/Art/Kenney/Furniture";
 
-        /// <summary>Cargo size of the placeholder van (the starter van).</summary>
         public static readonly Vector3Int VanCells = new(3, 2, 4);
 
         private enum Rule { None, Heavy, Fragile }
@@ -84,19 +79,12 @@ namespace AzulonTask.Editor.Packing
 
             BuildLook();
             var configPath = AssetDatabase.GetAssetPath(BuildSandboxData());
-            // Opening a new scene unloads unused assets, so save first and load the references again afterwards.
             AssetDatabase.SaveAssets();
             BuildScene(LookPath, configPath);
             AssetDatabase.SaveAssets();
             Debug.Log("Packing sandbox built: " + ScenePath);
         }
 
-        /// <summary>
-        /// Unpacks TextMesh Pro's essential resources into Assets when they are missing (the world-space labels need them).
-        /// The game branch gets them from the UI work; this is for a fresh checkout of this branch.
-        /// <c>AssetDatabase.ImportPackage</c> runs late in batch mode, so the package is read directly: a .unitypackage
-        /// is a gzipped tar with one folder per asset holding "pathname", "asset" and "asset.meta".
-        /// </summary>
         [MenuItem("Azulon Task/Packing/Import TMP Essentials If Missing")]
         public static void EnsureTmpEssentials()
         {
@@ -168,8 +156,6 @@ namespace AzulonTask.Editor.Packing
 
             return true;
         }
-
-        // ---------- Look ----------
 
         private static PackingLook BuildLook()
         {
@@ -247,15 +233,13 @@ namespace AzulonTask.Editor.Packing
             return material;
         }
 
-        // ---------- Sandbox data ----------
-
         private static GameConfig BuildSandboxData()
         {
             var data = SandboxFolder + "/Data";
             var heavy = LoadOrCreate<HeavyRule>($"{data}/Sandbox_HeavyRule.asset");
             var fragile = LoadOrCreate<FragileRule>($"{data}/Sandbox_FragileRule.asset");
 
-            var definitions = new List<ItemDefinition>();
+            var definitions = new List<ItemModel>();
             foreach (var spec in Items)
             {
                 var prefab = BuildItemPrefab(spec);
@@ -266,8 +250,8 @@ namespace AzulonTask.Editor.Packing
                     _ => new ItemRule[0],
                 };
                 var path = $"{data}/Sandbox_{spec.Model}.asset";
-                var definition = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
-                var fresh = ItemDefinition.Create(spec.Model, spec.Size, spec.Value, spec.Rarity, rules);
+                var definition = AssetDatabase.LoadAssetAtPath<ItemModel>(path);
+                var fresh = ItemModel.Create(spec.Model, spec.Size, spec.Value, spec.Rarity, rules);
                 if (definition == null)
                 {
                     definition = fresh;
@@ -286,11 +270,11 @@ namespace AzulonTask.Editor.Packing
                 definitions.Add(definition);
             }
 
-            var catalogue = LoadOrCreate<ItemCatalogue>($"{data}/Sandbox_Catalogue.asset");
+            var catalogue = LoadOrCreate<CatalogueModel>($"{data}/Sandbox_Catalogue.asset");
             catalogue.SetItems(definitions);
             EditorUtility.SetDirty(catalogue);
 
-            var upgrades = LoadOrCreate<VanUpgradeTrack>($"{data}/Sandbox_VanUpgrades.asset");
+            var upgrades = LoadOrCreate<VanUpgradeModel>($"{data}/Sandbox_VanUpgrades.asset");
             var payout = LoadOrCreate<PayoutSettings>($"{data}/Sandbox_Payout.asset");
             var pile = LoadOrCreate<PileSettings>($"{data}/Sandbox_Pile.asset");
             var config = LoadOrCreate<GameConfig>($"{data}/Sandbox_GameConfig.asset");
@@ -303,7 +287,6 @@ namespace AzulonTask.Editor.Packing
             return config;
         }
 
-        /// <summary>Wraps a Kenney model to the item prefab contract: pivot at the bottom-left-back corner, fits its cells, has a collider.</summary>
         private static GameObject BuildItemPrefab(SandboxItem spec)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{FurnitureFolder}/{spec.Model}.fbx");
@@ -312,7 +295,7 @@ namespace AzulonTask.Editor.Packing
             instance.name = "Mesh";
 
             var bounds = RendererBounds(instance);
-            var room = (Vector3)spec.Size * CargoBay.DefaultCellSize;
+            var room = (Vector3)spec.Size * CargoBayView.DefaultCellSize;
             var margin = new Vector3(0.92f, 0.95f, 0.92f);
             var scale = Mathf.Min(room.x * margin.x / bounds.size.x, room.y * margin.y / bounds.size.y, room.z * margin.z / bounds.size.z);
             instance.transform.localScale = Vector3.one * scale;
@@ -338,8 +321,6 @@ namespace AzulonTask.Editor.Packing
                 bounds.Encapsulate(renderer.bounds);
             return bounds;
         }
-
-        // ---------- Scene ----------
 
         private static void BuildScene(string lookPath, string configPath)
         {
@@ -385,20 +366,20 @@ namespace AzulonTask.Editor.Packing
             cameraObject.AddComponent<AudioListener>();
             PlaceCamera(camera, OverviewCamera);
 
-            var stage = new GameObject("Packing Stage").AddComponent<PackingStage>();
+            var stage = new GameObject("Packing Stage").AddComponent<PackingStageView>();
             stage.SetCargoBay(bay);
             stage.SetPileArea(pileCenter, 1.3f);
             var stageData = new SerializedObject(stage);
             stageData.FindProperty("_camera").objectReferenceValue = camera;
             stageData.ApplyModifiedPropertiesWithoutUndo();
 
-            var context = new GameObject("Game Context").AddComponent<GameContext>();
+            var context = new GameObject("Game Context").AddComponent<GameController>();
             var contextData = new SerializedObject(context);
             contextData.FindProperty("_config").objectReferenceValue = config;
             contextData.FindProperty("_saveProgress").boolValue = false;
             contextData.ApplyModifiedPropertiesWithoutUndo();
-            context.gameObject.AddComponent<PackingSandboxStarter>();
-            var starterData = new SerializedObject(context.GetComponent<PackingSandboxStarter>());
+            context.gameObject.AddComponent<PackingSandboxController>();
+            var starterData = new SerializedObject(context.GetComponent<PackingSandboxController>());
             starterData.FindProperty("_context").objectReferenceValue = context;
             starterData.ApplyModifiedPropertiesWithoutUndo();
 
@@ -412,10 +393,8 @@ namespace AzulonTask.Editor.Packing
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 
-        /// <summary>Camera pose that shows the van and the pile together.</summary>
         public static readonly (Vector3 position, Vector3 target) OverviewCamera = (new Vector3(2.3f, 6.4f, -4.4f), new Vector3(2.6f, 0.4f, 1.1f));
 
-        /// <summary>Camera pose above the open van, like the game's packing view.</summary>
         public static readonly (Vector3 position, Vector3 target) PackingCamera = (new Vector3(1.2f, 5.4f, -1.3f), new Vector3(0.8f, 0.55f, 1.05f));
 
         public static void PlaceCamera(Camera camera, (Vector3 position, Vector3 target) pose)
@@ -424,11 +403,10 @@ namespace AzulonTask.Editor.Packing
             camera.transform.LookAt(pose.target);
         }
 
-        /// <summary>A placeholder van: open-top cargo box on a chassis with a cab. The world session builds the real van.</summary>
-        private static CargoBay BuildVan(out GameObject van)
+        private static CargoBayView BuildVan(out GameObject van)
         {
             van = new GameObject("Placeholder Van");
-            var cell = CargoBay.DefaultCellSize;
+            var cell = CargoBayView.DefaultCellSize;
             var inner = (Vector3)VanCells * cell;
             const float wall = 0.06f;
             const float floorTop = 0.55f;
@@ -466,7 +444,7 @@ namespace AzulonTask.Editor.Packing
             origin.SetParent(van.transform, false);
             origin.localPosition = new Vector3(0f, floorTop, 0f);
 
-            var bay = van.AddComponent<CargoBay>();
+            var bay = van.AddComponent<CargoBayView>();
             var bayData = new SerializedObject(bay);
             bayData.FindProperty("_origin").objectReferenceValue = origin;
             bayData.ApplyModifiedPropertiesWithoutUndo();
@@ -498,8 +476,6 @@ namespace AzulonTask.Editor.Packing
             EditorUtility.SetDirty(material);
             return material;
         }
-
-        // ---------- Helpers ----------
 
         private static T LoadOrCreate<T>(string path) where T : ScriptableObject
         {

@@ -13,7 +13,7 @@ using AzulonTask.Economy;
 using AzulonTask.Items;
 using AzulonTask.Items.Rules;
 using AzulonTask.Packing;
-using AzulonTask.Session;
+using AzulonTask.Game;
 using AzulonTask.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -26,25 +26,6 @@ using Object = UnityEngine.Object;
 
 namespace AzulonTask.Editor.Game
 {
-    /// <summary>
-    /// Records a gameplay video of Gameplay.unity: a scripted player with a drawn hand packs two houses to a perfect load
-    /// and buys van upgrades with the coins it really earned.
-    /// <para>
-    /// Rendering is offline: <see cref="Time.captureFramerate"/> fixes the step at 1/60 s and every rendered frame is
-    /// written exactly once, however slow it was. The game UI normally ticks on real time, so the recorder disables
-    /// <c>GameUI</c>'s own Update and ticks it with the game's step; everything then shares one clock.
-    /// Physics runs at 1/120 s, two whole steps per frame.
-    /// </para>
-    /// <para>
-    /// The camera renders at 3840x2160 (scale down for smooth edges, or crop for close-ups). The UI is drawn by an
-    /// overlay camera, so post-processing leaves its colours alone, as in the real game.
-    /// A &lt;video&gt;.beats.txt file next to the video lists the frame number of every moment, for cutting.
-    /// </para>
-    /// Run (no -quit, no -nographics): Unity -batchmode -projectPath ... -executeMethod AzulonTask.Editor.Game.GameVideoCapture.Run
-    /// Optional: -videoOut &lt;file.mp4&gt; (default Logs/Video/gameplay.mp4), -videoSeed &lt;n&gt;, -videoLayout &lt;n&gt;,
-    /// -videoSeconds &lt;n&gt; (stop early, for tests), -ffmpeg &lt;path&gt;.
-    /// To look for good seeds: -executeMethod AzulonTask.Editor.Game.GameVideoCapture.FindSeeds
-    /// </summary>
     [InitializeOnLoad]
     internal static class GameVideoCapture
     {
@@ -61,7 +42,6 @@ namespace AzulonTask.Editor.Game
         private const int DefaultSeed = 664;
         private const double TimeoutSeconds = 3600;
 
-        /// <summary>Pixels per 1080p pixel: all pointer distances below are written for a 1080p screen.</summary>
         private const float Px = Height / 1080f;
 
         private static bool _hooked;
@@ -71,21 +51,20 @@ namespace AzulonTask.Editor.Game
         private static int _renders;
         private static readonly Stack<IEnumerator> Script = new();
 
-        private static GameSession _session;
-        private static PackingStage _stage;
+        private static GameModel _model;
+        private static PackingStageView _stage;
         private static PackingView _view;
         private static Camera _camera;
         private static Camera _uiCamera;
         private static Canvas _canvas;
-        private static DeliveryDirector _director;
-        private static global::AzulonTask.UI.GameUI _ui;
+        private static DeliveryController _director;
+        private static global::AzulonTask.UI.GameUiController _ui;
         private static RenderTexture _target;
         private static RenderTexture _resolved;
         private static VideoHand _hand;
-        private static ItemDefinition _tooltip;
+        private static ItemModel _tooltip;
         private static int _tooltipHidden = 99;
         private static Vector2 _tooltipAt;
-        /// <summary>The turn the held item will land with, while it is carried straight to a good spot; else null.</summary>
         private static bool? _carryTurn;
 
         private static Process _ffmpeg;
@@ -107,8 +86,6 @@ namespace AzulonTask.Editor.Game
                 Hook();
         }
 
-        // ---------- entry points ----------
-
         public static void Run()
         {
             var output = Path.GetFullPath(Argument("-videoOut", Path.Combine(Application.dataPath, "../Logs/Video/gameplay.mp4")));
@@ -120,11 +97,11 @@ namespace AzulonTask.Editor.Game
 
             GameSceneBuilder.Build();
             EditorSceneManager.OpenScene(GameSceneBuilder.ScenePath);
-            var context = new SerializedObject(Object.FindAnyObjectByType<GameContext>());
+            var context = new SerializedObject(Object.FindAnyObjectByType<GameController>());
             context.FindProperty("_saveProgress").boolValue = false;
             context.FindProperty("_seed").intValue = SessionState.GetInt(SeedKey, DefaultSeed);
             context.ApplyModifiedPropertiesWithoutUndo();
-            StageForVideo(Object.FindAnyObjectByType<DeliveryDirector>());
+            StageForVideo(Object.FindAnyObjectByType<DeliveryController>());
 
             PlayModeWindow.SetCustomRenderingResolution(Width, Height, "Video");
             SessionState.SetBool(ActiveKey, true);
@@ -132,7 +109,6 @@ namespace AzulonTask.Editor.Game
             EditorApplication.isPlaying = true;
         }
 
-        /// <summary>Lists seeds whose two houses can both be packed full, best first.</summary>
         public static void FindSeeds()
         {
             var config = AssetDatabase.LoadAssetAtPath<GameConfig>(Content.ContentPaths.GameConfig);
@@ -144,7 +120,6 @@ namespace AzulonTask.Editor.Game
                 var first = LoadPlan.Solve(small, generator.Generate(small, 0), config.Payout, 6000);
                 if (first == null || first.Steps.Count > 9 || first.Steps.Count < 7 || !first.HasHeavyLowItem)
                     continue;
-                // Both upgrades must be paid for by the first delivery.
                 if (first.Pay < config.VanUpgrades.Get(1).Price + config.VanUpgrades.Get(2).Price)
                     continue;
                 var big = config.VanUpgrades.Get(2).Size;
@@ -159,8 +134,7 @@ namespace AzulonTask.Editor.Game
             EditorApplication.Exit(0);
         }
 
-        /// <summary>Shorter drives, tighter packing view and straight cuts instead of the long camera swings between houses.</summary>
-        private static void StageForVideo(DeliveryDirector director)
+        private static void StageForVideo(DeliveryController director)
         {
             var serialized = new SerializedObject(director);
             serialized.FindProperty("_driveSpeed").floatValue = 6f;
@@ -169,7 +143,6 @@ namespace AzulonTask.Editor.Game
             serialized.FindProperty("_toOverviewBlend").floatValue = 0f;
             serialized.FindProperty("_packingMargin").vector2Value = new Vector2(0.06f, 0.07f);
             serialized.FindProperty("_packingScreenShift").vector2Value = new Vector2(0.06f, -0.05f);
-            // The result card sits in the middle, so park the van beside it: the box must be seen growing.
             serialized.FindProperty("_overviewOffset").vector3Value = new Vector3(7.4f, 3.9f, 6.3f);
             serialized.FindProperty("_overviewLook").vector3Value = new Vector3(-2.7f, 1.25f, 2.7f);
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -182,8 +155,6 @@ namespace AzulonTask.Editor.Game
             return index >= 0 && index < args.Length - 1 ? args[index + 1] : fallback;
         }
 
-        // ---------- frame clock ----------
-
         private static void Hook()
         {
             if (_hooked)
@@ -193,7 +164,6 @@ namespace AzulonTask.Editor.Game
             RenderPipelineManager.endCameraRendering += OnCameraRendered;
         }
 
-        /// <summary>Editor loop: installs the per-frame step once play starts, and guards against a hang.</summary>
         private static void Watch()
         {
             if (EditorApplication.timeSinceStartup > TimeoutSeconds)
@@ -209,7 +179,6 @@ namespace AzulonTask.Editor.Game
             Time.captureFramerate = Fps;
             Time.fixedDeltaTime = 1f / (Fps * 2);
 
-            // First thing in every game frame: save the picture of the frame before, then move the player and the UI.
             var loop = PlayerLoop.GetCurrentPlayerLoop();
             var systems = loop.subSystemList.ToList();
             systems.Insert(0, new PlayerLoopSystem { type = typeof(GameVideoCapture), updateDelegate = Step });
@@ -261,7 +230,6 @@ namespace AzulonTask.Editor.Game
             }
         }
 
-        /// <summary>Runs the script to its next <c>yield</c>: null waits a frame, a nested routine runs to its end first.</summary>
         private static void Advance()
         {
             if (Script.Count == 0)
@@ -300,14 +268,11 @@ namespace AzulonTask.Editor.Game
             }
         }
 
-        // ---------- the film ----------
-
         private static IEnumerator Play()
         {
             Setup();
-            var van = _camera.transform; // the chase camera rides with the van
+            var van = _camera.transform;
             var start = van.position.x;
-            // The drive already runs: let shaders and shadows warm up, then start rolling mid-drive.
             yield return Until(() => van.position.x - start > 4.6f, "the van to drive");
             StartRecording();
             Beat("start");
@@ -317,14 +282,13 @@ namespace AzulonTask.Editor.Game
 
             yield return Until(() => Find("Buy") != null, "the upgrade button");
             yield return Wait(0.35f);
-            for (var i = 0; i < 2 && _session.CanBuyUpgrade; i++)
+            for (var i = 0; i < 2 && _model.CanBuyUpgrade; i++)
             {
                 yield return Click("Buy", 0.6f);
-                Beat($"bought {_session.CurrentCargoLevel.Name}");
+                Beat($"bought {_model.CurrentCargoLevel.Name}");
                 yield return Wait(0.95f);
             }
 
-            // Cut to the drive: the street behind the van is the same, only the camera side changes.
             SetDirector("_toChaseBlend", 0f);
             yield return Click("NextHouse", 0.5f);
             _hand.Hide();
@@ -335,7 +299,7 @@ namespace AzulonTask.Editor.Game
             yield return Deliver();
             yield return Wait(1.9f);
             Beat("end");
-            Debug.Log($"VIDEO done: houses {_session.HousesDelivered}, coins {_session.Wallet.Coins}, last grade {_session.LastReceipt.Grade}");
+            Debug.Log($"VIDEO done: houses {_model.HousesDelivered}, coins {_model.Wallet.Coins}, last grade {_model.LastReceipt.Grade}");
         }
 
         private static void Setup()
@@ -344,15 +308,14 @@ namespace AzulonTask.Editor.Game
             _seed = SessionState.GetInt(SeedKey, DefaultSeed);
             _layout = SessionState.GetInt(LayoutKey, 1);
             _maxSeconds = SessionState.GetFloat(SecondsKey, 0f);
-            _session = Object.FindAnyObjectByType<GameContext>().Session;
-            _stage = Object.FindAnyObjectByType<PackingStage>();
+            _model = Object.FindAnyObjectByType<GameController>().Model;
+            _stage = Object.FindAnyObjectByType<PackingStageView>();
             _view = Object.FindAnyObjectByType<PackingView>();
-            _director = Object.FindAnyObjectByType<DeliveryDirector>();
+            _director = Object.FindAnyObjectByType<DeliveryController>();
             _camera = _stage.Camera;
-            _ui = Object.FindAnyObjectByType<global::AzulonTask.UI.GameUI>();
+            _ui = Object.FindAnyObjectByType<global::AzulonTask.UI.GameUiController>();
             _canvas = _ui.GetComponent<Canvas>();
             _view.ReadInput = false;
-            // GameUI.Update ticks on real time; from here Step() ticks it on game time.
             _ui.enabled = false;
 
             QualitySettings.SetQualityLevel(Array.IndexOf(QualitySettings.names, "PC"));
@@ -364,7 +327,6 @@ namespace AzulonTask.Editor.Game
             _target = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             _camera.targetTexture = _target;
             _camera.allowMSAA = true;
-            // Readback cannot read a multisampled texture: blit (which resolves it) into a plain one first.
             _resolved = new RenderTexture(Width, Height, 0, RenderTextureFormat.ARGB32);
 
             _uiCamera = BuildUiCamera();
@@ -379,10 +341,8 @@ namespace AzulonTask.Editor.Game
                       $"canvas scale {_canvas.scaleFactor}, quality {QualitySettings.names[QualitySettings.GetQualityLevel()]}");
         }
 
-        /// <summary>A URP overlay camera for the UI, stacked on the game camera, without post-processing.</summary>
         private static Camera BuildUiCamera()
         {
-            // This assembly does not reference URP, so its camera component is set up through its serialized fields.
             var baseData = _camera.GetComponent("UniversalAdditionalCameraData");
             var camera = new GameObject("Video UI Camera").AddComponent<Camera>();
             camera.cullingMask = 1 << UiLayer;
@@ -403,7 +363,6 @@ namespace AzulonTask.Editor.Game
             return camera;
         }
 
-        /// <summary>Lays the current pile out again with a known random seed, so every take looks the same.</summary>
         private static void LayOut(int layout)
         {
             UnityEngine.Random.InitState(layout);
@@ -413,11 +372,8 @@ namespace AzulonTask.Editor.Game
         }
 
         private static void SetDirector(string field, float value) =>
-            typeof(DeliveryDirector).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(_director, value);
+            typeof(DeliveryController).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(_director, value);
 
-        // ---------- scripted player ----------
-
-        /// <summary>How fast the player works, in seconds: reach for an item, carry it, settle over the spot, breathe after the drop.</summary>
         private readonly struct Pace
         {
             public readonly float Reach;
@@ -436,9 +392,9 @@ namespace AzulonTask.Editor.Game
 
         private static IEnumerator House(int number, Pace pace, bool showRefusal)
         {
-            yield return Until(() => _session.Phase == GamePhase.Packing, "packing");
+            yield return Until(() => _model.Phase == GamePhase.Packing, "packing");
             Beat($"house {number} packing");
-            var plan = LoadPlan.Solve(_session.Cargo.Size, _session.Pile.Select(p => p.Definition).ToList(), _ui.Context.Config.Payout, 6000)
+            var plan = LoadPlan.Solve(_model.Cargo.Size, _model.Pile.Select(p => p.Definition).ToList(), _ui.Context.Config.Payout, 6000)
                        ?? throw new InvalidOperationException("No full load for this pile: pick another seed");
             Debug.Log($"VIDEO plan {number}: {plan}");
             _hand.Show();
@@ -455,7 +411,6 @@ namespace AzulonTask.Editor.Game
                 yield return MoveTo(grabAt, pace.Reach);
                 if (first && number == 1)
                 {
-                    // Stop once and read the tooltip; a flash of it before every grab would only flicker.
                     _tooltip = step.Item;
                     _ui.ItemCard.Show(step.Item);
                     yield return Wait(0.75f);
@@ -463,11 +418,11 @@ namespace AzulonTask.Editor.Game
                     first = false;
                 }
 
-                if (!_view.Hand.Press(Ray(_hand.Position)) || _view.Hand.Held != item)
+                if (!_view.Controller.Press(Ray(_hand.Position)) || _view.Controller.Held != item)
                 {
-                    Debug.LogWarning($"VIDEO grabbed {_view.Hand.Held} instead of {item}");
-                    _view.Hand.Cancel();
-                    _view.Hand.Grab(item, Ray(_hand.Position));
+                    Debug.LogWarning($"VIDEO grabbed {_view.Controller.Held} instead of {item}");
+                    _view.Controller.Cancel();
+                    _view.Controller.Grab(item, Ray(_hand.Position));
                 }
 
                 _hand.Grab();
@@ -478,7 +433,6 @@ namespace AzulonTask.Editor.Game
                 {
                     yield return MoveTo(refuseAt.Value, pace.Carry, step.Rotated);
                     Beat("refused");
-                    // Try to nudge it in, as a person would, then give up.
                     yield return Wait(0.45f);
                     yield return MoveTo(refuseAt.Value + new Vector2(16f, -12f) * Px, 0.3f);
                     yield return Wait(0.4f);
@@ -489,10 +443,10 @@ namespace AzulonTask.Editor.Game
                 yield return MoveTo(dropAt, refuseAt.HasValue ? 0.5f : pace.Carry, step.Rotated);
                 _carryTurn = null;
                 yield return Wait(pace.Settle);
-                var onSpot = _view.Hand.TryGetPreview(out var preview) && preview.IsValid && preview.Origin == step.Origin && preview.Rotated == step.Rotated;
+                var onSpot = _view.Controller.TryGetPreview(out var preview) && preview.IsValid && preview.Origin == step.Origin && preview.Rotated == step.Rotated;
                 if (!onSpot)
                     Debug.LogError($"VIDEO {step} would land at {preview.Origin} valid {preview.IsValid} rotated {preview.Rotated}");
-                _view.Hand.Release();
+                _view.Controller.Release();
                 _hand.Open();
                 Beat($"drop {step}");
                 yield return Wait(pace.After);
@@ -503,30 +457,23 @@ namespace AzulonTask.Editor.Game
         {
             public LoadPlan.Step Step;
             public Vector2 DropAt;
-            /// <summary>A spot to try first, where a rule says no.</summary>
             public Vector2? RefuseAt;
         }
 
-        /// <summary>
-        /// Puts the planned drops in an order where every spot can be pointed at when its turn comes. Works backwards
-        /// from the full van: the last item in is one that could be aimed at with all the others there, and so on.
-        /// Near and high items come out first, so far ones go in first. With <paramref name="showRefusal"/>, one heavy
-        /// item goes in only once something stands in the van that it may not go on.
-        /// </summary>
         private static List<Move> OrderMoves(LoadPlan plan, bool showRefusal)
         {
             var moves = new List<Move>();
-            var left = new List<LoadPlan.Step>(plan.Steps); // in planning order, which is a valid order to drop them
+            var left = new List<LoadPlan.Step>(plan.Steps);
             while (left.Count > 0)
             {
                 Move found = null;
                 foreach (var step in left.OrderByDescending(s => showRefusal && s.IsHeavyLow).ThenByDescending(s => s.Origin.y * 1.1f - s.Origin.z - s.Size.z * 0.5f - s.Origin.x * 0.1f))
                 {
-                    var cargo = new CargoGrid(_session.Cargo.Size);
+                    var cargo = new CargoModel(_model.Cargo.Size);
                     var stands = true;
                     foreach (var other in left.Where(s => s != step))
                     {
-                        stands &= other.CanDropNow(cargo); // false when it rests on the item taken out
+                        stands &= other.CanDropNow(cargo);
                         if (!stands)
                             break;
                         cargo.Place(cargo.Evaluate(other.Item, new Vector2Int(other.Origin.x, other.Origin.z), other.Rotated));
@@ -540,7 +487,7 @@ namespace AzulonTask.Editor.Game
                     {
                         if (!TryAim(cargo, step.Item, step.Rotated, p => !p.IsValid && p.Origin.y > 0 && p.Origin.y + p.Size.y <= cargo.Size.y,
                                 new Vector3(cargo.Size.x, 0f, cargo.Size.z * 0.5f), out var bad) || bad.x < Width * 0.2f)
-                            continue; // also keep the whole reason label on screen
+                            continue;
                         refuseAt = bad;
                         showRefusal = false;
                     }
@@ -562,8 +509,7 @@ namespace AzulonTask.Editor.Game
             return moves;
         }
 
-        /// <summary>The nearest pile item of a kind and a screen point where the pointer really touches it.</summary>
-        private static PackingItem FindInPile(ItemDefinition definition, out Vector2 at)
+        private static PackingItemView FindInPile(ItemModel definition, out Vector2 at)
         {
             var items = _view.Items.Where(i => i.State == PackingItemState.Pile && i.Definition == definition)
                 .OrderBy(i => Vector2.Distance(Project(i.FootprintCentre), _hand.Position)).ToList();
@@ -586,14 +532,10 @@ namespace AzulonTask.Editor.Game
             return items[0];
         }
 
-        /// <summary>
-        /// A screen point where the held item's preview would satisfy <paramref name="wanted"/>, nearest to a cell-space
-        /// point.
-        /// </summary>
-        private static bool TryAim(CargoGrid cargo, ItemDefinition definition, bool rotated, Func<PlacementResult, bool> wanted, Vector3 nearCell, out Vector2 at)
+        private static bool TryAim(CargoModel cargo, ItemModel definition, bool rotated, Func<PlacementResult, bool> wanted, Vector3 nearCell, out Vector2 at)
         {
             var bay = _stage.CargoBay;
-            var size = CargoGrid.RotatedSize(definition.Size, rotated);
+            var size = CargoModel.RotatedSize(definition.Size, rotated);
             var best = float.MaxValue;
             at = default;
 
@@ -611,7 +553,6 @@ namespace AzulonTask.Editor.Game
                 var distance = Vector2.Distance(new Vector2(hit.x, hit.z), middle) + 0.5f * Vector2.Distance(middle, new Vector2(nearCell.x, nearCell.z));
                 if (distance >= best)
                     continue;
-                // The hand trembles a little: every point around must mean the same spot.
                 var room = 7f * Px;
                 if (!Lands(screen + Vector2.left * room, out _, out _) || !Lands(screen + Vector2.right * room, out _, out _)
                     || !Lands(screen + Vector2.up * room, out _, out _) || !Lands(screen + Vector2.down * room, out _, out _))
@@ -623,39 +564,31 @@ namespace AzulonTask.Editor.Game
             return best < float.MaxValue;
         }
 
-        /// <summary>
-        /// Where an item would land if the pointer were at a screen point; false when that is not over the van.
-        /// Asks the hand's own pointing maths without moving the hand or its ghost.
-        /// </summary>
-        private static bool TryPreview(CargoGrid cargo, ItemDefinition definition, bool rotated, Vector2 screen, out PlacementResult result, out Vector3 hit)
+        private static bool TryPreview(CargoModel cargo, ItemModel definition, bool rotated, Vector2 screen, out PlacementResult result, out Vector3 hit)
         {
             const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
-            var ray = typeof(PackingHand).GetField("_ray", hidden)!;
-            var point = typeof(PackingHand).GetMethod("TryPointIntoVan", hidden)!;
-            var keep = ray.GetValue(_view.Hand);
-            ray.SetValue(_view.Hand, Ray(screen));
+            var ray = typeof(PackingController).GetField("_ray", hidden)!;
+            var point = typeof(PackingController).GetMethod("TryPointIntoVan", hidden)!;
+            var keep = ray.GetValue(_view.Controller);
+            ray.SetValue(_view.Controller, Ray(screen));
             var arguments = new object[] { _stage.CargoBay, cargo, null };
-            var over = (bool)point.Invoke(_view.Hand, arguments);
-            ray.SetValue(_view.Hand, keep);
+            var over = (bool)point.Invoke(_view.Controller, arguments);
+            ray.SetValue(_view.Controller, keep);
             result = default;
             hit = (Vector3)arguments[2];
             if (!over)
                 return false;
-            var size = CargoGrid.RotatedSize(definition.Size, rotated);
+            var size = CargoModel.RotatedSize(definition.Size, rotated);
             result = cargo.Evaluate(definition, new Vector2Int(
                 Mathf.Clamp(Mathf.RoundToInt(hit.x - size.x * 0.5f), 0, Mathf.Max(0, cargo.Size.x - size.x)),
                 Mathf.Clamp(Mathf.RoundToInt(hit.z - size.z * 0.5f), 0, Mathf.Max(0, cargo.Size.z - size.z))), rotated);
             return true;
         }
 
-        /// <summary>
-        /// How much the way bends, as a share of its length. An empty hand bows a little; one with an item takes the
-        /// bend that passes over the fewest spots where the item may not go, so nothing flashes red on the way.
-        /// </summary>
         private static float ChooseBend(Vector2 to, bool? rotated)
         {
             const float natural = 0.09f;
-            var held = _view.Hand.Held;
+            var held = _view.Controller.Held;
             if (held == null || !rotated.HasValue)
                 return natural;
             var best = natural;
@@ -664,7 +597,7 @@ namespace AzulonTask.Editor.Game
             {
                 var refused = 0;
                 for (var i = 1; i < 40; i++)
-                    if (TryPreview(_session.Cargo, held.Definition, rotated.Value, VideoHand.PathPoint(_hand.Position, to, bend, i / 40f), out var result, out _) && !result.IsValid)
+                    if (TryPreview(_model.Cargo, held.Definition, rotated.Value, VideoHand.PathPoint(_hand.Position, to, bend, i / 40f), out var result, out _) && !result.IsValid)
                         refused++;
                 if (refused >= fewest)
                     continue;
@@ -675,13 +608,8 @@ namespace AzulonTask.Editor.Game
             return best;
         }
 
-        /// <summary>
-        /// Moves the pointer like a hand: it keeps the speed it had, follows a slightly bent path and brakes softly.
-        /// Turns the held item on the way if needed.
-        /// </summary>
         private static IEnumerator MoveTo(Vector2 to, float seconds, bool? rotated = null)
         {
-            // Longer ways take longer, but less than in proportion.
             var distance = Vector2.Distance(_hand.Position, to) / Px;
             seconds *= Mathf.Lerp(0.72f, 1.2f, Mathf.InverseLerp(60f, 1000f, distance));
             var frames = Mathf.Max(6, Mathf.RoundToInt(seconds * Fps));
@@ -690,12 +618,12 @@ namespace AzulonTask.Editor.Game
             {
                 yield return null;
                 if (rotated.HasValue && frame == Mathf.RoundToInt(frames * 0.35f) && HeldRotated != rotated.Value)
-                    _view.Hand.Rotate();
+                    _view.Controller.Rotate();
             }
         }
 
         private static bool HeldRotated =>
-            (bool)typeof(PackingHand).GetField("_rotated", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(_view.Hand);
+            (bool)typeof(PackingController).GetField("_rotated", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(_view.Controller);
 
         private static IEnumerator Deliver()
         {
@@ -704,7 +632,7 @@ namespace AzulonTask.Editor.Game
             yield return Click("Deliver", 0.55f);
             _hand.Hide();
             Beat("departing");
-            yield return Until(() => _session.Phase == GamePhase.Summary, "the summary");
+            yield return Until(() => _model.Phase == GamePhase.Summary, "the summary");
             Beat("summary");
             yield return Until(() => Find("NextHouse") != null, "the next house button");
             Beat("receipt done");
@@ -712,7 +640,7 @@ namespace AzulonTask.Editor.Game
 
         private static IEnumerator Click(string name, float seconds)
         {
-            _view.Hand.ClearHover();
+            _view.Controller.ClearHover();
             var button = Find(name);
             if (button == null)
                 throw new InvalidOperationException($"No active button {name}");
@@ -736,10 +664,6 @@ namespace AzulonTask.Editor.Game
 
         private static Vector2 Project(Vector3 world) => _camera.WorldToScreenPoint(world);
 
-        /// <summary>
-        /// Shows the item tooltip only when the script asks for it, right next to the item. The game's own placement
-        /// reads Screen.width, which in batch mode is the size of a hidden window, not of the video.
-        /// </summary>
         private static void PlaceTooltip()
         {
             var card = _ui.ItemCard;
@@ -747,7 +671,6 @@ namespace AzulonTask.Editor.Game
             if (_tooltip == null)
             {
                 card.Hide();
-                // Fade out in place, then stay off screen, so the game cannot flash it somewhere else.
                 panel.anchoredPosition = ++_tooltipHidden > 8 ? Vector2.one * -5000f : _tooltipAt;
                 return;
             }
@@ -760,9 +683,6 @@ namespace AzulonTask.Editor.Game
             panel.anchoredPosition = _tooltipAt = new Vector2(x, pointer.y - size.y * 0.3f);
         }
 
-        // ---------- the drawn hand ----------
-
-        /// <summary>A white cartoon hand that opens, grabs and presses, drawn on the UI. It also feeds the game its pointer.</summary>
         private sealed class VideoHand
         {
             private const int Poses = 9;
@@ -824,11 +744,9 @@ namespace AzulonTask.Editor.Game
                 _bend = Bend(_from, to, bend);
             }
 
-            /// <summary>A point of the way from one place to another, from 0 to 1 in time, for a hand that starts at rest.</summary>
             public static Vector2 PathPoint(Vector2 from, Vector2 to, float bend, float t) =>
                 from + (to - from) * Reach(t) + Bend(from, to, bend) * Bow(t);
 
-            /// <summary>Hands swing around the elbow: a positive bend bows the way upwards.</summary>
             private static Vector2 Bend(Vector2 from, Vector2 to, float bend)
             {
                 var way = to - from;
@@ -838,7 +756,6 @@ namespace AzulonTask.Editor.Game
                 return side * (way.magnitude * bend);
             }
 
-            /// <summary>Minimum-jerk curve: how a hand really speeds up and brakes.</summary>
             private static float Reach(float t) => t * t * t * (10f - 15f * t + 6f * t * t);
 
             private static float Bow(float t) => 16f * t * t * (1f - t) * (1f - t);
@@ -850,14 +767,12 @@ namespace AzulonTask.Editor.Game
                 {
                     _frame++;
                     var t = _frame / (float)_frames;
-                    // The second part uses up the speed the hand already has, so one move flows into the next.
                     var carry = t - t * t * t * (6f - 8f * t + 3f * t * t);
                     _base = _from + (_to - _from) * Reach(t) + _startVelocity * carry + _bend * Bow(t);
                 }
 
                 _velocity = _base - before;
                 _time += deltaTime;
-                // A living hand is never perfectly still.
                 var drift = new Vector2(Mathf.PerlinNoise(_time * 0.9f, 3.1f) - 0.5f, Mathf.PerlinNoise(7.7f, _time * 0.8f) - 0.5f) * (7f * Px);
                 Position = _base + drift;
 
@@ -870,24 +785,22 @@ namespace AzulonTask.Editor.Game
                 Feed();
             }
 
-            /// <summary>Tells the game and its tooltip where the pointer is, as a mouse would.</summary>
             private void Feed()
             {
-                if (_view == null || _view.Hand == null)
+                if (_view == null || _view.Controller == null)
                     return;
                 GameVideoCapture._ui.ItemCard.PointerOverride = Position;
-                if (_session.Phase != GamePhase.Packing || _alphaGoal <= 0f)
+                if (_model.Phase != GamePhase.Packing || _alphaGoal <= 0f)
                     return;
-                if (_view.Hand.IsHolding)
+                if (_view.Controller.IsHolding)
                 {
-                    // On the way to a good spot, skip the odd frame over a bad one: a two-frame red blink reads as a glitch.
-                    if (_carryTurn is not { } turn || !TryPreview(_session.Cargo, _view.Hand.Held.Definition, turn, Position, out var landing, out _) || landing.IsValid)
-                        _view.Hand.Point(Ray(Position));
+                    if (_carryTurn is not { } turn || !TryPreview(_model.Cargo, _view.Controller.Held.Definition, turn, Position, out var landing, out _) || landing.IsValid)
+                        _view.Controller.Point(Ray(Position));
                 }
                 else if (!OverButton())
-                    _view.Hand.Point(Ray(Position));
+                    _view.Controller.Point(Ray(Position));
                 else
-                    _view.Hand.ClearHover();
+                    _view.Controller.ClearHover();
             }
 
             private bool OverButton()
@@ -908,7 +821,6 @@ namespace AzulonTask.Editor.Game
                 _rect.SetAsLastSibling();
             }
 
-            /// <summary>Draws the hand from round shapes: 0 is open, 1 is a fist.</summary>
             private static Texture2D Draw(float closed)
             {
                 var texture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
@@ -968,9 +880,6 @@ namespace AzulonTask.Editor.Game
             }
         }
 
-        // ---------- planning a full van ----------
-
-        /// <summary>A way to fill the van to the last cell with items from a pile, obeying the Heavy and Fragile rules.</summary>
         private sealed class LoadPlan
         {
             public readonly List<Step> Steps;
@@ -988,14 +897,13 @@ namespace AzulonTask.Editor.Game
 
             public sealed class Step
             {
-                public ItemDefinition Item;
+                public ItemModel Item;
                 public Vector3Int Origin;
                 public bool Rotated;
-                public Vector3Int Size => CargoGrid.RotatedSize(Item.Size, Rotated);
+                public Vector3Int Size => CargoModel.RotatedSize(Item.Size, Rotated);
                 public bool IsHeavyLow => Item.Size.y == 1 && Item.Rules.Any(r => r is HeavyRule);
 
-                /// <summary>Everything under the spot is in, so the item lands exactly there.</summary>
-                public bool CanDropNow(CargoGrid cargo)
+                public bool CanDropNow(CargoModel cargo)
                 {
                     var result = cargo.Evaluate(Item, new Vector2Int(Origin.x, Origin.z), Rotated);
                     if (!result.IsValid || result.Origin != Origin)
@@ -1010,8 +918,7 @@ namespace AzulonTask.Editor.Game
                 public override string ToString() => $"{Item.Id}@{Origin.x}{Origin.y}{Origin.z}{(Rotated ? "r" : "")}";
             }
 
-            /// <summary>Searches for full loads, big items first, and keeps the one that pays best with few items.</summary>
-            public static LoadPlan Solve(Vector3Int van, List<ItemDefinition> pile, PayoutSettings payout, int budget)
+            public static LoadPlan Solve(Vector3Int van, List<ItemModel> pile, PayoutSettings payout, int budget)
             {
                 var kinds = pile.GroupBy(i => i).Select(g => (item: g.Key, count: g.Count())).OrderByDescending(k => k.item.CellCount).ThenByDescending(k => k.item.Value).ToList();
                 var left = kinds.Select(k => k.count).ToArray();
@@ -1027,7 +934,7 @@ namespace AzulonTask.Editor.Game
                         return;
                     if (taken == full)
                     {
-                        var cargo = new CargoGrid(van);
+                        var cargo = new CargoModel(van);
                         foreach (var step in steps)
                             cargo.Place(cargo.Evaluate(step.Item, new Vector2Int(step.Origin.x, step.Origin.z), step.Rotated));
                         var pay = calculator.Calculate(cargo).Total;
@@ -1041,7 +948,6 @@ namespace AzulonTask.Editor.Game
                         return;
                     }
 
-                    // The first free cell, floor first: whatever covers it rests on a full layer.
                     var bit = 0;
                     while ((taken >> bit & 1UL) != 0UL)
                         bit++;
@@ -1057,7 +963,7 @@ namespace AzulonTask.Editor.Game
                             continue;
                         for (var turn = 0; turn < (item.Size.x == item.Size.z ? 1 : 2); turn++)
                         {
-                            var size = CargoGrid.RotatedSize(item.Size, turn == 1);
+                            var size = CargoModel.RotatedSize(item.Size, turn == 1);
                             if (cell.x + size.x > van.x || cell.z + size.z > van.z)
                                 continue;
                             var mask = 0UL;
@@ -1080,8 +986,6 @@ namespace AzulonTask.Editor.Game
                 return best;
             }
         }
-
-        // ---------- recording ----------
 
         private static void StartRecording()
         {
@@ -1122,7 +1026,6 @@ namespace AzulonTask.Editor.Game
             Debug.Log($"VIDEO recording to {output}, seed {_seed}, layout {_layout}");
         }
 
-        /// <summary>Reads back the finished picture of the last frame and queues it, waiting if ffmpeg is behind.</summary>
         private static void WriteFrame()
         {
             if (_writerError != null)

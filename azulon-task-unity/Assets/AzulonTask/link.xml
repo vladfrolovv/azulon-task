@@ -1,5 +1,3 @@
-<!-- StreetGenerator makes cylinders with GameObject.CreatePrimitive, which adds a CapsuleCollider in code.
-     No asset holds one, so the WebGL build would strip the class without this line. -->
 <linker>
   <assembly fullname="UnityEngine.PhysicsModule">
     <type fullname="UnityEngine.CapsuleCollider" preserve="all"/>

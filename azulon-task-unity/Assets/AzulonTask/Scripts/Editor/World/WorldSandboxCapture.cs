@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using AzulonTask.App;
 using AzulonTask.Items;
 using AzulonTask.Progress;
-using AzulonTask.Session;
+using AzulonTask.Game;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -12,12 +12,6 @@ using Object = UnityEngine.Object;
 
 namespace AzulonTask.World.Editor
 {
-    /// <summary>
-    /// Batch-mode check of the world view: builds the sandbox, enters Play mode, plays the whole loop
-    /// (arrive, pack, depart, summary, upgrades, next houses) and saves PNGs of each moment to Logs/Shots.
-    /// It stands in for the packing view and the UI: drops furniture on the pile, loads a few items, presses Deliver.
-    /// Run: Unity -batchmode -projectPath ... -executeMethod AzulonTask.World.Editor.WorldSandboxCapture.Run (no -quit).
-    /// </summary>
     [InitializeOnLoad]
     internal static class WorldSandboxCapture
     {
@@ -42,11 +36,11 @@ namespace AzulonTask.World.Editor
         private static float _waitUntil;
         private static Func<bool> _waitFor;
         private static float _waitForDeadline;
-        private static readonly Dictionary<PileItem, GameObject> PileVisuals = new();
+        private static readonly Dictionary<PileItemModel, GameObject> PileVisuals = new();
         private static readonly List<GameObject> CargoVisuals = new();
-        private static GameSession _session;
-        private static PackingStage _stage;
-        private static DeliveryVan _van;
+        private static GameModel _model;
+        private static PackingStageView _stage;
+        private static DeliveryVanView _van;
         private static Camera _camera;
         private static int _failures;
 
@@ -139,25 +133,24 @@ namespace AzulonTask.World.Editor
         private static IEnumerator Script()
         {
             Time.captureFramerate = 30;
-            // Compile shaders before drawing, so the first shots do not show placeholder colours.
             ShaderUtil.allowAsyncCompilation = false;
             yield return null;
 
-            var context = Object.FindAnyObjectByType<GameContext>();
-            _session = context.Session;
-            _stage = Object.FindAnyObjectByType<PackingStage>();
-            _van = Object.FindAnyObjectByType<DeliveryVan>();
+            var context = Object.FindAnyObjectByType<GameController>();
+            _model = context.Model;
+            _stage = Object.FindAnyObjectByType<PackingStageView>();
+            _van = Object.FindAnyObjectByType<DeliveryVanView>();
             _camera = _stage.Camera;
-            _session.PhaseChanged += phase => Debug.Log($"CAPTURE phase {phase} at t={Time.time:F2} house {_session.HouseNumber}");
-            _session.Delivered += receipt => Debug.Log($"CAPTURE delivered {receipt.Lines.Count} items for {receipt.Total}");
-            _session.PileReset += ClearPile;
-            _session.PileItemAdded += SpawnPileItem;
-            _session.PileItemRemoved += item =>
+            _model.PhaseChanged += phase => Debug.Log($"CAPTURE phase {phase} at t={Time.time:F2} house {_model.HouseNumber}");
+            _model.Delivered += receipt => Debug.Log($"CAPTURE delivered {receipt.Lines.Count} items for {receipt.Total}");
+            _model.PileReset += ClearPile;
+            _model.PileItemAdded += SpawnPileItem;
+            _model.PileItemRemoved += item =>
             {
                 if (PileVisuals.Remove(item, out var visual))
                     Object.Destroy(visual);
             };
-            foreach (var item in _session.Pile)
+            foreach (var item in _model.Pile)
                 SpawnPileItem(item);
 
             yield return 0.3f;
@@ -179,7 +172,7 @@ namespace AzulonTask.World.Editor
             Shot("06_packing_house1_loaded");
             CloseUp("07_closeup_open_loaded");
 
-            _session.Depart();
+            _model.Depart();
             yield return 0.3f;
             Shot("08_departing_lid_closing");
             yield return 1.6f;
@@ -189,19 +182,18 @@ namespace AzulonTask.World.Editor
             Shot("10_summary_overview");
             ClearCargo();
 
-            _session.Wallet.Add(3000);
-            Debug.Log($"CAPTURE upgrade bought: {_session.TryBuyUpgrade()} size {_session.Cargo.Size}");
+            _model.Wallet.Add(3000);
+            Debug.Log($"CAPTURE upgrade bought: {_model.TryBuyUpgrade()} size {_model.Cargo.Size}");
             yield return 0.3f;
             Shot("11_upgrade_growing");
             yield return 1.5f;
             Shot("12_upgraded_level1");
-            Debug.Log($"CAPTURE upgrade bought: {_session.TryBuyUpgrade()} size {_session.Cargo.Size}");
+            Debug.Log($"CAPTURE upgrade bought: {_model.TryBuyUpgrade()} size {_model.Cargo.Size}");
             yield return 1.6f;
             Shot("13_upgraded_level2");
 
-            // Buy and leave at once: the grow animation must not leave the box at an in-between size.
-            Debug.Log($"CAPTURE upgrade bought: {_session.TryBuyUpgrade()} size {_session.Cargo.Size}");
-            _session.StartHouse();
+            Debug.Log($"CAPTURE upgrade bought: {_model.TryBuyUpgrade()} size {_model.Cargo.Size}");
+            _model.StartHouse();
             yield return 1.5f;
             Shot("15_house2_arriving");
             yield return WaitPhase(GamePhase.Packing);
@@ -213,7 +205,7 @@ namespace AzulonTask.World.Editor
             LoadSome(7);
             yield return 0.3f;
             Shot("17_packing_house2_max_loaded");
-            _session.Depart();
+            _model.Depart();
             yield return WaitPhase(GamePhase.Summary);
             ClearCargo();
             yield return 2f;
@@ -221,7 +213,7 @@ namespace AzulonTask.World.Editor
 
             for (var house = 3; house <= 5; house++)
             {
-                _session.StartHouse();
+                _model.StartHouse();
                 yield return WaitPhase(GamePhase.Packing);
                 yield return 1f;
                 if (house == 5)
@@ -230,19 +222,19 @@ namespace AzulonTask.World.Editor
                     Aerial("19_street_aerial");
                 }
 
-                _session.Depart();
+                _model.Depart();
                 yield return WaitPhase(GamePhase.Summary);
             }
 
-            Debug.Log($"CAPTURE loop done: houses delivered {_session.HousesDelivered}, coins {_session.Wallet.Coins}");
+            Debug.Log($"CAPTURE loop done: houses delivered {_model.HousesDelivered}, coins {_model.Wallet.Coins}");
         }
 
-        private static Func<bool> WaitPhase(GamePhase phase) => () => _session.Phase == phase;
+        private static Func<bool> WaitPhase(GamePhase phase) => () => _model.Phase == phase;
 
         private static void Shot(string name)
         {
             var path = WorldShots.Render(_camera, name);
-            Debug.Log($"CAPTURE shot {path} phase {_session.Phase}");
+            Debug.Log($"CAPTURE shot {path} phase {_model.Phase}");
         }
 
         private static void CloseUp(string name)
@@ -265,21 +257,16 @@ namespace AzulonTask.World.Editor
             _camera.fieldOfView = oldFov;
         }
 
-        /// <summary>
-        /// The wheels sit outside the body, so nothing keeps them out of the box but its layout. Lays the box out at
-        /// every size of the real upgrade track and fails if a wheel's bounds overlap any box part. Checked with the
-        /// wheels unturned: a tyre is round, so spinning does not raise it, but its box-shaped bounds would grow.
-        /// </summary>
         private static void CheckWheelsClearOfBox()
         {
-            var track = AssetDatabase.LoadAssetAtPath<VanUpgradeTrack>("Assets/AzulonTask/Content/Settings/VanUpgradeTrack.asset");
+            var track = AssetDatabase.LoadAssetAtPath<VanUpgradeModel>("Assets/AzulonTask/Content/Settings/VanUpgradeTrack.asset");
             var box = _van.CargoBox;
             var keep = box.InnerSize;
             var wheels = new List<Renderer>();
             var spins = new List<(Transform wheel, Quaternion rotation)>();
             foreach (var renderer in _van.GetComponentsInChildren<Renderer>())
             {
-                if (!renderer.name.StartsWith("wheel") || renderer.GetComponentInParent<VanCargoBox>())
+                if (!renderer.name.StartsWith("wheel") || renderer.GetComponentInParent<VanCargoBoxView>())
                     continue;
                 wheels.Add(renderer);
                 spins.Add((renderer.transform, renderer.transform.localRotation));
@@ -310,17 +297,13 @@ namespace AzulonTask.World.Editor
 
         private static void CheckBoxMatchesCargo()
         {
-            var expected = (Vector3)_session.Cargo.Size * _van.CargoBay.CellSize;
+            var expected = (Vector3)_model.Cargo.Size * _van.CargoBay.CellSize;
             var ok = (_van.CargoBox.InnerSize - expected).sqrMagnitude < 1e-6f;
             Debug.Log($"CAPTURE box matches cargo: {ok} box {_van.CargoBox.InnerSize:F3} cargo {expected:F3}");
             if (!ok)
                 _failures++;
         }
 
-        /// <summary>
-        /// Share of cargo floor cells (and of one-cell-high tops) that the packing camera sees past the box walls,
-        /// tailgate and lid. Fails the run below 90%.
-        /// </summary>
         private static void MeasureFloor(string label)
         {
             var temp = new List<Collider>();
@@ -342,7 +325,7 @@ namespace AzulonTask.World.Editor
         private static float Visible(List<Collider> blockers, float cellHeight)
         {
             var bay = _van.CargoBay;
-            var size = _session.Cargo.Size;
+            var size = _model.Cargo.Size;
             var origin = _camera.transform.position;
             var seen = 0;
             for (var x = 0; x < size.x; x++)
@@ -364,7 +347,6 @@ namespace AzulonTask.World.Editor
             return (float)seen / (size.x * size.z);
         }
 
-        /// <summary>The grid mapping is exact only when the van body is at rest; packing must start that way.</summary>
         private static void CheckOriginAtRest()
         {
             var bay = _van.CargoBay;
@@ -380,7 +362,7 @@ namespace AzulonTask.World.Editor
         {
             var bay = _van.CargoBay;
             var loaded = 0;
-            foreach (var item in new List<PileItem>(_session.Pile))
+            foreach (var item in new List<PileItemModel>(_model.Pile))
             {
                 if (loaded >= count)
                     break;
@@ -394,17 +376,17 @@ namespace AzulonTask.World.Editor
                 CargoVisuals.Add(visual);
             }
 
-            Debug.Log($"CAPTURE loaded {loaded} items, fill {_session.Cargo.Items.Count}");
+            Debug.Log($"CAPTURE loaded {loaded} items, fill {_model.Cargo.Items.Count}");
         }
 
-        private static bool TryLoadAnywhere(PileItem item, out Cargo.PlacedItem placed)
+        private static bool TryLoadAnywhere(PileItemModel item, out Cargo.PlacedItemModel placed)
         {
-            var size = _session.Cargo.Size;
+            var size = _model.Cargo.Size;
             foreach (var rotated in new[] { false, true })
             for (var z = 0; z < size.z; z++)
             for (var x = 0; x < size.x; x++)
             {
-                if (_session.TryLoad(item, new Vector2Int(x, z), rotated, out placed))
+                if (_model.TryLoad(item, new Vector2Int(x, z), rotated, out placed))
                     return true;
             }
 
@@ -426,7 +408,7 @@ namespace AzulonTask.World.Editor
             PileVisuals.Clear();
         }
 
-        private static void SpawnPileItem(PileItem item)
+        private static void SpawnPileItem(PileItemModel item)
         {
             var center = _stage.PileCenter;
             if (!center)
@@ -443,11 +425,10 @@ namespace AzulonTask.World.Editor
             PileVisuals[item] = visual;
         }
 
-        /// <summary>A furniture model fitted into the item's cells, pivot at its bottom-left-back corner.</summary>
-        private static GameObject ItemVisual(ItemDefinition definition)
+        private static GameObject ItemVisual(ItemModel definition)
         {
             var root = new GameObject(definition.Id);
-            var cells = (Vector3)definition.Size * CargoBay.DefaultCellSize;
+            var cells = (Vector3)definition.Size * CargoBayView.DefaultCellSize;
             var name = Furniture.TryGetValue(definition.Id, out var file) ? file : "cardboardBoxClosed";
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{WorldPaths.Kenney}/Furniture/{name}.fbx");
             var bounds = ModelFootprint.Get(prefab);

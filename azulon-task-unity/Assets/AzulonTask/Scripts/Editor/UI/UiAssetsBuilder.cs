@@ -8,10 +8,6 @@ using UnityEngine.TextCore.LowLevel;
 
 namespace AzulonTask.Editor.UI
 {
-    /// <summary>
-    /// Prepares the UI's assets: sprite import settings (9-slice borders), TMP font assets from the Kenney fonts,
-    /// and the <see cref="UiTheme"/> that ties them together. Safe to run again.
-    /// </summary>
     public static class UiAssetsBuilder
     {
         public const string ArtRoot = "Assets/AzulonTask/Art/UI";
@@ -23,12 +19,10 @@ namespace AzulonTask.Editor.UI
         private const string Ascii =
             " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
 
-        /// <summary>Extra symbols the body font carries; the heading font falls back to it for them.</summary>
         private const string Symbols = "\u00D7\u00B7\u2013\u2192\u2022";
 
         private const string LiberationSansPath = "Assets/TextMesh Pro/Fonts/LiberationSans.ttf";
 
-        /// <summary>TMP shaders and settings ship as a package inside uGUI; the project needs them once. True if it started an import.</summary>
         public static bool ImportTmpEssentials()
         {
             if (AssetDatabase.IsValidFolder("Assets/TextMesh Pro"))
@@ -44,7 +38,6 @@ namespace AzulonTask.Editor.UI
 
         public static void ConfigureSprites()
         {
-            // Borders are in pixels of the 2x ("Double") Kenney sprites: left, bottom, right, top.
             Configure("ui_panel", new Vector4(22, 22, 22, 22));
             Configure("ui_rounded", new Vector4(24, 24, 24, 24));
             Configure("ui_button_depth", new Vector4(24, 34, 24, 24));
@@ -55,7 +48,6 @@ namespace AzulonTask.Editor.UI
                 Configure(name, Vector4.zero);
         }
 
-        /// <summary>A static SDF font asset (atlas baked now, so Play mode never rewrites it).</summary>
         public static TMP_FontAsset BuildFont(string fontPath, string assetName, string characters)
         {
             var path = $"{FontsRoot}/{assetName}.asset";
@@ -83,7 +75,6 @@ namespace AzulonTask.Editor.UI
             if (!AssetDatabase.Contains(asset.material))
                 AssetDatabase.AddObjectToAsset(asset.material, asset);
 
-            // Static: the atlas is baked now, so playing the game never rewrites the asset.
             asset.atlasPopulationMode = AtlasPopulationMode.Static;
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
@@ -99,8 +90,6 @@ namespace AzulonTask.Editor.UI
                 AssetDatabase.CreateAsset(theme, ThemePath);
             }
 
-            // Headings and numbers use the Kenney UI pack's font; descriptions use a plain sans for readability
-            // (as in the pack's own sample). Symbols missing from the heading font (x-sign, dot) come from the body font.
             theme.BodyFont = BuildFont(LiberationSansPath, "Body SDF", Ascii + Symbols);
             theme.Font = BuildFont($"{FontsRoot}/Kenney Future.ttf", "KenneyFuture SDF", Ascii);
             theme.Font.fallbackFontAssetTable ??= new System.Collections.Generic.List<TMP_FontAsset>();

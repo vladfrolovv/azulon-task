@@ -4,7 +4,7 @@ using System.Linq;
 using AzulonTask.Cargo;
 using AzulonTask.Packing;
 using AzulonTask.Progress;
-using AzulonTask.Session;
+using AzulonTask.Game;
 using AzulonTask.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -12,13 +12,8 @@ using UnityEngine;
 
 namespace AzulonTask.Editor.Packing
 {
-    /// <summary>
-    /// Renders the packing sandbox at a few moments into PNGs under Temp/Shots, for checking the look without Play mode.
-    /// Drives the view by hand: binds a session, steps physics, grabs and drops items through <see cref="PackingHand"/>.
-    /// </summary>
     public static class PackingSandboxShots
     {
-        // Unity empties Temp/ when it quits, so batch runs can point this elsewhere with PACKING_SHOTS_DIR.
         private static string ShotFolder => System.Environment.GetEnvironmentVariable("PACKING_SHOTS_DIR") is { Length: > 0 } folder ? folder : "Temp/Shots";
         private const int Width = 1600;
         private const int Height = 900;
@@ -27,90 +22,85 @@ namespace AzulonTask.Editor.Packing
         public static void Render()
         {
             Directory.CreateDirectory(ShotFolder);
-            // Without this the first frames render with placeholder shaders.
             ShaderUtil.allowAsyncCompilation = false;
             EditorSceneManager.OpenScene(PackingSandboxBuilder.ScenePath);
             var view = Object.FindAnyObjectByType<PackingView>();
-            var stage = Object.FindAnyObjectByType<PackingStage>();
+            var stage = Object.FindAnyObjectByType<PackingStageView>();
             var camera = stage.Camera;
             var look = AssetDatabase.LoadAssetAtPath<PackingLook>(PackingSandboxBuilder.LookPath);
-            var config = new SerializedObject(Object.FindAnyObjectByType<App.GameContext>()).FindProperty("_config").objectReferenceValue as GameConfig;
+            var config = new SerializedObject(Object.FindAnyObjectByType<App.GameController>()).FindProperty("_config").objectReferenceValue as GameConfig;
 
-            var session = CreateSession(config, out var seed);
-            Debug.Log($"SHOTS seed {seed}, pile: {string.Join(", ", session.Pile.Select(item => item.Definition.Id))}");
+            var model = CreateSession(config, out var seed);
+            Debug.Log($"SHOTS seed {seed}, pile: {string.Join(", ", model.Pile.Select(item => item.Definition.Id))}");
 
             var previousMode = Physics.simulationMode;
             Physics.simulationMode = SimulationMode.Script;
             try
             {
-                view.Bind(session, stage, look);
+                view.Bind(model, stage, look);
                 view.DropPendingItems();
                 Simulate(4f);
-                session.BeginPacking();
+                model.BeginPacking();
                 view.FinishAnimations();
 
                 View(camera, PackingSandboxBuilder.OverviewCamera);
                 Shoot(camera, "01_pile_settled");
 
-                var hand = view.Hand;
+                var controller = view.Controller;
                 var bay = stage.CargoBay;
 
-                // Hover highlight on a pile item.
                 var hoverTarget = PileView(view, "loungeSofa") ?? view.Items.First();
-                hand.Hover(RayTo(camera, hoverTarget.FootprintCentre + Vector3.up * 0.15f));
-                Debug.Log($"SHOTS hover: {(hand.Hovered ? hand.Hovered.Definition.Id : "nothing")}");
+                controller.Hover(RayTo(camera, hoverTarget.FootprintCentre + Vector3.up * 0.15f));
+                Debug.Log($"SHOTS hover: {(controller.Hovered ? controller.Hovered.Definition.Id : "nothing")}");
                 view.FinishAnimations();
                 Shoot(camera, "02_hover");
-                hand.ClearHover();
+                controller.ClearHover();
 
-                // Held over the van with a green ghost.
                 var sofa = PileView(view, "loungeSofa") ?? view.Items.First(item => item.State == PackingItemState.Pile);
-                hand.Grab(sofa, RayTo(camera, sofa.FootprintCentre));
-                hand.MoveTo(RayToColumn(camera, bay, session, sofa, new Vector2Int(0, 0), false));
-                hand.SnapToTarget();
-                hand.SimulateSway(new Vector3(-1.5f, 0f, 0.6f));
+                controller.Grab(sofa, RayTo(camera, sofa.FootprintCentre));
+                controller.MoveTo(RayToColumn(camera, bay, model, sofa, new Vector2Int(0, 0), false));
+                controller.SnapToTarget();
+                controller.SimulateSway(new Vector3(-1.5f, 0f, 0.6f));
                 View(camera, PackingSandboxBuilder.PackingCamera);
                 Shoot(camera, "03_green_ghost");
                 View(camera, PackingSandboxBuilder.OverviewCamera);
                 Shoot(camera, "03b_green_ghost_overview");
-                hand.Release();
+                controller.Release();
                 view.FinishAnimations();
 
-                // Fill a few spots, then hold a heavy item over a stack for a red ghost.
-                LoadAnywhere(view, camera, session, bay, "cardboardBoxClosed", "loungeChair", "desk");
+                LoadAnywhere(view, camera, model, bay, "cardboardBoxClosed", "loungeChair", "desk");
                 var red = PileView(view, "washer") ?? PileView(view, "bathtub") ?? view.Items.First(item => item.State == PackingItemState.Pile);
-                var stackColumn = RefusedColumn(session, red);
-                Debug.Log($"SHOTS red ghost: {red.Definition.Id} over {stackColumn}: {session.PreviewLoad(red.Definition, stackColumn, false).Reason}");
-                hand.Grab(red, RayTo(camera, red.FootprintCentre));
-                hand.MoveTo(RayToColumn(camera, bay, session, red, stackColumn, false));
-                hand.SnapToTarget();
+                var stackColumn = RefusedColumn(model, red);
+                Debug.Log($"SHOTS red ghost: {red.Definition.Id} over {stackColumn}: {model.PreviewLoad(red.Definition, stackColumn, false).Reason}");
+                controller.Grab(red, RayTo(camera, red.FootprintCentre));
+                controller.MoveTo(RayToColumn(camera, bay, model, red, stackColumn, false));
+                controller.SnapToTarget();
                 View(camera, PackingSandboxBuilder.PackingCamera);
                 Shoot(camera, "04_red_ghost");
-                hand.Release();
+                controller.Release();
                 view.FinishAnimations();
                 Simulate(2f);
 
-                LoadAnywhere(view, camera, session, bay, null, null, null, null);
+                LoadAnywhere(view, camera, model, bay, null, null, null, null);
                 view.FinishAnimations();
                 Simulate(2f);
                 Shoot(camera, "05_half_packed");
                 View(camera, PackingSandboxBuilder.OverviewCamera);
                 Shoot(camera, "05b_half_packed_overview");
 
-                // An item with something on top: the refusal label.
-                var buried = session.Cargo.Items.FirstOrDefault(item => session.Cargo.HasItemsOnTop(item));
+                var buried = model.Cargo.Items.FirstOrDefault(item => model.Cargo.HasItemsOnTop(item));
                 if (buried != null)
                 {
                     var buriedView = view.Find(buried);
                     Physics.SyncTransforms();
-                    var grabbed = hand.Press(RayToVisiblePart(camera, buriedView));
-                    Debug.Log($"SHOTS blocked press on {buried.Definition.Id}: hovered {(hand.Hovered ? hand.Hovered.Definition.Id : "nothing")}, grabbed {grabbed}");
+                    var grabbed = controller.Press(RayToVisiblePart(camera, buriedView));
+                    Debug.Log($"SHOTS blocked press on {buried.Definition.Id}: hovered {(controller.Hovered ? controller.Hovered.Definition.Id : "nothing")}, grabbed {grabbed}");
                     View(camera, PackingSandboxBuilder.PackingCamera);
                     Shoot(camera, "06_blocked");
                 }
 
-                Debug.Log($"SHOTS done: {session.Cargo.Items.Count} items in van, fill {session.Cargo.FillRatio:P0}");
-                PackingSandboxChecks.Run(view, session, camera);
+                Debug.Log($"SHOTS done: {model.Cargo.Items.Count} items in van, fill {model.Cargo.FillRatio:P0}");
+                PackingSandboxChecks.Run(view, model, camera);
             }
             finally
             {
@@ -118,53 +108,51 @@ namespace AzulonTask.Editor.Packing
             }
         }
 
-        private static GameSession CreateSession(GameConfig config, out int seed)
+        private static GameModel CreateSession(GameConfig config, out int seed)
         {
-            // Find a seed whose pile has a sofa and a heavy item, so every shot has what it needs.
             for (seed = 1; seed < 200; seed++)
             {
-                var session = new GameSession(config, new MemoryProgressStorage(), seed);
-                session.StartHouse();
-                var ids = session.Pile.Select(item => item.Definition.Id).ToList();
+                var model = new GameModel(config, new MemoryProgressStorage(), seed);
+                model.StartHouse();
+                var ids = model.Pile.Select(item => item.Definition.Id).ToList();
                 if (ids.Contains("loungeSofa") && (ids.Contains("washer") || ids.Contains("bathtub")))
-                    return session;
+                    return model;
             }
 
-            var fallback = new GameSession(config, new MemoryProgressStorage(), 1);
+            var fallback = new GameModel(config, new MemoryProgressStorage(), 1);
             fallback.StartHouse();
             return fallback;
         }
 
-        private static void LoadAnywhere(PackingView view, Camera camera, GameSession session, CargoBay bay, params string[] ids)
+        private static void LoadAnywhere(PackingView view, Camera camera, GameModel model, CargoBayView bay, params string[] ids)
         {
             foreach (var id in ids)
             {
                 var item = id != null
                     ? PileView(view, id)
-                    : view.Items.Where(candidate => candidate.State == PackingItemState.Pile).OrderByDescending(candidate => candidate.Definition.CellCount).FirstOrDefault(candidate => FindSpot(session, candidate, out _, out _));
-                if (item == null || !FindSpot(session, item, out var column, out var rotated))
+                    : view.Items.Where(candidate => candidate.State == PackingItemState.Pile).OrderByDescending(candidate => candidate.Definition.CellCount).FirstOrDefault(candidate => FindSpot(model, candidate, out _, out _));
+                if (item == null || !FindSpot(model, item, out var column, out var rotated))
                     continue;
 
-                view.Hand.Grab(item, RayTo(camera, item.FootprintCentre));
+                view.Controller.Grab(item, RayTo(camera, item.FootprintCentre));
                 if (rotated)
-                    view.Hand.Rotate();
-                view.Hand.MoveTo(RayToColumn(camera, bay, session, item, column, rotated));
-                view.Hand.Release();
+                    view.Controller.Rotate();
+                view.Controller.MoveTo(RayToColumn(camera, bay, model, item, column, rotated));
+                view.Controller.Release();
                 view.FinishAnimations();
             }
         }
 
-        /// <summary>The lowest allowed spot, back to front.</summary>
-        private static bool FindSpot(GameSession session, PackingItem item, out Vector2Int column, out bool rotated)
+        private static bool FindSpot(GameModel model, PackingItemView item, out Vector2Int column, out bool rotated)
         {
             var best = int.MaxValue;
             column = default;
             rotated = false;
             foreach (var turn in new[] { false, true })
-            for (var z = 0; z < session.Cargo.Size.z; z++)
-            for (var x = 0; x < session.Cargo.Size.x; x++)
+            for (var z = 0; z < model.Cargo.Size.z; z++)
+            for (var x = 0; x < model.Cargo.Size.x; x++)
             {
-                var result = session.PreviewLoad(item.Definition, new Vector2Int(x, z), turn);
+                var result = model.PreviewLoad(item.Definition, new Vector2Int(x, z), turn);
                 if (!result.IsValid)
                     continue;
                 var score = result.Origin.y * 100 + z * 10 + x;
@@ -178,19 +166,18 @@ namespace AzulonTask.Editor.Packing
             return best != int.MaxValue;
         }
 
-        private static PackingItem PileView(PackingView view, string id)
+        private static PackingItemView PileView(PackingView view, string id)
         {
             return view.Items.FirstOrDefault(item => item.State == PackingItemState.Pile && item.Definition.Id == id);
         }
 
-        /// <summary>A column where the item is refused for a rule reason (not size), to show a red ghost with a clear reason.</summary>
-        private static Vector2Int RefusedColumn(GameSession session, PackingItem item)
+        private static Vector2Int RefusedColumn(GameModel model, PackingItemView item)
         {
             var fallback = Vector2Int.zero;
-            for (var z = 0; z < session.Cargo.Size.z; z++)
-            for (var x = 0; x < session.Cargo.Size.x; x++)
+            for (var z = 0; z < model.Cargo.Size.z; z++)
+            for (var x = 0; x < model.Cargo.Size.x; x++)
             {
-                var result = session.PreviewLoad(item.Definition, new Vector2Int(x, z), false);
+                var result = model.PreviewLoad(item.Definition, new Vector2Int(x, z), false);
                 if (result.IsValid)
                     continue;
                 if (result.Reason.Contains("heavy"))
@@ -201,17 +188,15 @@ namespace AzulonTask.Editor.Packing
             return fallback;
         }
 
-        /// <summary>A pointer ray that puts the item's footprint centre over the middle of the given column.</summary>
-        internal static Ray RayToColumn(Camera camera, CargoBay bay, GameSession session, PackingItem item, Vector2Int column, bool rotated)
+        internal static Ray RayToColumn(Camera camera, CargoBayView bay, GameModel model, PackingItemView item, Vector2Int column, bool rotated)
         {
-            var size = CargoGrid.RotatedSize(item.Definition.Size, rotated);
+            var size = CargoModel.RotatedSize(item.Definition.Size, rotated);
             var look = AssetDatabase.LoadAssetAtPath<PackingLook>(PackingSandboxBuilder.LookPath);
-            var cell = new Vector3(column.x + size.x * 0.5f, session.Cargo.Size.y + look.CarryHeight / bay.CellSize, column.y + size.z * 0.5f);
+            var cell = new Vector3(column.x + size.x * 0.5f, model.Cargo.Size.y + look.CarryHeight / bay.CellSize, column.y + size.z * 0.5f);
             return RayTo(camera, bay.CellToWorld(cell));
         }
 
-        /// <summary>A ray that hits the item itself rather than what rests on it.</summary>
-        internal static Ray RayToVisiblePart(Camera camera, PackingItem item)
+        internal static Ray RayToVisiblePart(Camera camera, PackingItemView item)
         {
             var collider = item.GetComponentInChildren<Collider>();
             var bounds = collider.bounds;
@@ -222,7 +207,7 @@ namespace AzulonTask.Editor.Packing
                     Mathf.Lerp(bounds.min.y, bounds.max.y, Random.value),
                     Mathf.Lerp(bounds.min.z, bounds.max.z, Random.value));
                 var ray = RayTo(camera, point);
-                if (Physics.Raycast(ray, out var hit) && hit.collider.GetComponentInParent<PackingItem>() == item)
+                if (Physics.Raycast(ray, out var hit) && hit.collider.GetComponentInParent<PackingItemView>() == item)
                     return ray;
             }
 
@@ -241,11 +226,10 @@ namespace AzulonTask.Editor.Packing
                 Physics.Simulate(0.02f);
         }
 
-        /// <summary>Moves the camera and turns labels to it (their LateUpdate doesn't run outside Play mode).</summary>
         private static void View(Camera camera, (Vector3 position, Vector3 target) pose)
         {
             PackingSandboxBuilder.PlaceCamera(camera, pose);
-            foreach (var billboard in Object.FindObjectsByType<Feel.Billboard>(FindObjectsInactive.Include))
+            foreach (var billboard in Object.FindObjectsByType<Feel.BillboardView>(FindObjectsInactive.Include))
                 billboard.Face();
         }
 
@@ -255,7 +239,6 @@ namespace AzulonTask.Editor.Packing
         {
             if (!_warmedUp)
             {
-                // The very first render in a batch run comes out unlit; render once and throw it away.
                 _warmedUp = true;
                 Shoot(camera, "warmup");
                 File.Delete($"{ShotFolder}/packing_warmup.png");

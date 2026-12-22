@@ -26,24 +26,29 @@ Progress is saved to a file. To start over, untick **Save Progress** on the `Gam
 
 ```
 Assets/AzulonTask/Scripts/
-  Runtime/Core/          game rules in plain C#, no scene objects (assembly AzulonTask.Core)
+  Runtime/Models/        game rules in plain C#, no scene objects (assembly AzulonTask.Models)
     Cargo/               3D grid, placement checks
-    Items/               ItemDefinition, ItemRule and the rules
+    Items/               ItemModel, ItemRule and the rules
     Economy/             payout, wallet, load grade
     Progress/            save data
-    Session/             GameSession: the one entry point for every change
-  Runtime/Presentation/  views (assembly AzulonTask.Presentation)
+    Game/                GameModel: the one entry point for every change
+  Runtime/Controllers/   input and game flow
+    App/                 GameController: creates the model and starts the game
+    Packing/             PackingController: grab, turn, drop
+    World/               DeliveryController: arrive, open, close, drive off
+    UI/                  GameUiController: which screen is shown when
+  Runtime/Views/         what the player sees
     World/               street, van, camera, cargo bay
-    Packing/             pile, hand, ghost, grid visual
+    Packing/             pile, ghost, cargo grid
     UI/                  HUD, packing panel, item tooltip, result card
   Editor/                content tools, scene and prefab builders, playtests
-Tests/EditMode/          cargo grid, payout and session tests
+Tests/EditMode/          cargo, payout and game model tests
 ```
 
 Three rules hold the project together:
 
-1. **Core never references Presentation or scene objects.** The rules can be tested without a scene.
-2. **Views change the game only through `GameSession`.** They call it and listen to its events.
+1. **Models never reference views, controllers or scene objects.** The rules can be tested without a scene.
+2. **The game changes only through `GameModel`.** Views and controllers call it and listen to its events.
 3. **New items and behaviours are data.** A new item is one asset. A new behaviour is one `ItemRule` subclass and one asset.
 
 ## Add an item

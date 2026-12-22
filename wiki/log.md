@@ -95,3 +95,11 @@ Append-only, newest at the bottom. Format: `## [YYYY-MM-DD] <op> | <title>` plus
 ## [2026-12-22] update | Scene renamed from Game.unity to Gameplay.unity; GameSceneBuilder, README and pages follow the new name
 - by: claude (claude-opus-5-6)
 - pages: systems/architecture.md,systems/ui.md
+
+## [2026-12-22] update | Scripts split into Models, Controllers and Views; GameSession, CargoGrid, Wallet, CollectionLog, DeliveryDirector, PackingHand and GameUI renamed to GameModel, CargoModel, WalletModel, CollectionModel, DeliveryController, PackingController and GameUiController; all code comments removed
+- by: claude (claude-opus-5-6)
+- pages: systems/architecture.md,systems/packing.md,systems/ui.md,systems/world.md,concepts/van-packing.md,workflows/add-an-item.md
+
+## [2026-12-22] update | Model, View and Controller suffixes added to 34 more classes, for example ItemDefinition to ItemModel, CargoBay to CargoBayView, GameContext to GameController; naming rule written down
+- by: claude (claude-opus-5-6)
+- pages: systems/architecture.md,systems/packing.md,systems/ui.md,systems/world.md,concepts/van-packing.md,workflows/add-an-item.md

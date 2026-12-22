@@ -5,10 +5,6 @@ using UnityEngine;
 
 namespace AzulonTask.Editor.Content
 {
-    /// <summary>
-    /// Writes the serialized fields of items and rules from editor tools, the same way the inspector does,
-    /// so Core types keep their fields private.
-    /// </summary>
     public static class ItemAssetEditing
     {
         public static void SetText(Object asset, string displayName, string description)
@@ -19,7 +15,7 @@ namespace AzulonTask.Editor.Content
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        public static void SetItemData(ItemDefinition item, string id, Rarity rarity, int value, Vector3Int size)
+        public static void SetItemData(ItemModel item, string id, Rarity rarity, int value, Vector3Int size)
         {
             var so = new SerializedObject(item);
             so.FindProperty("_id").stringValue = id;
@@ -29,14 +25,13 @@ namespace AzulonTask.Editor.Content
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        public static void SetSize(ItemDefinition item, Vector3Int size) => SetObjectField(item, "_size", so => so.vector3IntValue = size);
+        public static void SetSize(ItemModel item, Vector3Int size) => SetObjectField(item, "_size", so => so.vector3IntValue = size);
 
-        public static void SetIcon(ItemDefinition item, Sprite icon) => SetObjectField(item, "_icon", so => so.objectReferenceValue = icon);
+        public static void SetIcon(ItemModel item, Sprite icon) => SetObjectField(item, "_icon", so => so.objectReferenceValue = icon);
 
-        public static void SetPrefab(ItemDefinition item, GameObject prefab) => SetObjectField(item, "_prefab", so => so.objectReferenceValue = prefab);
+        public static void SetPrefab(ItemModel item, GameObject prefab) => SetObjectField(item, "_prefab", so => so.objectReferenceValue = prefab);
 
-        /// <summary>Adds a rule to an item unless it already has it.</summary>
-        public static void AddRule(ItemDefinition item, ItemRule rule)
+        public static void AddRule(ItemModel item, ItemRule rule)
         {
             foreach (var existing in item.Rules)
             {
@@ -51,7 +46,7 @@ namespace AzulonTask.Editor.Content
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        public static void SetSetBonus(Object setRule, string setName, float bonus, IEnumerable<ItemDefinition> members)
+        public static void SetSetBonus(Object setRule, string setName, float bonus, IEnumerable<ItemModel> members)
         {
             var so = new SerializedObject(setRule);
             so.FindProperty("_setName").stringValue = setName;

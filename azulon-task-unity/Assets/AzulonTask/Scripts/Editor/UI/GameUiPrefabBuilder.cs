@@ -9,10 +9,6 @@ using static AzulonTask.Editor.UI.UiKit;
 
 namespace AzulonTask.Editor.UI
 {
-    /// <summary>
-    /// Builds <c>Prefabs/UI/GameUI.prefab</c> in code: canvas, HUD, packing panel, item card, toasts, receipt with the
-    /// upgrade card, catalogue and confetti, all wired to their views. Run again after changing the layout.
-    /// </summary>
     public static class GameUiPrefabBuilder
     {
         public const string PrefabPath = "Assets/AzulonTask/Prefabs/UI/GameUI.prefab";
@@ -38,7 +34,7 @@ namespace AzulonTask.Editor.UI
             var audio = root.AddComponent<AudioSource>();
             audio.playOnAwake = false;
             audio.spatialBlend = 0f;
-            var sounds = Add<UiSounds>(root.transform,
+            var sounds = Add<UiSoundsView>(root.transform,
                 ("_source", audio),
                 ("_click", UiAssetsBuilder.Clip("click-a")),
                 ("_tick", UiAssetsBuilder.Clip("tap-a")),
@@ -47,8 +43,6 @@ namespace AzulonTask.Editor.UI
                 ("_error", UiAssetsBuilder.Clip("switch-b")));
 
             var rect = (RectTransform)root.transform;
-            // Draw order: world-facing panels, then the receipt, then the HUD (its coins count up over the receipt),
-            // then the catalogue, toasts and confetti on top.
             var packing = BuildPacking(rect);
             var card = BuildItemCard(rect);
             var receipt = BuildReceipt(rect);
@@ -57,7 +51,7 @@ namespace AzulonTask.Editor.UI
             var toasts = BuildToasts(rect);
             var confetti = BuildConfetti(rect);
 
-            Add<GameUI>(root.transform,
+            Add<GameUiController>(root.transform,
                 ("_theme", theme),
                 ("_sounds", sounds),
                 ("_hud", hud),
@@ -76,9 +70,6 @@ namespace AzulonTask.Editor.UI
             return prefab;
         }
 
-        // ---------------------------------------------------------------- HUD
-
-        /// <summary>The soft white pill every HUD piece, the packing panel and the tooltip sit on.</summary>
         private static Image Pill(RectTransform parent, string name, float alpha = 0.94f)
         {
             var color = T.PanelColor;
@@ -98,7 +89,7 @@ namespace AzulonTask.Editor.UI
             var coins = _kit.Text(coinsPill, "Value", "0", 34f, T.Ink);
             At(coins.rectTransform, new Vector2(0f, 0.5f), new Vector2(66f, 0f), new Vector2(146f, 52f));
             NoWrap(coins);
-            var countUp = Add<CountUpLabel>(coins, ("_label", coins));
+            var countUp = Add<CountUpLabelView>(coins, ("_label", coins));
             var delta = _kit.Text(hud, "CoinsDelta", "+0", 28f, T.Good);
             At(delta.rectTransform, new Vector2(0f, 1f), new Vector2(90f, -94f), new Vector2(220f, 40f));
             NoWrap(delta);
@@ -115,7 +106,6 @@ namespace AzulonTask.Editor.UI
             van.fontSizeMin = 16f;
             van.fontSizeMax = 24f;
 
-            // Hidden unless the next van level can be bought right now (between houses).
             var upgrade = _kit.Button(hud, "Buy", T.Rounded, T.Good, "", 20f, Color.white, out var upgradeTitle);
             upgrade.image.pixelsPerUnitMultiplier = 1.6f;
             var upgradeRect = At((RectTransform)upgrade.transform, new Vector2(0f, 1f), new Vector2(576f, HudTop), new Vector2(190f, HudHeight));
@@ -157,8 +147,6 @@ namespace AzulonTask.Editor.UI
                 ("_catalogueButton", catalogueButton));
         }
 
-        // ---------------------------------------------------------------- Packing panel
-
         private static PackingPanelView BuildPacking(RectTransform root)
         {
             var host = Fill(Rect("Packing", root));
@@ -171,7 +159,7 @@ namespace AzulonTask.Editor.UI
             var pay = _kit.Text(payBlock, "Value", "0", 44f, T.Ink);
             At(pay.rectTransform, new Vector2(0f, 0.5f), new Vector2(52f, 0f), new Vector2(190f, 56f));
             NoWrap(pay);
-            var payCount = Add<CountUpLabel>(pay, ("_label", pay));
+            var payCount = Add<CountUpLabelView>(pay, ("_label", pay));
             var fillPercent = _kit.Text(payBlock, "FillPercent", "0%", 24f, T.Muted, TextAlignmentOptions.MidlineRight);
             At(fillPercent.rectTransform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(80f, 40f));
             NoWrap(fillPercent);
@@ -215,7 +203,6 @@ namespace AzulonTask.Editor.UI
                 ("_deliverLabel", deliverLabel),
                 ("_deliverIcon", deliverIcon.gameObject));
         }
-        // ---------------------------------------------------------------- Item details (card and catalogue)
 
         private static ItemDetailsView BuildItemDetails(RectTransform parent, RectOffset padding)
         {
@@ -326,7 +313,7 @@ namespace AzulonTask.Editor.UI
             name.fontSizeMin = 14f;
             name.fontSizeMax = 20f;
             var rarity = _kit.Text(header, "Rarity", "COMMON", 13f, T.Common);
-            At(rarity.rectTransform, new Vector2(0f, 0f), new Vector2(64f, 2f), new Vector2(98f, 22f)); // fits UNCOMMON
+            At(rarity.rectTransform, new Vector2(0f, 0f), new Vector2(64f, 2f), new Vector2(98f, 22f));
             rarity.characterSpacing = 2f;
             NoWrap(rarity);
             At(_kit.Icon(header, "Coin", T.Coin).rectTransform, new Vector2(0f, 0f), new Vector2(166f, 4f), new Vector2(18f, 18f));
@@ -347,7 +334,6 @@ namespace AzulonTask.Editor.UI
             var chip = BuildRuleChip(rules);
             var rulesRow = rules.gameObject;
 
-            // Wraps; the card grows to show the whole line.
             var line = _kit.Text(panel, "Line", "", 14f, T.Muted, body: true);
 
             return Add<ItemCardView>(host,
@@ -378,7 +364,6 @@ namespace AzulonTask.Editor.UI
             NoWrap(name);
             return Add<RuleChipView>(chip, ("_chip", chip), ("_icon", icon), ("_name", name));
         }
-        // ---------------------------------------------------------------- Toasts and confetti
 
         private static ToastView BuildToasts(RectTransform root)
         {
@@ -403,22 +388,20 @@ namespace AzulonTask.Editor.UI
             subtitle.enableAutoSizing = true;
             subtitle.fontSizeMin = 13f;
             subtitle.fontSizeMax = 20f;
-            var view = Add<Toast>(toast, ("_group", group), ("_badge", badge), ("_icon", icon), ("_title", title), ("_subtitle", subtitle));
+            var view = Add<ToastEntryView>(toast, ("_group", group), ("_badge", badge), ("_icon", icon), ("_title", title), ("_subtitle", subtitle));
             return Add<ToastView>(host, ("_template", view));
         }
 
-        private static ConfettiBurst BuildConfetti(RectTransform root)
+        private static ConfettiView BuildConfetti(RectTransform root)
         {
             var host = Fill(Rect("Confetti", root));
             var piece = _kit.Image(host, "Piece", T.Rounded, Color.white);
             piece.type = Image.Type.Simple;
             piece.preserveAspect = false;
             At(piece.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(14f, 22f));
-            piece.gameObject.SetActive(false); // template only; ConfettiBurst clones it
-            return Add<ConfettiBurst>(host, ("_pieceTemplate", piece));
+            piece.gameObject.SetActive(false);
+            return Add<ConfettiView>(host, ("_pieceTemplate", piece));
         }
-
-        // ---------------------------------------------------------------- Result moment
 
         private static ReceiptView BuildReceipt(RectTransform root)
         {
@@ -445,7 +428,7 @@ namespace AzulonTask.Editor.UI
             var total = _kit.Text(totalBlock, "Value", "0", 88f, T.Ink, TextAlignmentOptions.MidlineLeft);
             total.rectTransform.sizeDelta = new Vector2(10f, 104f);
             NoWrap(total);
-            var totalCount = Add<CountUpLabel>(total, ("_label", total));
+            var totalCount = Add<CountUpLabelView>(total, ("_label", total));
 
             var banner = _kit.Rounded(panel, "GradeBanner", T.Perfect).rectTransform;
             At(banner, new Vector2(0.5f, 1f), new Vector2(0f, -206f), new Vector2(420f, 60f), new Vector2(0.5f, 0.5f));
@@ -455,7 +438,6 @@ namespace AzulonTask.Editor.UI
             NoWrap(bannerText);
             bannerText.outlineWidth = 0.15f;
             bannerText.outlineColor = new Color32(0, 0, 0, 60);
-            // The stars hang off the ends of the banner, clear of the text.
             At(_kit.Icon(banner, "StarLeft", T.Star).rectTransform, new Vector2(0f, 0.5f), new Vector2(-30f, 2f), new Vector2(40f, 40f));
             At(_kit.Icon(banner, "StarRight", T.Star).rectTransform, new Vector2(1f, 0.5f), new Vector2(30f, 2f), new Vector2(40f, 40f));
 
@@ -484,7 +466,6 @@ namespace AzulonTask.Editor.UI
                 ("_nextButton", next),
                 ("_nextRect", next.transform));
         }
-        // ---------------------------------------------------------------- Catalogue
 
         private static CatalogueView BuildCatalogue(RectTransform root)
         {
@@ -592,14 +573,12 @@ namespace AzulonTask.Editor.UI
                 ("_delivered", delivered));
         }
 
-        // ---------------------------------------------------------------- Pieces
-
-        private static FillBar BuildBar(RectTransform parent, string name, Color track, Color fill)
+        private static FillBarView BuildBar(RectTransform parent, string name, Color track, Color fill)
         {
             var bar = _kit.Image(parent, name, T.Bar, track);
             var fillImage = _kit.Image(bar.rectTransform, "Fill", T.Bar, fill);
             Fill(fillImage.rectTransform);
-            return Add<FillBar>(bar, ("_fill", fillImage.rectTransform), ("_fillImage", fillImage));
+            return Add<FillBarView>(bar, ("_fill", fillImage.rectTransform), ("_fillImage", fillImage));
         }
 
         private static RectTransform Marker(RectTransform barArea, string name, Color color)
@@ -653,7 +632,6 @@ namespace AzulonTask.Editor.UI
             return caption;
         }
 
-        /// <summary>A thin line across the parent, at <paramref name="top"/> from the top or <paramref name="bottom"/> from the bottom.</summary>
         private static void Divider(RectTransform parent, float top, float inset = 28f, float bottom = -1f)
         {
             var line = _kit.Rounded(parent, "Divider", new Color(T.Muted.r, T.Muted.g, T.Muted.b, 0.25f), 12f).rectTransform;
@@ -688,14 +666,13 @@ namespace AzulonTask.Editor.UI
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        /// <summary>Fails the build if any view reference was left empty (scene references excepted).</summary>
         private static void Validate(GameObject root)
         {
             var allowedEmpty = new HashSet<string> { "_gameContext", "_packingStage", "m_Script" };
             var problems = new StringBuilder();
             foreach (var behaviour in root.GetComponentsInChildren<MonoBehaviour>(true))
             {
-                if (behaviour.GetType().Namespace != typeof(GameUI).Namespace)
+                if (behaviour.GetType().Namespace != typeof(GameUiController).Namespace)
                     continue;
                 var property = new SerializedObject(behaviour).GetIterator();
                 while (property.NextVisible(true))

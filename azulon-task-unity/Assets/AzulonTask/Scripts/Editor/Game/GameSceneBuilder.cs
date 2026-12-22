@@ -4,7 +4,7 @@ using AzulonTask.Editor.Content;
 using AzulonTask.Editor.Packing;
 using AzulonTask.Editor.UI;
 using AzulonTask.Packing;
-using AzulonTask.Session;
+using AzulonTask.Game;
 using AzulonTask.UI;
 using AzulonTask.World;
 using UnityEditor;
@@ -13,11 +13,6 @@ using UnityEngine;
 
 namespace AzulonTask.Editor.Game
 {
-    /// <summary>
-    /// Builds Gameplay.unity, the scene the player runs: GameContext with the real GameConfig, one PackingStage,
-    /// the World prefab (street, van, camera, director), the packing view and the GameUI prefab.
-    /// Makes it the only scene in the build. The prefabs and assets must already exist (their own builders make them).
-    /// </summary>
     public static class GameSceneBuilder
     {
         public const string ScenePath = "Assets/AzulonTask/Scenes/Gameplay.unity";
@@ -28,19 +23,18 @@ namespace AzulonTask.Editor.Game
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            // Load assets after NewScene: it unloads unreferenced assets.
             var config = Load<GameConfig>(ContentPaths.GameConfig);
             var look = Load<PackingLook>(PackingSandboxBuilder.LookPath);
             var worldPrefab = Load<GameObject>(WorldPrefabPath);
             var uiPrefab = Load<GameObject>(GameUiPrefabBuilder.PrefabPath);
 
-            var context = new GameObject("Game Context").AddComponent<GameContext>();
+            var context = new GameObject("Game Context").AddComponent<GameController>();
             Set(context, "_config", config);
 
-            var stage = new GameObject("Packing Stage").AddComponent<PackingStage>();
+            var stage = new GameObject("Packing Stage").AddComponent<PackingStageView>();
 
             var world = (GameObject)PrefabUtility.InstantiatePrefab(worldPrefab, scene);
-            var director = world.GetComponentInChildren<DeliveryDirector>();
+            var director = world.GetComponentInChildren<DeliveryController>();
             Set(director, "_context", context);
             Set(director, "_stage", stage);
             Set(stage, "_camera", world.GetComponentInChildren<Camera>());
@@ -50,11 +44,11 @@ namespace AzulonTask.Editor.Game
             Set(packing, "_stage", stage);
             Set(packing, "_look", look);
 
-            var ui = ((GameObject)PrefabUtility.InstantiatePrefab(uiPrefab, scene)).GetComponent<GameUI>();
+            var ui = ((GameObject)PrefabUtility.InstantiatePrefab(uiPrefab, scene)).GetComponent<GameUiController>();
             ui.SetSceneReferences(context, stage);
             EditorUtility.SetDirty(ui);
 
-            world.GetComponentInChildren<WorldAtmosphere>().Apply();
+            world.GetComponentInChildren<AtmosphereView>().Apply();
 
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath)!);
             EditorSceneManager.SaveScene(scene, ScenePath);

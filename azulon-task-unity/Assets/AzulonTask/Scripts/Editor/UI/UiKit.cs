@@ -8,7 +8,6 @@ using Object = UnityEngine.Object;
 
 namespace AzulonTask.Editor.UI
 {
-    /// <summary>Small factory for building uGUI hierarchies in code, with the theme's sprites and fonts.</summary>
     public sealed class UiKit
     {
         public UiKit(UiTheme theme)
@@ -17,8 +16,6 @@ namespace AzulonTask.Editor.UI
         }
 
         public UiTheme Theme { get; }
-
-        // ---- Rects ----
 
         public static RectTransform Rect(string name, Transform parent)
         {
@@ -29,7 +26,6 @@ namespace AzulonTask.Editor.UI
             return rect;
         }
 
-        /// <summary>Anchors at one point (<paramref name="anchor"/>) with the same pivot; position and size in pixels.</summary>
         public static RectTransform At(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size, Vector2? pivot = null)
         {
             rect.anchorMin = anchor;
@@ -40,7 +36,6 @@ namespace AzulonTask.Editor.UI
             return rect;
         }
 
-        /// <summary>Stretches to the parent with insets.</summary>
         public static RectTransform Fill(RectTransform rect, float left = 0f, float right = 0f, float top = 0f, float bottom = 0f)
         {
             rect.anchorMin = Vector2.zero;
@@ -51,7 +46,6 @@ namespace AzulonTask.Editor.UI
             return rect;
         }
 
-        /// <summary>Stretches across the parent's width, at a fixed height from the top.</summary>
         public static RectTransform TopRow(RectTransform rect, float top, float height, float left = 0f, float right = 0f)
         {
             rect.anchorMin = new Vector2(0f, 1f);
@@ -71,8 +65,6 @@ namespace AzulonTask.Editor.UI
             rect.offsetMax = new Vector2(-right, bottom + height);
             return rect;
         }
-
-        // ---- Graphics ----
 
         public Image Image(Transform parent, string name, Sprite sprite, Color color, float pixelsPerUnitMultiplier = 2f)
         {
@@ -123,7 +115,6 @@ namespace AzulonTask.Editor.UI
             return label;
         }
 
-        /// <summary>A button with a sliced background and a centred label.</summary>
         public Button Button(Transform parent, string name, Sprite sprite, Color color, string text, float fontSize, Color textColor, out TextMeshProUGUI label)
         {
             var image = Image(parent, name, sprite, color);
@@ -143,8 +134,6 @@ namespace AzulonTask.Editor.UI
             label.textWrappingMode = TextWrappingModes.NoWrap;
             return button;
         }
-
-        // ---- Layout ----
 
         public static VerticalLayoutGroup Vertical(GameObject target, float spacing, RectOffset padding = null, TextAnchor alignment = TextAnchor.UpperLeft)
         {
@@ -194,7 +183,6 @@ namespace AzulonTask.Editor.UI
 
         public static CanvasGroup Group(GameObject target) => target.TryGetComponent<CanvasGroup>(out var group) ? group : target.AddComponent<CanvasGroup>();
 
-        /// <summary>A vertical scroll view; returns the content rect that children go into.</summary>
         public static ScrollRect Scroll(Transform parent, string name, out RectTransform content)
         {
             var root = Rect(name, parent);
@@ -219,9 +207,6 @@ namespace AzulonTask.Editor.UI
             return scroll;
         }
 
-        // ---- Wiring ----
-
-        /// <summary>Sets a private [SerializeField] on a component by name.</summary>
         public static void Set(Object target, string field, Object value)
         {
             var serialized = new SerializedObject(target);

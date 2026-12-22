@@ -14,102 +14,107 @@ Every source, shader, UI and config file under `azulon-task-unity/Assets/AzulonT
 
 To document an uncovered file, add it (or its folder) to the `sources` of the page that owns it, or create a page with `python wiki/_tools/wiki.py new`.
 
-## Scripts/Runtime/Core
+## Scripts/Runtime/Controllers
 
 | File | Types | Documented by |
 | --- | --- | --- |
-| [CargoGrid.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Cargo/CargoGrid.cs) | `CargoGrid` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [PlacedItem.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Cargo/PlacedItem.cs) | `PlacedItem` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [PlacementQuery.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Cargo/PlacementQuery.cs) | `PlacementQuery` (struct), `PlacementCheck` (struct), `PlacementResult` (struct) | [Van packing (core concept)](../concepts/van-packing.md) |
-| [DeliveryReceipt.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Economy/DeliveryReceipt.cs) | `ReceiptLine`, `LoadGrade` (enum), `DeliveryReceipt` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [PayoutCalculator.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Economy/PayoutCalculator.cs) | `PayoutCalculator` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [PayoutSettings.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Economy/PayoutSettings.cs) | `PayoutSettings` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [Wallet.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Economy/Wallet.cs) | `Wallet` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [ItemCatalogue.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Items/ItemCatalogue.cs) | `ItemCatalogue` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [ItemDefinition.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Items/ItemDefinition.cs) | `ItemDefinition` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [ItemRule.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Items/ItemRule.cs) | `ItemRule` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [Rarity.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Items/Rarity.cs) | `Rarity` (enum) | [Van packing (core concept)](../concepts/van-packing.md) |
-| [RuleOutcome.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Items/RuleOutcome.cs) | `OutcomeMood` (enum), `RuleOutcome` (struct) | [Van packing (core concept)](../concepts/van-packing.md) |
-| [FragileRule.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Items/Rules/FragileRule.cs) | `FragileRule` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [HeavyRule.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Items/Rules/HeavyRule.cs) | `HeavyRule` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [SetBonusRule.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Items/Rules/SetBonusRule.cs) | `SetBonusRule` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [CollectionLog.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Progress/CollectionLog.cs) | `CollectionLog` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [ProgressData.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Progress/ProgressData.cs) | `ProgressData`, `CollectionEntry` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [ProgressStorage.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Progress/ProgressStorage.cs) | `IProgressStorage` (interface), `MemoryProgressStorage`, `JsonFileProgressStorage` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [VanUpgradeTrack.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Progress/VanUpgradeTrack.cs) | `CargoLevel` (struct), `VanUpgradeTrack` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [GameConfig.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Session/GameConfig.cs) | `GameConfig` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [GamePhase.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Session/GamePhase.cs) | `GamePhase` (enum) | [Van packing (core concept)](../concepts/van-packing.md) |
-| [GameSession.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Session/GameSession.cs) | `GameSession` | [Van packing (core concept)](../concepts/van-packing.md), [Architecture](../systems/architecture.md) |
-| [PileGenerator.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Session/PileGenerator.cs) | `PileGenerator` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [PileItem.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Session/PileItem.cs) | `PileItem` | [Van packing (core concept)](../concepts/van-packing.md) |
-| [PileSettings.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Core/Session/PileSettings.cs) | `PileSettings` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [GameController.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Controllers/App/GameController.cs) | `GameController` | [Architecture](../systems/architecture.md) |
+| [PackingController.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Controllers/Packing/PackingController.cs) | `PackingController` | [Packing view](../systems/packing.md) |
+| [PackingInputController.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Controllers/Packing/PackingInputController.cs) | `PackingInputController` | [Packing view](../systems/packing.md) |
+| [PackingSandboxController.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Controllers/Packing/PackingSandboxController.cs) | `PackingSandboxController` | [Packing view](../systems/packing.md) |
+| [GameUiController.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Controllers/UI/GameUiController.cs) | `GameUiController` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [DeliveryController.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Controllers/World/DeliveryController.cs) | `DeliveryController` | [World view (street, van, camera, look)](../systems/world.md) |
 
-## Scripts/Runtime/Presentation
+## Scripts/Runtime/Models
 
 | File | Types | Documented by |
 | --- | --- | --- |
-| [GameContext.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/App/GameContext.cs) | `GameContext` | [Architecture](../systems/architecture.md) |
-| [Billboard.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/Billboard.cs) | `Billboard` | [Packing view](../systems/packing.md) |
-| [CameraNudge.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/CameraNudge.cs) | `CameraNudge` | [Packing view](../systems/packing.md) |
-| [DustPuff.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/DustPuff.cs) | `DustPuff` | [Packing view](../systems/packing.md) |
-| [Juice.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/Juice.cs) | `Juice` | [Packing view](../systems/packing.md) |
-| [MeshCopy.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/MeshCopy.cs) | `MeshCopy` | [Packing view](../systems/packing.md) |
-| [Tween.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Feel/Tween.cs) | `Ease`, `Tween`, `TweenRunner` | [Architecture](../systems/architecture.md) |
-| [CargoGridVisual.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/CargoGridVisual.cs) | `CargoGridVisual` | [Packing view](../systems/packing.md) |
-| [FootprintMarker.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/FootprintMarker.cs) | `FootprintMarker` | [Packing view](../systems/packing.md) |
-| [GroundMarker.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/GroundMarker.cs) | `GroundMarker` | [Packing view](../systems/packing.md) |
-| [ItemPicker.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/ItemPicker.cs) | `ItemPicker` | [Packing view](../systems/packing.md) |
-| [LineMesh.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/LineMesh.cs) | `LineMesh` | [Packing view](../systems/packing.md) |
-| [PackingHand.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/PackingHand.cs) | `PackingHand` | [Packing view](../systems/packing.md) |
-| [PackingItem.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/PackingItem.cs) | `PackingItem` | [Packing view](../systems/packing.md) |
-| [PackingItemState.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/PackingItemState.cs) | `PackingItemState` (enum) | [Packing view](../systems/packing.md) |
-| [PackingLook.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/PackingLook.cs) | `PackingLook` | [Packing view](../systems/packing.md) |
-| [PackingPointerInput.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/PackingPointerInput.cs) | `PackingPointerInput` | [Packing view](../systems/packing.md) |
-| [PackingSandboxStarter.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/PackingSandboxStarter.cs) | `PackingSandboxStarter` | [Packing view](../systems/packing.md) |
-| [PackingView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/PackingView.cs) | `PackingView` | [Packing view](../systems/packing.md) |
-| [PileArea.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/PileArea.cs) | `PileArea`, `Spot` (struct) | [Packing view](../systems/packing.md) |
-| [PlacementGhost.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/PlacementGhost.cs) | `PlacementGhost` | [Packing view](../systems/packing.md) |
-| [PlacementLabel.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/Packing/PlacementLabel.cs) | `PlacementLabel` | [Packing view](../systems/packing.md) |
-| [CatalogueEntryView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Catalogue/CatalogueEntryView.cs) | `CatalogueEntryView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [CatalogueView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Catalogue/CatalogueView.cs) | `CatalogueView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [ConfettiBurst.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Core/ConfettiBurst.cs) | `ConfettiBurst`, `Piece` (struct) | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [CountUpLabel.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Core/CountUpLabel.cs) | `CountUpLabel` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [FillBar.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Core/FillBar.cs) | `FillBar` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [Juice.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Core/Juice.cs) | `Juice` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [UiAnimator.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Core/UiAnimator.cs) | `UiAnimator`, `UiAnim` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [UiContext.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Core/UiContext.cs) | `UiContext` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [UiFormat.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Core/UiFormat.cs) | `UiFormat` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [UiObjects.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Core/UiObjects.cs) | `UiObjects` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [UiSounds.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Core/UiSounds.cs) | `UiSounds` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [UiTheme.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Core/UiTheme.cs) | `UiTheme` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [ViewPool.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Core/ViewPool.cs) | `ViewPool` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [GameUI.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/GameUI.cs) | `GameUI` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [HudView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Hud/HudView.cs) | `HudView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [Toast.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Hud/Toast.cs) | `Toast` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [ToastView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Hud/ToastView.cs) | `ToastView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [ItemCardView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Items/ItemCardView.cs) | `ItemCardView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [ItemDetailsView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Items/ItemDetailsView.cs) | `ItemDetailsView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [RuleChipView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Items/RuleChipView.cs) | `RuleChipView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [RuleRowView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Items/RuleRowView.cs) | `RuleRowView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [PackingPanelView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Packing/PackingPanelView.cs) | `PackingPanelView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [ReceiptView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/UI/Receipt/ReceiptView.cs) | `ReceiptView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
-| [CameraRig.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Camera/CameraRig.cs) | `CameraRig` | [World view (street, van, camera, look)](../systems/world.md) |
-| [CameraShot.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Camera/CameraShot.cs) | `CameraShot`, `CameraPose` (struct) | [World view (street, van, camera, look)](../systems/world.md) |
-| [FollowShot.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Camera/FollowShot.cs) | `FollowShot` | [World view (street, van, camera, look)](../systems/world.md) |
-| [FramingShot.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Camera/FramingShot.cs) | `FramingShot` | [World view (street, van, camera, look)](../systems/world.md) |
-| [CargoBay.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/CargoBay.cs) | `CargoBay` | [Architecture](../systems/architecture.md) |
-| [DeliveryDirector.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Director/DeliveryDirector.cs) | `DeliveryDirector` | [World view (street, van, camera, look)](../systems/world.md) |
-| [WorldAtmosphere.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Look/WorldAtmosphere.cs) | `WorldAtmosphere` | [World view (street, van, camera, look)](../systems/world.md) |
-| [WorldEase.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Look/WorldEase.cs) | `WorldEase` | [World view (street, van, camera, look)](../systems/world.md) |
-| [PackingStage.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/PackingStage.cs) | `PackingStage` | [Architecture](../systems/architecture.md) |
-| [LowPolyMesh.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Street/LowPolyMesh.cs) | `LowPolyMesh` | [World view (street, van, camera, look)](../systems/world.md) |
-| [ModelFootprint.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Street/ModelFootprint.cs) | `ModelFootprint` | [World view (street, van, camera, look)](../systems/world.md) |
-| [StreetGenerator.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Street/StreetGenerator.cs) | `StreetGenerator` | [World view (street, van, camera, look)](../systems/world.md) |
-| [StreetSegment.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Street/StreetSegment.cs) | `StreetSegment` | [World view (street, van, camera, look)](../systems/world.md) |
-| [StreetStop.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Street/StreetStop.cs) | `StreetStop` (struct) | [World view (street, van, camera, look)](../systems/world.md) |
-| [DeliveryVan.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Van/DeliveryVan.cs) | `DeliveryVan` | [World view (street, van, camera, look)](../systems/world.md) |
-| [Spring.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Van/Spring.cs) | `Spring` (struct) | [World view (street, van, camera, look)](../systems/world.md) |
-| [VanCargoBox.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Presentation/World/Van/VanCargoBox.cs) | `VanCargoBox` | [World view (street, van, camera, look)](../systems/world.md) |
+| [CargoModel.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Cargo/CargoModel.cs) | `CargoModel` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [PlacedItemModel.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Cargo/PlacedItemModel.cs) | `PlacedItemModel` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [PlacementQuery.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Cargo/PlacementQuery.cs) | `PlacementQuery` (struct), `PlacementCheck` (struct), `PlacementResult` (struct) | [Van packing (core concept)](../concepts/van-packing.md) |
+| [PayoutCalculator.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Economy/PayoutCalculator.cs) | `PayoutCalculator` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [PayoutSettings.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Economy/PayoutSettings.cs) | `PayoutSettings` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [ReceiptModel.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Economy/ReceiptModel.cs) | `ReceiptLineModel`, `LoadGrade` (enum), `ReceiptModel` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [WalletModel.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Economy/WalletModel.cs) | `WalletModel` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [GameConfig.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Game/GameConfig.cs) | `GameConfig` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [GameModel.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Game/GameModel.cs) | `GameModel` | [Van packing (core concept)](../concepts/van-packing.md), [Architecture](../systems/architecture.md) |
+| [GamePhase.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Game/GamePhase.cs) | `GamePhase` (enum) | [Van packing (core concept)](../concepts/van-packing.md) |
+| [PileGenerator.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Game/PileGenerator.cs) | `PileGenerator` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [PileItemModel.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Game/PileItemModel.cs) | `PileItemModel` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [PileSettings.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Game/PileSettings.cs) | `PileSettings` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [CatalogueModel.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Items/CatalogueModel.cs) | `CatalogueModel` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [ItemModel.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Items/ItemModel.cs) | `ItemModel` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [ItemRule.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Items/ItemRule.cs) | `ItemRule` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [Rarity.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Items/Rarity.cs) | `Rarity` (enum) | [Van packing (core concept)](../concepts/van-packing.md) |
+| [RuleOutcome.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Items/RuleOutcome.cs) | `OutcomeMood` (enum), `RuleOutcome` (struct) | [Van packing (core concept)](../concepts/van-packing.md) |
+| [FragileRule.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Items/Rules/FragileRule.cs) | `FragileRule` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [HeavyRule.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Items/Rules/HeavyRule.cs) | `HeavyRule` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [SetBonusRule.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Items/Rules/SetBonusRule.cs) | `SetBonusRule` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [CollectionModel.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Progress/CollectionModel.cs) | `CollectionModel` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [ProgressModel.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Progress/ProgressModel.cs) | `ProgressModel`, `CollectionEntryModel` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [ProgressStorage.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Progress/ProgressStorage.cs) | `IProgressStorage` (interface), `MemoryProgressStorage`, `JsonFileProgressStorage` | [Van packing (core concept)](../concepts/van-packing.md) |
+| [VanUpgradeModel.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Models/Progress/VanUpgradeModel.cs) | `CargoLevel` (struct), `VanUpgradeModel` | [Van packing (core concept)](../concepts/van-packing.md) |
+
+## Scripts/Runtime/Views
+
+| File | Types | Documented by |
+| --- | --- | --- |
+| [BillboardView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Feel/BillboardView.cs) | `BillboardView` | [Packing view](../systems/packing.md) |
+| [CameraNudgeView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Feel/CameraNudgeView.cs) | `CameraNudgeView` | [Packing view](../systems/packing.md) |
+| [DustPuffView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Feel/DustPuffView.cs) | `DustPuffView` | [Packing view](../systems/packing.md) |
+| [Juice.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Feel/Juice.cs) | `Juice` | [Packing view](../systems/packing.md) |
+| [MeshCopy.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Feel/MeshCopy.cs) | `MeshCopy` | [Packing view](../systems/packing.md) |
+| [Tween.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Feel/Tween.cs) | `Ease`, `Tween`, `TweenRunner` | [Architecture](../systems/architecture.md) |
+| [CargoGridView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Packing/CargoGridView.cs) | `CargoGridView` | [Packing view](../systems/packing.md) |
+| [FootprintMarkerView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Packing/FootprintMarkerView.cs) | `FootprintMarkerView` | [Packing view](../systems/packing.md) |
+| [GroundMarkerView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Packing/GroundMarkerView.cs) | `GroundMarkerView` | [Packing view](../systems/packing.md) |
+| [ItemPicker.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Packing/ItemPicker.cs) | `ItemPicker` | [Packing view](../systems/packing.md) |
+| [LineMesh.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Packing/LineMesh.cs) | `LineMesh` | [Packing view](../systems/packing.md) |
+| [PackingItemState.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Packing/PackingItemState.cs) | `PackingItemState` (enum) | [Packing view](../systems/packing.md) |
+| [PackingItemView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Packing/PackingItemView.cs) | `PackingItemView` | [Packing view](../systems/packing.md) |
+| [PackingLook.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Packing/PackingLook.cs) | `PackingLook` | [Packing view](../systems/packing.md) |
+| [PackingView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Packing/PackingView.cs) | `PackingView` | [Packing view](../systems/packing.md) |
+| [PileAreaView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Packing/PileAreaView.cs) | `PileAreaView`, `Spot` (struct) | [Packing view](../systems/packing.md) |
+| [PlacementGhostView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Packing/PlacementGhostView.cs) | `PlacementGhostView` | [Packing view](../systems/packing.md) |
+| [PlacementLabelView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/Packing/PlacementLabelView.cs) | `PlacementLabelView` | [Packing view](../systems/packing.md) |
+| [CatalogueEntryView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Catalogue/CatalogueEntryView.cs) | `CatalogueEntryView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [CatalogueView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Catalogue/CatalogueView.cs) | `CatalogueView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [ConfettiView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Core/ConfettiView.cs) | `ConfettiView`, `Piece` (struct) | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [CountUpLabelView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Core/CountUpLabelView.cs) | `CountUpLabelView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [FillBarView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Core/FillBarView.cs) | `FillBarView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [Juice.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Core/Juice.cs) | `Juice` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [UiAnimator.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Core/UiAnimator.cs) | `UiAnimator`, `UiAnim` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [UiContext.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Core/UiContext.cs) | `UiContext` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [UiFormat.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Core/UiFormat.cs) | `UiFormat` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [UiObjects.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Core/UiObjects.cs) | `UiObjects` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [UiSoundsView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Core/UiSoundsView.cs) | `UiSoundsView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [UiTheme.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Core/UiTheme.cs) | `UiTheme` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [ViewPool.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Core/ViewPool.cs) | `ViewPool` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [HudView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Hud/HudView.cs) | `HudView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [ToastEntryView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Hud/ToastEntryView.cs) | `ToastEntryView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [ToastView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Hud/ToastView.cs) | `ToastView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [ItemCardView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Items/ItemCardView.cs) | `ItemCardView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [ItemDetailsView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Items/ItemDetailsView.cs) | `ItemDetailsView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [RuleChipView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Items/RuleChipView.cs) | `RuleChipView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [RuleRowView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Items/RuleRowView.cs) | `RuleRowView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [PackingPanelView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Packing/PackingPanelView.cs) | `PackingPanelView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [ReceiptView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/UI/Receipt/ReceiptView.cs) | `ReceiptView` | [UI (HUD, packing panel, result, catalogue)](../systems/ui.md) |
+| [CameraRigView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Camera/CameraRigView.cs) | `CameraRigView` | [World view (street, van, camera, look)](../systems/world.md) |
+| [CameraShot.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Camera/CameraShot.cs) | `CameraShot`, `CameraPose` (struct) | [World view (street, van, camera, look)](../systems/world.md) |
+| [FollowShot.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Camera/FollowShot.cs) | `FollowShot` | [World view (street, van, camera, look)](../systems/world.md) |
+| [FramingShot.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Camera/FramingShot.cs) | `FramingShot` | [World view (street, van, camera, look)](../systems/world.md) |
+| [CargoBayView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/CargoBayView.cs) | `CargoBayView` | [Architecture](../systems/architecture.md) |
+| [AtmosphereView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Look/AtmosphereView.cs) | `AtmosphereView` | [World view (street, van, camera, look)](../systems/world.md) |
+| [WorldEase.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Look/WorldEase.cs) | `WorldEase` | [World view (street, van, camera, look)](../systems/world.md) |
+| [PackingStageView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/PackingStageView.cs) | `PackingStageView` | [Architecture](../systems/architecture.md) |
+| [LowPolyMesh.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Street/LowPolyMesh.cs) | `LowPolyMesh` | [World view (street, van, camera, look)](../systems/world.md) |
+| [ModelFootprint.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Street/ModelFootprint.cs) | `ModelFootprint` | [World view (street, van, camera, look)](../systems/world.md) |
+| [StreetSegmentView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Street/StreetSegmentView.cs) | `StreetSegmentView` | [World view (street, van, camera, look)](../systems/world.md) |
+| [StreetStop.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Street/StreetStop.cs) | `StreetStop` (struct) | [World view (street, van, camera, look)](../systems/world.md) |
+| [StreetView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Street/StreetView.cs) | `StreetView` | [World view (street, van, camera, look)](../systems/world.md) |
+| [DeliveryVanView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Van/DeliveryVanView.cs) | `DeliveryVanView` | [World view (street, van, camera, look)](../systems/world.md) |
+| [Spring.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Van/Spring.cs) | `Spring` (struct) | [World view (street, van, camera, look)](../systems/world.md) |
+| [VanCargoBoxView.cs](../../azulon-task-unity/Assets/AzulonTask/Scripts/Runtime/Views/World/Van/VanCargoBoxView.cs) | `VanCargoBoxView` | [World view (street, van, camera, look)](../systems/world.md) |
 
 ## Scripts/Editor/Content
 

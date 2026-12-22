@@ -1,6 +1,5 @@
 namespace AzulonTask.World.Editor
 {
-    /// <summary>Where the world builders read art from and write assets to.</summary>
     internal static class WorldPaths
     {
         public const string Kenney = "Assets/AzulonTask/Art/Kenney";
